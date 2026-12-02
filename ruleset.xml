@@ -3,44 +3,61 @@
          xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>
+        VIP PMD ruleset.
+        Priority 1 = security issues (blocks the build, see failurePriority in the root pom.xml).
+        Priority 2 = probable bugs (reported only, will block once the existing violations are fixed).
+        Priority 3 = dead code and best practices (reported only).
+    </description>
 
-    <rule ref="category/java/errorprone.xml/UnconditionalIfStatement"/>
-    <rule ref="category/java/errorprone.xml/IdempotentOperations"/>
-    <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop"/>
-    <rule ref="category/java/errorprone.xml/AvoidDecimalLiteralsInBigDecimalConstructor"/>
-    <rule ref="category/java/errorprone.xml/ClassCastExceptionWithToArray"/>
-    <rule ref="category/java/errorprone.xml/AvoidUsingOctalValues"/>
-    <rule ref="category/java/errorprone.xml/DoNotTerminateVM"/>
-    <rule ref="category/java/errorprone.xml/DoNotCallGarbageCollectionExplicitly"/>
-    <rule ref="category/java/errorprone.xml/AvoidCatchingNPE"/>
-    <rule ref="category/java/errorprone.xml/NonCaseLabelInSwitch"/>
-    <rule ref="category/java/bestpractices.xml/WhileLoopWithLiteralBoolean"/>
-    <rule ref="category/java/performance.xml/StringInstantiation"/>
-    <rule ref="category/java/bestpractices.xml/PrimitiveWrapperInstantiation"/>
-    
-    <!-- security -->
-    <rule ref="category/java/security.xml/HardCodedCryptoKey"/>
-    <rule ref="category/java/security.xml/InsecureCryptoIv"/>
-   
-    <!-- never used -->
-    <rule ref="category/java/bestpractices.xml/UnusedFormalParameter"/>
-    <rule ref="category/java/bestpractices.xml/UnusedLocalVariable"/>
-    <rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
-    <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"/>
+    <!-- ===== PRIORITY 1: security (blocks the build) ===== -->
+    <rule ref="category/java/security.xml/HardCodedCryptoKey"><priority>1</priority></rule>
+    <rule ref="category/java/security.xml/InsecureCryptoIv"><priority>1</priority></rule>
 
-    <!--bugs probables-->
-    <rule ref="category/java/errorprone.xml/UseEqualsToCompareStrings"/>
-    <rule ref="category/java/errorprone.xml/BrokenNullCheck"/>
-    <rule ref="category/java/errorprone.xml/MisplacedNullCheck"/>
-    <rule ref="category/java/errorprone.xml/AvoidCatchingThrowable"/>
-    <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
-    <rule ref="category/java/errorprone.xml/ImplicitSwitchFallThrough"/>
-    <rule ref="category/java/errorprone.xml/AvoidLosingExceptionInformation"/>
-    <rule ref="category/java/errorprone.xml/ComparisonWithNaN"/>
-    <rule ref="category/java/errorprone.xml/DontUseFloatTypeForLoopIndices"/>
-    <rule ref="category/java/errorprone.xml/AssignmentToNonFinalStatic"/>
-    <rule ref="category/java/errorprone.xml/ReturnEmptyCollectionRatherThanNull"/>
-    <rule ref="category/java/bestpractices.xml/LiteralsFirstInComparisons"/>
-    <rule ref="category/java/bestpractices.xml/MissingOverride"/>
+    <!-- ===== PRIORITY 2: probable bugs (reported, not blocking yet) ===== -->
+    <!-- Wrong comparisons and null handling -->
+    <rule ref="category/java/errorprone.xml/UseEqualsToCompareStrings"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/BrokenNullCheck"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/MisplacedNullCheck"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/ComparisonWithNaN"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/DontUseFloatTypeForLoopIndices"><priority>2</priority></rule>
 
+    <!-- Illogical or useless code -->
+    <rule ref="category/java/errorprone.xml/UnconditionalIfStatement"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/IdempotentOperations"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/AvoidDecimalLiteralsInBigDecimalConstructor"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/ClassCastExceptionWithToArray"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/NonCaseLabelInSwitch"><priority>2</priority></rule>
+
+    <!-- Control flow and exception handling -->
+    <rule ref="category/java/errorprone.xml/EmptyCatchBlock"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/ImplicitSwitchFallThrough"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/AvoidCatchingNPE"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/AvoidCatchingThrowable"><priority>2</priority></rule>
+
+    <!-- Shared state and return values -->
+    <rule ref="category/java/errorprone.xml/AssignmentToNonFinalStatic"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/ReturnEmptyCollectionRatherThanNull"><priority>2</priority></rule>
+
+    <!-- ===== PRIORITY 3: dead code and best practices (reported only) ===== -->
+    <!-- Dangerous calls -->
+    <rule ref="category/java/errorprone.xml/AvoidUsingOctalValues"><priority>3</priority></rule>
+    <rule ref="category/java/errorprone.xml/DoNotTerminateVM"><priority>3</priority></rule>
+    <rule ref="category/java/errorprone.xml/DoNotCallGarbageCollectionExplicitly"><priority>3</priority></rule>
+
+    <!-- Unnecessary constructs -->
+    <rule ref="category/java/bestpractices.xml/WhileLoopWithLiteralBoolean"><priority>3</priority></rule>
+    <rule ref="category/java/performance.xml/StringInstantiation"><priority>3</priority></rule>
+    <rule ref="category/java/bestpractices.xml/PrimitiveWrapperInstantiation"><priority>3</priority></rule>
+
+    <!-- Dead code -->
+    <rule ref="category/java/bestpractices.xml/UnusedFormalParameter"><priority>3</priority></rule>
+    <rule ref="category/java/bestpractices.xml/UnusedLocalVariable"><priority>3</priority></rule>
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateField"><priority>3</priority></rule>
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"><priority>3</priority></rule>
+
+    <!-- Mechanical fixes -->
+    <rule ref="category/java/bestpractices.xml/LiteralsFirstInComparisons"><priority>3</priority></rule>
+    <rule ref="category/java/bestpractices.xml/MissingOverride"><priority>3</priority></rule>
 </ruleset>
