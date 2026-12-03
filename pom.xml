@@ -306,6 +306,27 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-pmd-plugin</artifactId>
+            <version>3.28.0</version>
+            <configuration>
+                <rulesets>
+                    <ruleset>${maven.multiModuleProjectDirectory}/ruleset.xml</ruleset>
+                </rulesets>
+                <includeTests>true</includeTests>
+                <failOnViolation>true</failOnViolation>
+                <failurePriority>1</failurePriority>
+            </configuration>
+            <executions>
+                <execution>
+                    <phase>verify</phase>
+                    <goals>
+                        <goal>check</goal>
+                    </goals>
+                </execution>
+            </executions>
+        </plugin>
         </plugins>
     </build>
 

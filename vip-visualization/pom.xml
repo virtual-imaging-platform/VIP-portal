@@ -43,6 +43,24 @@
           </execution>
         </executions>
       </plugin>
+      <plugin>
+    <groupId>com.diffplug.spotless</groupId>
+    <artifactId>spotless-maven-plugin</artifactId>
+    <version>3.11.0</version>
+    <configuration>
+        <java>
+            <palantirJavaFormat/>
+        </java>
+    </configuration>
+    <executions>
+        <execution>
+            <goals>
+                <goal>check</goal>
+            </goals>
+            <phase>verify</phase>
+        </execution>
+    </executions>
+</plugin>
     </plugins>
   </build>
 </project>
