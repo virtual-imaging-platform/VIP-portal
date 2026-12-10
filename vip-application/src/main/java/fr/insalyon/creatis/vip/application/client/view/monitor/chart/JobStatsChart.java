@@ -119,8 +119,10 @@ public class JobStatsChart extends AbstractChart {
                         break;
                     case 25:
                         stalledJobs = stalledJobs + Integer.parseInt(v[1]);
+                        break;
                     case 27:
                         stalledJobsExec = stalledJobsExec + Integer.parseInt(v[1]);
+                        break;
 
                 }
             }
