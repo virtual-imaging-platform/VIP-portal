@@ -51,15 +51,11 @@ public class RestServiceEngine extends WorkflowEngineInstantiator {
         @JsonProperty("settings")
         String settings;
 
-        @JsonProperty("executorConfig")
-        String executorConfig;
-
-        public RestWorkflow(String workflow, String inputs, String proxy, String settings, String executorConfig) {
+        public RestWorkflow(String workflow, String inputs, String proxy, String settings) {
             this.workflow = workflow;
             this.inputs = inputs;
             this.proxy = proxy;
             this.settings = settings;
-            this.executorConfig = executorConfig;
         }
     }
 
@@ -68,7 +64,7 @@ public class RestServiceEngine extends WorkflowEngineInstantiator {
      * that can be used to monitor the workflow status.
      */
     @Override
-    public String launch(String addressWS, String workflow, String inputs, String settings, String executorConfig, String proxyFileName)
+    public String launch(String addressWS, String workflow, String inputs, String settings, String proxyFileName)
             throws VipException {
         loadTrustStore(server);
 
@@ -83,9 +79,8 @@ public class RestServiceEngine extends WorkflowEngineInstantiator {
                 (Base64.getEncoder().encodeToString(strProxy.getBytes(StandardCharsets.UTF_8)))
                 : null;
         String base64Settings = Base64.getEncoder().encodeToString(settings.getBytes(StandardCharsets.UTF_8));
-        String base64ExecutorConfig = Base64.getEncoder().encodeToString(executorConfig.getBytes(StandardCharsets.UTF_8));
 
-        RestWorkflow restWorkflow = new RestWorkflow(base64Workflow, base64Input, base64Proxy, base64Settings, base64ExecutorConfig);
+        RestWorkflow restWorkflow = new RestWorkflow(base64Workflow, base64Input, base64Proxy, base64Settings);
 
         ObjectMapper mapper = new ObjectMapper();
         String jsonBody;

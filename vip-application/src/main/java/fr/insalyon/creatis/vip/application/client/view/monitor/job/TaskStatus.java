@@ -29,7 +29,8 @@ public enum TaskStatus {
     ERROR_HELD("#9CAB4C", "Held"),
     STALLED_HELD("#9CAB4C", "Held"),
     UNHOLD_ERROR("#9CAB4C", "Unhold"),
-    UNHOLD_STALLED("#9CAB4C", "Unhold");
+    UNHOLD_STALLED("#9CAB4C", "Unhold"),
+    SWITCHED("#D64949", "Failed");
     //
     private String color;
     private String description;

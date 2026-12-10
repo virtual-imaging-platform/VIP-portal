@@ -19,6 +19,7 @@ import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowsDBDAOExceptio
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.models.Resource;
+import fr.insalyon.creatis.vip.application.models.ResourceType;
 import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.application.server.dao.ApplicationDAO;
 import fr.insalyon.creatis.vip.core.client.VipException;
@@ -56,6 +57,7 @@ public class AppVersionBusiness extends CommonBusiness {
         assertStringInputNotNullNotBlank(version.getApplicationName(), "applicationName", "Must be present at creation");
         assertStringInputNotNullNotBlank(version.getVersion(), "version", "Must be present at creation");
         assertInputIsValid(version.getResources() != null, "resources", "Must be present at creation");
+        validateResourceTypes(version);
         assertInputIsValid(version.getTags() != null, "tags", "Must be present at creation");
         Application app = permissions.shouldExist(
             applicationBusiness.get(version.getApplicationName()),
@@ -80,7 +82,8 @@ public class AppVersionBusiness extends CommonBusiness {
                 tagBusiness.addOrUpdate(tag);
             }
             for (Resource resource : version.getResources()) {
-                resourceBusiness.associate(resource, version);
+                int priority = version.getResourcePriority(resource.getName());
+                resourceBusiness.associate(resource, version, priority);
             }
         } catch (DAOException e) {
             throw new VipException(e);
@@ -92,6 +95,7 @@ public class AppVersionBusiness extends CommonBusiness {
         assertStringInputNotNullNotBlank(version.getApplicationName(), "applicationName", "Must be present at update");
         assertStringInputNotNullNotBlank(version.getVersion(), "version", "Must be present at update");
         assertInputIsValid(version.getResources() != null, "resources", "Must be present at update");
+        validateResourceTypes(version);
         assertInputIsValid(version.getTags() != null, "tags", "Must be present at update");
         AppVersion existingVersion = permissions.shouldExist(
             get(version.getApplicationName(), version.getVersion()),
@@ -113,8 +117,11 @@ public class AppVersionBusiness extends CommonBusiness {
 
             applicationDAO.updateVersion(version);
             for (Resource resource : version.getResources()) {
-                if ( ! beforeResourceNames.removeIf((s) -> s.equals(resource.getName()))) {
-                    resourceBusiness.associate(resource, version);
+                int priority = version.getResourcePriority(resource.getName());
+                if (beforeResourceNames.remove(resource.getName())) {
+                    resourceBusiness.updatePriority(resource, version, priority);
+                } else {
+                    resourceBusiness.associate(resource, version, priority);
                 }
             }
             for (Tag tag : editedTags) {
@@ -163,12 +170,20 @@ public class AppVersionBusiness extends CommonBusiness {
         }
     }
 
+    private void validateResourceTypes(AppVersion version) throws VipException {
+        Set<ResourceType> types = version.getResources().stream()
+                .map(Resource::getType)
+                .collect(Collectors.toSet());
+        assertInputIsValid(types.size() == version.getResources().size(), "resources", "Only one resource of each executor type is allowed per app version");
+    }
+
     public List<AppVersion> getVersions(String applicationName) throws VipException {
         try {
             List<AppVersion> versions = applicationDAO.getVersions(applicationName);
 
             for (AppVersion version : versions) {
                 version.setResources(new HashSet<>(resourceBusiness.getByAppVersion(version)));
+                version.setResourcePriorities(resourceBusiness.getPrioritiesByAppVersion(version));
                 version.setTags(new HashSet<>(tagBusiness.getTags(version)));
             }
             return versions;
@@ -232,6 +247,7 @@ public class AppVersionBusiness extends CommonBusiness {
 
             if (version != null) {
                 version.setResources(new HashSet<>(resourceBusiness.getByAppVersion(version)));
+                version.setResourcePriorities(resourceBusiness.getPrioritiesByAppVersion(version));
                 version.setTags(new HashSet<>(tagBusiness.getTags(version)));
             }
 
@@ -252,9 +268,17 @@ public class AppVersionBusiness extends CommonBusiness {
 
             if (appVersion != null) {
                 // to avoid permissions leaks
-                appVersion.setResources(new HashSet<>(permissions.filterOnlySame(
-                        resourceBusiness.getByAppVersion(appVersion),
-                        resourceBusiness.getUserContextResources())));
+                List<Resource> visibleResources = permissions.filterOnlySame(
+                                resourceBusiness.getByAppVersion(appVersion),
+                                resourceBusiness.getUserContextResources());
+
+                appVersion.setResources(new HashSet<>(visibleResources));
+
+                Map<String, Integer> priorities = resourceBusiness.getPrioritiesByAppVersion(appVersion);
+                Set<String> visibleNames = visibleResources.stream().map(Resource::getName).collect(Collectors.toSet());
+                priorities.keySet().retainAll(visibleNames);
+                appVersion.setResourcePriorities(priorities);
+
                 appVersion.setTags(new HashSet<>(tagBusiness.getTags(appVersion)));
             }
 
@@ -285,9 +309,17 @@ public class AppVersionBusiness extends CommonBusiness {
 
             for (AppVersion v : versions) {
                 // to avoid permissions leaks
-                v.setResources(new HashSet<>(permissions.filterOnlySame(
+                List<Resource> visibleResources = permissions.filterOnlySame(
                         resourceBusiness.getByAppVersion(v),
-                        userResources)));
+                        userResources);
+
+                v.setResources(new HashSet<>(visibleResources));
+
+                Map<String, Integer> priorities = resourceBusiness.getPrioritiesByAppVersion(v);
+                Set<String> visibleNames = visibleResources.stream().map(Resource::getName).collect(Collectors.toSet());
+                priorities.keySet().retainAll(visibleNames);
+                v.setResourcePriorities(priorities);
+
                 v.setTags(new HashSet<>(tagBusiness.getTags(v)));
             }
 

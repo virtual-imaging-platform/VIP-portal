@@ -123,6 +123,7 @@ public class SimulationBusiness extends CommonBusiness {
                     case STALLED:
                     case UNHOLD_ERROR:
                     case UNHOLD_STALLED:
+                    case SWITCHED:
                         if (jobsMap.containsKey(task.getJobID())) {
                             Job job = jobsMap.get(task.getJobID());
                             if (job.getStatus() == JobStatus.Queued) {
