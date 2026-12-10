@@ -420,7 +420,10 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
 
         Mockito.when(server.getVoName()).thenReturn("test-vo-name");
         Mockito.when(server.getServerProxy("test-vo-name")).thenReturn("/path/to/proxy");
-        Mockito.when(webServiceEngine.launch(eq(engineEndpoint), workflowContentCaptor.capture(), inputsCaptor.capture(), eq("{\"default.executor\":\"LOCAL\",\"fallback.resources\":\"[]\"}"), eq(""), eq("/path/to/proxy"))).thenReturn(workflowId, (String) null);
+        Mockito.when(webServiceEngine.launch(eq(engineEndpoint), workflowContentCaptor.capture(), inputsCaptor.capture(),
+                    eq("{\"resources\":\"r1:LOCAL,r2:BATCH,r3:DIRAC\",\"resources_config_folders\":\"r1:r1-folder,r2:r2-folder,r3:r3-folder\"}"),
+                    eq("/path/to/proxy")))
+                .thenReturn(workflowId, (String) null);
         Mockito.when(webServiceEngine.getStatus(engineEndpoint, workflowId)).thenReturn(WorkflowStatus.Running, (WorkflowStatus) null);
 
         Workflow w = new Workflow(workflowId, baseUser2.getFullName(), fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Running, startDate, null, "Exec test 1", appName, versionName, "", engineEndpoint, null);
@@ -435,7 +438,7 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
             put("outputs", new ArrayList<>());
         }});
 
-        setUpResourceAndEngine(appName, versionName, engineEndpoint);
+        setUpResourcesAndEngine(appName, versionName, engineEndpoint);
 
         mockMvc.perform(
                         post("/rest/executions").contentType("application/json")
@@ -478,18 +481,18 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
 
     }
 
-    public void setUpResourceAndEngine(String appName, String version, String endpoint) throws Exception {
+    public void setUpResourcesAndEngine(String appName, String version, String endpoint) throws Exception {
         Engine engine = new Engine("testEngine", endpoint, "enabled");
-        Resource resource = new Resource(
-            "testResource", 
-            true, 
-            ResourceType.LOCAL, 
-            "", 
-            Arrays.asList(engine.getName()),
-            Set.of(new Group("testResources", true, GroupType.APPLICATION)));
+        Resource resource = new Resource("r1", true, ResourceType.LOCAL, "r1-folder", Arrays.asList(engine.getName()), Set.of(new Group("testResources", true, GroupType.APPLICATION)));
+        Resource resource2 = new Resource("r2", true, ResourceType.BATCH, "r2-folder", Arrays.asList(engine.getName()), Set.of(new Group("testResources", true, GroupType.APPLICATION)));
+        Resource resource3 = new Resource("r3", true, ResourceType.DIRAC, "r3-folder", Arrays.asList(engine.getName()), Set.of(new Group("testResources", true, GroupType.APPLICATION)));
 
         engineBusiness.add(engine);
         resourceBusiness.add(resource);
+        resourceBusiness.add(resource2);
+        resourceBusiness.add(resource3);
         resourceBusiness.associate(resource, appVersionBusiness.getVersion(appName, version), 0);
+        resourceBusiness.associate(resource2, appVersionBusiness.getVersion(appName, version), 1);
+        resourceBusiness.associate(resource3, appVersionBusiness.getVersion(appName, version), 2);
     }
 }

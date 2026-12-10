@@ -40,6 +40,7 @@ import fr.insalyon.creatis.vip.application.client.rpc.ApplicationServiceAsync;
 import fr.insalyon.creatis.vip.application.client.view.system.applications.app.ManageApplicationsTab;
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Resource;
+import fr.insalyon.creatis.vip.application.models.ResourceType;
 import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.application.models.Tag.ValueType;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
@@ -145,15 +146,18 @@ public class EditVersionLayout extends AbstractFormLayout {
         selectedField.setWidth(90);
         selectedField.setEditorProperties(new CheckboxItem());
 
-        ListGridField resourceNameField = new ListGridField("resourceName", "Resource");
+        ListGridField resourceNameField = new ListGridField("resourceName", "Name");
         resourceNameField.setCanEdit(false);
+
+        ListGridField resourceTypeField = new ListGridField("resourceType", "Type");
+        resourceTypeField.setCanEdit(false);
 
         ListGridField priorityField = new ListGridField("priority", "Priority (lower = preferred)");
         priorityField.setType(ListGridFieldType.INTEGER);
         priorityField.setCanEdit(true);
         priorityField.setWidth(180);
 
-        resourcesGrid.setFields(selectedField, resourceNameField, priorityField);
+        resourcesGrid.setFields(selectedField, resourceNameField, resourceTypeField, priorityField);
 
         suggestionTags = new DataSource();
         suggestionTags.setClientOnly(true);
@@ -435,9 +439,12 @@ public class EditVersionLayout extends AbstractFormLayout {
             if (!record.getAttributeAsBoolean("selected")) continue;
 
             String name = record.getAttribute("resourceName");
+            String type = record.getAttribute("resourceType");
             if (name == null) continue;
 
-            selected.add(new Resource(name));
+            Resource resource = new Resource(name);
+            resource.setType(ResourceType.valueOf(type));
+            selected.add(resource);
         }
 
         return selected;
@@ -497,6 +504,7 @@ public class EditVersionLayout extends AbstractFormLayout {
                             ListGridRecord record = new ListGridRecord();
                             record.setAttribute("selected", selectedResourceNames.contains(name));
                             record.setAttribute("resourceName", name);
+                            record.setAttribute("resourceType", resource.getType());
                             record.setAttribute("priority", resourcePriorityValues.getOrDefault(name, 0));
                             return record;
                         })

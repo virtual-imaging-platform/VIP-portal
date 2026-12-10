@@ -269,6 +269,9 @@ public class SummaryTab extends AbstractCornerTab {
                         case STALLED_RESUBMITTING:
                             stalled++;
                             break;
+                        case SWITCHED:
+                            failed++;
+                            break;
                     }
                 }
                 detailGrid.setData(dataList.toArray(new JobRecord[]{}));

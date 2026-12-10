@@ -19,6 +19,7 @@ import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowsDBDAOExceptio
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.models.Resource;
+import fr.insalyon.creatis.vip.application.models.ResourceType;
 import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.application.server.dao.ApplicationDAO;
 import fr.insalyon.creatis.vip.core.client.VipException;
@@ -56,6 +57,7 @@ public class AppVersionBusiness extends CommonBusiness {
         assertStringInputNotNullNotBlank(version.getApplicationName(), "applicationName", "Must be present at creation");
         assertStringInputNotNullNotBlank(version.getVersion(), "version", "Must be present at creation");
         assertInputIsValid(version.getResources() != null, "resources", "Must be present at creation");
+        validateResourceTypes(version);
         assertInputIsValid(version.getTags() != null, "tags", "Must be present at creation");
         Application app = permissions.shouldExist(
             applicationBusiness.get(version.getApplicationName()),
@@ -93,6 +95,7 @@ public class AppVersionBusiness extends CommonBusiness {
         assertStringInputNotNullNotBlank(version.getApplicationName(), "applicationName", "Must be present at update");
         assertStringInputNotNullNotBlank(version.getVersion(), "version", "Must be present at update");
         assertInputIsValid(version.getResources() != null, "resources", "Must be present at update");
+        validateResourceTypes(version);
         assertInputIsValid(version.getTags() != null, "tags", "Must be present at update");
         AppVersion existingVersion = permissions.shouldExist(
             get(version.getApplicationName(), version.getVersion()),
@@ -165,6 +168,13 @@ public class AppVersionBusiness extends CommonBusiness {
         } catch (DAOException ex) {
             throw new VipException(ex);
         }
+    }
+
+    private void validateResourceTypes(AppVersion version) throws VipException {
+        Set<ResourceType> types = version.getResources().stream()
+                .map(Resource::getType)
+                .collect(Collectors.toSet());
+        assertInputIsValid(types.size() == version.getResources().size(), "resources", "Only one resource of each executor type is allowed per app version");
     }
 
     public List<AppVersion> getVersions(String applicationName) throws VipException {

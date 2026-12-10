@@ -5,8 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.AbstractMap;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.models.Engine;
@@ -42,7 +41,7 @@ public class WorkflowExecutionBusiness extends CommonBusiness {
         this.engine = engine;
     }
 
-    public String launch(String workflowName, Resource resource, Engine engine, AppVersion appVersion,
+    public String launch(String workflowName, Engine engine, AppVersion appVersion,
                            List<Map<String, List<String>>> parameters, List<Resource> orderedResources) throws VipException {
 
         try {
@@ -50,26 +49,33 @@ public class WorkflowExecutionBusiness extends CommonBusiness {
             String inputs = (parameters != null) ? getParametersAsJSONInput(parameters) : null;
             String proxyFileName = server.getServerProxy(server.getVoName());
             Map<String,String> settings = new HashMap<>(appVersion.getSettings());
-            settings.put(ApplicationConstants.DEFAULT_EXECUTOR_GASW, resource.getType().toString());
 
-            // Create fallback resources list of (executor type, config path), excluding primary resource
-            List<AbstractMap.SimpleEntry<String, String>> fallbackResourcesList = new ArrayList<>();
-            for (int i = 1; i < orderedResources.size(); i++) {
-                Resource r = orderedResources.get(i);
-                fallbackResourcesList.add(new AbstractMap.SimpleEntry<>(r.getType().toString(), r.getConfiguration()));
+            // Create ordered resource-to-executor mapping.
+            Map<String, String> resources = new LinkedHashMap<>();
+            // Create ordered resource-to-config-folder mapping.
+            Map<String, String> resourceConfigFolders = new LinkedHashMap<>();
+            for (Resource r : orderedResources) {
+                resources.put(r.getName(), r.getType().toString());
+                resourceConfigFolders.put(r.getName(), r.getConfiguration());
             }
-            // Convert list to JSON string for settings
+
+            // Convert lists to JSON string for settings
             ObjectMapper mapper = new ObjectMapper();
-            String fallbackResourcesJSON = mapper.writeValueAsString(fallbackResourcesList);
-            settings.put(ApplicationConstants.FALLBACK_RESOURCES_GASW, fallbackResourcesJSON);
+            String resourcesValues = resources.entrySet().stream()
+                    .map(entry -> entry.getKey() + ":" + entry.getValue())
+                    .collect(Collectors.joining(","));
+            String resourceConfigFoldersValues = resourceConfigFolders.entrySet().stream()
+                    .map(entry -> entry.getKey() + ":" + entry.getValue())
+                    .collect(Collectors.joining(","));
+            settings.put(ApplicationConstants.RESOURCES_GASW, resourcesValues);
+            settings.put(ApplicationConstants.RESOURCES_CONFIG_FOLDERS, resourceConfigFoldersValues);
 
             String settingsJSON = mapper.writeValueAsString(settings);
             logger.info("Launching workflow of [{}/{}]", appVersion.getApplicationName(), appVersion.getVersion());
-            logger.info("Launching on engine [{}] and resource [{}] (type : [{}])", engine.getName(), resource.getName(), resource.getType());
-            logger.info("Fallback resources: {}", fallbackResourcesList);
+            logger.info("Launching on engine [{}]", engine.getName());
             logger.info("inputs : {}", inputs);
             logger.info("settings: {}", settingsJSON);
-            return this.engine.launch(engine.getEndpoint(), workflowContent, inputs, settingsJSON, resource.getConfiguration(), proxyFileName);
+            return this.engine.launch(engine.getEndpoint(), workflowContent, inputs, settingsJSON, proxyFileName);
 
         } catch (JsonProcessingException ex) {
             logger.error("Error launching simulation {} ({}/{})",
