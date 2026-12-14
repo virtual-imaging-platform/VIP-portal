@@ -54,7 +54,6 @@ public class SimulationStatsData implements SimulationStatsDAO {
             selections.add(criteriaBuilder.sum(root.get("completedInputTime")).alias("sumCompletedInputTime"));
             selections.add(criteriaBuilder.sum(root.get("completedOutputTime")).alias("sumCompletedOutputTime"));
             selections.add(criteriaBuilder.sum(root.get("cancelled")));
-            selections.add(criteriaBuilder.sum(root.get("cancelled")));
             selections.add(criteriaBuilder.sum(root.get("cancelledWaitingTime")));
             selections.add(criteriaBuilder.sum(root.get("cancelledExecutionTime")));
             selections.add(criteriaBuilder.sum(root.get("cancelledInputTime")));
@@ -106,11 +105,6 @@ public class SimulationStatsData implements SimulationStatsDAO {
                     result.add("failedInputJobs WaitingTime##" + String.valueOf(row[16]) + "");
                     result.add("failedInputJobs ExecutionTime##" + String.valueOf(row[17]) + "");
                     result.add("failedInputJobs InputTime##" + String.valueOf(row[18]) + "");
-                    result.add("failedInputJobs OutputTime##" + String.valueOf(row[19]) + "");
-                    result.add("failedInput Jobs##" + String.valueOf(row[15]) + "");
-                    result.add("failedInputJobs WaitingTime##" + String.valueOf(row[16]) + "");
-                    result.add("failedInputJobs ExecutionTime##" + String.valueOf(row[17]) + "");
-                    result.add("failedInputJpbs InputTime##" + String.valueOf(row[18]) + "");
                     result.add("failedInputJobs OutputTime##" + String.valueOf(row[19]) + "");
                     result.add("failedOutput Jobs##" + String.valueOf(row[20]) + "");
                     result.add("failedOutputJobs WaitingTime##" + String.valueOf(row[21]) + "");
