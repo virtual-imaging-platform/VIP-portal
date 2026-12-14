@@ -20,12 +20,12 @@ public class DocsParser extends ApplicationParser {
     @Override
     public boolean parse(String applicationName, String applicationVersion) {
 
-        if (applicationName.equals(DocsConstants.APP_DOCUMENTATION)) {
+        if (DocsConstants.APP_DOCUMENTATION.equals(applicationName)) {
             Layout.getInstance().addTab(
                 DocsConstants.TAB_DOCUMENTATION, DocumentationTab::new);
             return true;
 
-        } else if (applicationName.equals(DocsConstants.APP_GALLERY)) {
+        } else if (DocsConstants.APP_GALLERY.equals(applicationName)) {
             Layout.getInstance().addTab(
                 DocsConstants.TAB_GALLERY, GalleryTab::new);
             return true;

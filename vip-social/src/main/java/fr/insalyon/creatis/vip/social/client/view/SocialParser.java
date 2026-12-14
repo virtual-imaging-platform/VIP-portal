@@ -20,7 +20,7 @@ public class SocialParser extends ApplicationParser {
     @Override
     public boolean parse(String applicationName, String applicationVersion) {
 
-        if (applicationName.equals(SocialConstants.APP_SOCIAL)) {
+        if (SocialConstants.APP_SOCIAL.equals(applicationName)) {
             Layout.getInstance().addTab(
                 SocialConstants.TAB_SOCIAL, SocialTab::new);
             return true;

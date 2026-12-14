@@ -127,7 +127,7 @@ public class MessageBusiness extends CommonBusiness {
 
         try {
             // Handle "All" special case
-            if (recipients.length > 0 && recipients[0].equals("All")) {
+            if (recipients.length > 0 && "All".equals(recipients[0])) {
                 List<String> users = new ArrayList<>();
                 for (User u : userBusiness.getUsers()) {
                     // Dont send mail to locked users
