@@ -76,8 +76,10 @@ public class MessageWindow {
     /**
      * Creates a label and adds it to the message panel.
      *
-     * @param title Label title
-     * @param icon Label icon
+     * @param title
+     *            Label title
+     * @param icon
+     *            Label icon
      */
     private void createLabel(String title, String icon) {
 
@@ -122,10 +124,14 @@ public class MessageWindow {
     /**
      * Displays a message in the panel.
      *
-     * @param message Message to be displayed
-     * @param bgColor Background color in hexadecimal
-     * @param icon Message icon
-     * @param delay Time in seconds the panel will appear
+     * @param message
+     *            Message to be displayed
+     * @param bgColor
+     *            Background color in hexadecimal
+     * @param icon
+     *            Message icon
+     * @param delay
+     *            Time in seconds the panel will appear
      */
     public void setMessage(String message, String bgColor, String icon, int delay) {
 

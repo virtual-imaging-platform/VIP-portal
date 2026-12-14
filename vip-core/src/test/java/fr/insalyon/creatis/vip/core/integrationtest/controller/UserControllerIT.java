@@ -8,20 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Consumer;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import fr.insalyon.creatis.vip.core.client.VipError;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
-
 import fr.insalyon.creatis.vip.core.client.DefaultError;
+import fr.insalyon.creatis.vip.core.client.VipError;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
@@ -30,7 +18,15 @@ import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.models.UserAndPassword;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 
 public class UserControllerIT extends BaseInternalApiSpringIT {
 
@@ -83,18 +79,14 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         // no crsf token needed (same for session creation)
         // non authentified sign-up with private groups (=forbidden)
         testUser.setGroups(asMapGroup(Set.of(privateGroup, publicGroup)));
-        mockMvc.perform(post("/internal/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(form)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(post("/internal/users").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(form))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.BAD_INPUT_FIELD.getCode()));
 
         // non authentified sign-up with public groups (=ok)
         testUser.setGroups(asMapGroup(Set.of(publicGroup)));
-        mockMvc.perform(post("/internal/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(form)))
-                .andExpect(status().isOk())
+        mockMvc.perform(post("/internal/users").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(form))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.password").doesNotExist()) // check a non-visible field
                 .andExpect(jsonPath("$.confirmed").exists());
         Assertions.assertEquals(5, userBusiness.getUsers().size());
@@ -110,16 +102,12 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         });
 
         // authentified users cannot create others "users" (=forbidden) (but admin can)
-        mockMvc.perform(post("/internal/users")
-                .with(getUserSecurityMock(basicUser))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(form)))
+        mockMvc.perform(post("/internal/users").with(getUserSecurityMock(basicUser))
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(form)))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.UNAUTHENTICATED_ONLY.getCode()));
-        mockMvc.perform(post("/internal/users")
-                .with(getUserSecurityMock(developperUser))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(form)))
+        mockMvc.perform(post("/internal/users").with(getUserSecurityMock(developperUser))
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(form)))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.UNAUTHENTICATED_ONLY.getCode()));
     }
@@ -136,11 +124,8 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
     public void addWithForbiddenField(Consumer<User> userModifier, VipError expectedError) throws Exception {
         refreshTestUser();
         userModifier.accept(testUser);
-        mockMvc.perform(post("/internal/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(form)))
-                .andDo(print())
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(post("/internal/users").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(form))).andDo(print()).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(expectedError.getCode()));
         Assertions.assertEquals(4, userBusiness.getUsers().size());
     }
@@ -153,12 +138,9 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         basicUser.setInstitution(updatedBasicUser.getInstitution()); // also changed for validation
         updatedBasicUser.setGroups(asMapGroup(Set.of(publicGroup)));
         basicUser.setGroups(asMapGroup(updatedBasicUser.getGroups()));
-        mockMvc.perform(put("/internal/users/" + basicUser.getId())
-                        .with(getUserSecurityMock(basicUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedBasicUser)))
-                .andExpect(status().isOk());
+        mockMvc.perform(put("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedBasicUser))).andExpect(status().isOk());
         User bddUser = userBusiness.getUserWithGroups(basicUser.getEmail());
         Assertions.assertEquals(basicUser, bddUser);
 
@@ -167,23 +149,17 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         developperUser.setCountryCode(updatedDev.getCountryCode());
         updatedDev.setGroups(asMapGroup(Set.of(publicGroup)));
         developperUser.setGroups(asMapGroup(updatedDev.getGroups()));
-        mockMvc.perform(put("/internal/users/" + developperUser.getId())
-                        .with(getUserSecurityMock(developperUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedDev)))
-                .andExpect(status().isOk());
+        mockMvc.perform(put("/internal/users/" + developperUser.getId()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedDev))).andExpect(status().isOk());
         bddUser = userBusiness.getUserWithGroups(developperUser.getEmail());
         Assertions.assertEquals(developperUser, bddUser);
 
         // But they can NOT join private groups
         updatedBasicUser.setGroups(asMapGroup(Set.of(privateGroup)));
-        mockMvc.perform(put("/internal/users/" + basicUser.getId())
-                        .with(getUserSecurityMock(basicUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedBasicUser)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(put("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedBasicUser))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.BAD_INPUT_FIELD.getCode()));
     }
 
@@ -195,12 +171,9 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         basicUser.setInstitution(updatedBasicUser.getInstitution()); // also changed for validation
         updatedBasicUser.setGroups(asMapGroup(Set.of(publicGroup)));
         basicUser.setGroups(asMapGroup(updatedBasicUser.getGroups()));
-        mockMvc.perform(put("/internal/users/" + basicUser.getId())
-                        .with(getUserSecurityMock(basicUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedBasicUser)))
-                .andExpect(status().isOk());
+        mockMvc.perform(put("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedBasicUser))).andExpect(status().isOk());
         User bddUser = userBusiness.getUserWithGroups(basicUser.getEmail());
         Assertions.assertEquals(basicUser, bddUser);
 
@@ -209,23 +182,17 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         developperUser.setCountryCode(updatedDev.getCountryCode());
         updatedDev.setGroups(asMapGroup(Set.of(publicGroup)));
         developperUser.setGroups(asMapGroup(updatedDev.getGroups()));
-        mockMvc.perform(put("/internal/users/" + developperUser.getId())
-                        .with(getUserSecurityMock(developperUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedDev)))
-                .andExpect(status().isOk());
+        mockMvc.perform(put("/internal/users/" + developperUser.getId()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedDev))).andExpect(status().isOk());
         bddUser = userBusiness.getUserWithGroups(developperUser.getEmail());
         Assertions.assertEquals(developperUser, bddUser);
 
         // But they can NOT join private groups
         updatedBasicUser.setGroups(asMapGroup(Set.of(privateGroup)));
-        mockMvc.perform(put("/internal/users/" + basicUser.getId())
-                        .with(getUserSecurityMock(basicUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedBasicUser)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(put("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedBasicUser))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.BAD_INPUT_FIELD.getCode()));
     }
 
@@ -234,19 +201,13 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         // basic & developer cannot edit others
         User updatedBasicUser = userWithMaxInfo(basicUser);
         User updatedDev = userWithMaxInfo(developperUser);
-        mockMvc.perform(put("/internal/users/" + developperUser.getId())
-                        .with(getUserSecurityMock(basicUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedDev)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(put("/internal/users/" + developperUser.getId()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedDev))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
-        mockMvc.perform(put("/internal/users/" + basicUser.getId())
-                        .with(getUserSecurityMock(developperUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedBasicUser)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(put("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedBasicUser))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // admin can edit others
@@ -254,12 +215,9 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         developperUser.setCountryCode(updatedDev.getCountryCode());
         updatedDev.setGroups(asMapGroup(Set.of(publicGroup)));
         developperUser.setGroups(asMapGroup(updatedDev.getGroups()));
-        mockMvc.perform(put("/internal/users/" + developperUser.getId())
-                        .with(getUserSecurityMock(adminUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedDev)))
-                .andExpect(status().isOk());
+        mockMvc.perform(put("/internal/users/" + developperUser.getId()).with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedDev))).andExpect(status().isOk());
         User bddUser = userBusiness.getUserWithGroups(developperUser.getEmail());
         Assertions.assertEquals(developperUser, bddUser);
     }
@@ -269,7 +227,8 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         // trying to update : apikey, password, level, email, folder, locked
         updateWithForbiddenField(basicUser, user -> user.setApiKey("forbidden_apikey"), DefaultError.BAD_INPUT);
         updateWithForbiddenField(basicUser, user -> user.setPassword("forbidden_password"), DefaultError.BAD_INPUT);
-        updateWithForbiddenField(basicUser, user -> user.setLevel(UserLevel.Administrator), DefaultError.BAD_INPUT_FIELD);
+        updateWithForbiddenField(basicUser, user -> user.setLevel(UserLevel.Administrator),
+                DefaultError.BAD_INPUT_FIELD);
         updateWithForbiddenField(basicUser, user -> user.setEmail("forbidden_email"), DefaultError.BAD_INPUT_FIELD);
         updateWithForbiddenField(basicUser, user -> user.setFolder("forbidden_folder"), DefaultError.BAD_INPUT);
         updateWithForbiddenField(basicUser, user -> user.setAccountLocked(true), DefaultError.BAD_INPUT);
@@ -289,15 +248,13 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
 
     }
 
-    public void updateWithForbiddenField(User clientUser, Consumer<User> userModifier, VipError expectedError) throws Exception {
+    public void updateWithForbiddenField(User clientUser, Consumer<User> userModifier, VipError expectedError)
+            throws Exception {
         User updatedBasicUser = userWithMaxInfo(basicUser);
         userModifier.accept(updatedBasicUser);
-        mockMvc.perform(put("/internal/users/" + basicUser.getId())
-                        .with(getUserSecurityMock(clientUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedBasicUser)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(put("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(clientUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedBasicUser))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(expectedError.getCode()));
     }
 
@@ -305,12 +262,9 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
         User updatedBasicUser = userWithMaxInfo(basicUser);
         userModifier.accept(updatedBasicUser);
         userModifier.accept(basicUser);
-        mockMvc.perform(put("/internal/users/" + basicUser.getId())
-                        .with(getUserSecurityMock(clientUser))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updatedBasicUser)))
-                .andExpect(status().isOk());
+        mockMvc.perform(put("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(clientUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(updatedBasicUser))).andExpect(status().isOk());
         User bddUser = userBusiness.getUserWithGroups(basicUser.getEmail());
         Assertions.assertEquals(basicUser, bddUser);
     }
@@ -320,111 +274,65 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
     }
 
     public User userWithMaxInfo(User user) {
-        return new User(
-                user.getId(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                null,
-                user.getInstitution(),
-                user.isConfirmed(),
-                null,
-                null,
-                null,
-                null,
-                null,
-                user.getLevel(),
-                user.getCountryCode(),
-                user.getMaxRunningSimulations(),
-                null,
-                null,
-                null,
-                null,
-                null);
+        return new User(user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(), null,
+                user.getInstitution(), user.isConfirmed(), null, null, null, null, null, user.getLevel(),
+                user.getCountryCode(), user.getMaxRunningSimulations(), null, null, null, null, null);
     }
 
     @Test
     public void remove() throws Exception {
         // user cannot delete someoneelse (=forbidden)
-        mockMvc.perform(delete("/internal/users/" + developperUser.getId())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(delete("/internal/users/" + developperUser.getId()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // user delete if self (=ok)
-        mockMvc.perform(delete("/internal/users/" + basicUser.getId())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk());
+        mockMvc.perform(delete("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk());
 
         // admin delete another user (=ok)
-        mockMvc.perform(delete("/internal/users/" + developperUser.getId())
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk());
+        mockMvc.perform(delete("/internal/users/" + developperUser.getId()).with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk());
     }
 
     @Test
     public void getUser() throws Exception {
         // user & developer cannot see others (=forbidden)
-        mockMvc.perform(get("/internal/users/" + developperUser.getId())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(get("/internal/users/" + developperUser.getId()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
-        mockMvc.perform(get("/internal/users/" + basicUser.getId())
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(get("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // user & developer see themselves (but filtered by JsonView) (=ok)
-        mockMvc.perform(get("/internal/users/" + basicUser.getId())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(basicUser.getId()))
-                .andExpect(jsonPath("$.confirmed").exists())
-                .andExpect(jsonPath("$.folder").doesNotExist())
-                .andExpect(jsonPath("$.accountLocked").doesNotExist());
-        mockMvc.perform(get("/internal/users/" + developperUser.getId())
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(developperUser.getId()))
-                .andExpect(jsonPath("$.confirmed").exists())
-                .andExpect(jsonPath("$.folder").doesNotExist())
-                .andExpect(jsonPath("$.accountLocked").doesNotExist());
+        mockMvc.perform(get("/internal/users/" + basicUser.getId()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(basicUser.getId())).andExpect(jsonPath("$.confirmed").exists())
+                .andExpect(jsonPath("$.folder").doesNotExist()).andExpect(jsonPath("$.accountLocked").doesNotExist());
+        mockMvc.perform(get("/internal/users/" + developperUser.getId()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(developperUser.getId())).andExpect(jsonPath("$.confirmed").exists())
+                .andExpect(jsonPath("$.folder").doesNotExist()).andExpect(jsonPath("$.accountLocked").doesNotExist());
 
         // admin can see others accounts with more fields (but not everything) (=ok)
-        mockMvc.perform(get("/internal/users/" + developperUser.getId())
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(developperUser.getId()))
-                .andExpect(jsonPath("$.confirmed").exists())
-                .andExpect(jsonPath("$.accountLocked").exists())
-                .andExpect(jsonPath("$.folder").exists())
+        mockMvc.perform(get("/internal/users/" + developperUser.getId()).with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(developperUser.getId())).andExpect(jsonPath("$.confirmed").exists())
+                .andExpect(jsonPath("$.accountLocked").exists()).andExpect(jsonPath("$.folder").exists())
                 .andExpect(jsonPath("$.nextEmail").doesNotExist())
                 .andExpect(jsonPath("$.failedAuthentications").doesNotExist());
         // himself
-        mockMvc.perform(get("/internal/users/" + adminUser.getId())
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(adminUser.getId()))
-                .andExpect(jsonPath("$.confirmed").exists())
-                .andExpect(jsonPath("$.accountLocked").exists())
-                .andExpect(jsonPath("$.folder").exists())
+        mockMvc.perform(get("/internal/users/" + adminUser.getId()).with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(adminUser.getId())).andExpect(jsonPath("$.confirmed").exists())
+                .andExpect(jsonPath("$.accountLocked").exists()).andExpect(jsonPath("$.folder").exists())
                 .andExpect(jsonPath("$.nextEmail").doesNotExist())
                 .andExpect(jsonPath("$.failedAuthentications").doesNotExist());
 
         // admin try to see non existing account
-        mockMvc.perform(get("/internal/users/dotexist")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(get("/internal/users/dotexist").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.NOT_FOUND.getCode()));
 
     }
@@ -432,24 +340,17 @@ public class UserControllerIT extends BaseInternalApiSpringIT {
     @Test
     public void getAll() throws Exception {
         // user & developer cannot use the endpoint (=forbidden)
-        mockMvc.perform(get("/internal/users")
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(get("/internal/users").with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
-        mockMvc.perform(get("/internal/users")
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(get("/internal/users").with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // admin (=ok)
-        mockMvc.perform(get("/internal/users")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(4))
-                .andExpect(jsonPath("$.data[0].accountLocked").exists())
+        mockMvc.perform(get("/internal/users").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(4)).andExpect(jsonPath("$.data[0].accountLocked").exists())
                 .andExpect(jsonPath("$.data[0].folder").exists())
                 // here we check that the JSONView still applies even if wrapper inside PrecisePage<T>
                 .andExpect(jsonPath("$.data[0].nextCode").doesNotExist())

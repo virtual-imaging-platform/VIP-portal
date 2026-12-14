@@ -1,6 +1,7 @@
 package fr.insalyon.creatis.vip.social.server.dao.mysql;
 
 import fr.insalyon.creatis.vip.core.server.dao.mysql.TableInitializer;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,8 +12,6 @@ import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.sql.DataSource;
-
 @Component
 @Transactional
 public class MessagingDataInitializer extends JdbcDaoSupport {
@@ -22,8 +21,7 @@ public class MessagingDataInitializer extends JdbcDaoSupport {
     private TableInitializer tableInitializer;
 
     @Autowired
-    public MessagingDataInitializer(
-            DataSource dataSource, TableInitializer tableInitializer) {
+    public MessagingDataInitializer(DataSource dataSource, TableInitializer tableInitializer) {
         setDataSource(dataSource);
         this.tableInitializer = tableInitializer;
     }
@@ -34,34 +32,19 @@ public class MessagingDataInitializer extends JdbcDaoSupport {
         logger.info("Configuring VIP Social database.");
 
         tableInitializer.createTable("VIPSocialMessage",
-                "id BIGINT AUTO_INCREMENT PRIMARY KEY, "
-                        + "sender VARCHAR(255), "
-                        + "title VARCHAR(255), "
-                        + "message TEXT, "
-                        + "posted TIMESTAMP, "
-                        + "FOREIGN KEY (sender) REFERENCES VIPUsers(email) "
+                "id BIGINT AUTO_INCREMENT PRIMARY KEY, " + "sender VARCHAR(255), " + "title VARCHAR(255), "
+                        + "message TEXT, " + "posted TIMESTAMP, " + "FOREIGN KEY (sender) REFERENCES VIPUsers(email) "
                         + "ON DELETE CASCADE ON UPDATE CASCADE");
 
-        tableInitializer.createTable("VIPSocialMessageSenderReceiver",
-                "message_id BIGINT, "
-                        + "receiver VARCHAR(255), "
-                        + "user_read BOOLEAN, "
-                        + "PRIMARY KEY (message_id, receiver), "
-                        + "FOREIGN KEY (receiver) REFERENCES VIPUsers(email) "
-                        + "ON DELETE CASCADE ON UPDATE CASCADE, "
-                        + "FOREIGN KEY (message_id) REFERENCES VIPSocialMessage(id) "
-                        + "ON DELETE CASCADE ON UPDATE RESTRICT");
+        tableInitializer.createTable("VIPSocialMessageSenderReceiver", "message_id BIGINT, " + "receiver VARCHAR(255), "
+                + "user_read BOOLEAN, " + "PRIMARY KEY (message_id, receiver), "
+                + "FOREIGN KEY (receiver) REFERENCES VIPUsers(email) " + "ON DELETE CASCADE ON UPDATE CASCADE, "
+                + "FOREIGN KEY (message_id) REFERENCES VIPSocialMessage(id) " + "ON DELETE CASCADE ON UPDATE RESTRICT");
 
         tableInitializer.createTable("VIPSocialGroupMessage",
-                "id BIGINT AUTO_INCREMENT PRIMARY KEY, "
-                        + "sender VARCHAR(255), "
-                        + "name VARCHAR(255), "
-                        + "title VARCHAR(255), "
-                        + "message TEXT, "
-                        + "posted TIMESTAMP, "
-                        + "FOREIGN KEY (sender) REFERENCES VIPUsers(email) "
-                        + "ON DELETE CASCADE ON UPDATE CASCADE, "
-                        + "FOREIGN KEY(name) REFERENCES VIPGroups(name) "
-                        + "ON DELETE CASCADE ON UPDATE RESTRICT");
+                "id BIGINT AUTO_INCREMENT PRIMARY KEY, " + "sender VARCHAR(255), " + "name VARCHAR(255), "
+                        + "title VARCHAR(255), " + "message TEXT, " + "posted TIMESTAMP, "
+                        + "FOREIGN KEY (sender) REFERENCES VIPUsers(email) " + "ON DELETE CASCADE ON UPDATE CASCADE, "
+                        + "FOREIGN KEY(name) REFERENCES VIPGroups(name) " + "ON DELETE CASCADE ON UPDATE RESTRICT");
     }
 }

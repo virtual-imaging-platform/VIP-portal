@@ -77,8 +77,8 @@ public class RecoveryTab extends Tab {
         });
 
         recoverLayout = WidgetUtil.getVIPLayout(320, 150);
-        recoverLayout.addMember(WidgetUtil.getLabel("To reset your password, "
-                + "enter the email address you use to sign in to VIP.", 25));
+        recoverLayout.addMember(WidgetUtil
+                .getLabel("To reset your password, " + "enter the email address you use to sign in to VIP.", 25));
         WidgetUtil.addFieldToVIPLayout(recoverLayout, "Email address", emailField);
         recoverLayout.addMember(continueButton);
     }
@@ -104,7 +104,8 @@ public class RecoveryTab extends Tab {
                 @Override
                 public void onFailure(Throwable caught) {
                     WidgetUtil.resetIButton(continueButton, "Continue", null);
-                    Layout.getInstance().setWarningMessage("Unable to send reset code:<br />" + caught.getMessage(), 10);
+                    Layout.getInstance().setWarningMessage("Unable to send reset code:<br />" + caught.getMessage(),
+                            10);
                 }
 
                 @Override
@@ -182,11 +183,11 @@ public class RecoveryTab extends Tab {
      */
     private void resetPassword() {
 
-        if (emailField.validate() & codeField.validate()
-                & passwordField.validate() & confirmPasswordField.validate()) {
+        if (emailField.validate() & codeField.validate() & passwordField.validate() & confirmPasswordField.validate()) {
 
             if (!passwordField.getValueAsString().equals(confirmPasswordField.getValueAsString())) {
-                Layout.getInstance().setWarningMessage("<b>Passwords</b> do not match. Please verify the entered password.", 10);
+                Layout.getInstance()
+                        .setWarningMessage("<b>Passwords</b> do not match. Please verify the entered password.", 10);
                 passwordField.focusInItem();
                 return;
             }
@@ -207,8 +208,7 @@ public class RecoveryTab extends Tab {
                     Layout.getInstance().setNoticeMessage("Your password was successfully reseted.", 15);
                 }
             };
-            ConfigurationService.Util.getInstance().resetPassword(email, 
-                    codeField.getValueAsString().trim(),
+            ConfigurationService.Util.getInstance().resetPassword(email, codeField.getValueAsString().trim(),
                     passwordField.getValueAsString(), callback);
             WidgetUtil.setLoadingIButton(resetButton, "Reseting password...");
         }

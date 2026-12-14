@@ -1,17 +1,5 @@
 package fr.insalyon.creatis.vip.api.controller.admin;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
-
 import fr.insalyon.creatis.vip.api.controller.ApiController;
 import fr.insalyon.creatis.vip.api.exception.ApiError;
 import fr.insalyon.creatis.vip.application.models.AppVersion;
@@ -21,6 +9,16 @@ import fr.insalyon.creatis.vip.application.server.business.ApplicationBusiness;
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import jakarta.validation.Valid;
+import java.util.ArrayList;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("admin/appVersions")
@@ -83,13 +81,13 @@ public class AppVersionController extends ApiController {
 
     @RequestMapping(value = "{appVersionIdFirstPart}/{appVersionIdSecondPart}", method = RequestMethod.GET)
     public AppVersion getAppVersion(@PathVariable String appVersionIdFirstPart,
-                                    @PathVariable String appVersionIdSecondPart) throws VipException {
+            @PathVariable String appVersionIdSecondPart) throws VipException {
         return getAppVersion(appVersionIdFirstPart + "/" + appVersionIdSecondPart);
     }
 
     @RequestMapping(value = "/{appVersionId}", method = RequestMethod.PUT)
     public AppVersion createOrUpdateAppVersion(@PathVariable String appVersionId,
-                                               @RequestBody @Valid AppVersion appVersion) throws VipException {
+            @RequestBody @Valid AppVersion appVersion) throws VipException {
         logMethodInvocation(logger, "createOrUpdateAppVersion", appVersionId);
         AppVersionStrings input = parseAppVersionId(appVersionId);
         String appVersionIdBody = appVersion.getApplicationName() + "/" + appVersion.getVersion();
@@ -108,8 +106,8 @@ public class AppVersionController extends ApiController {
 
     @RequestMapping(value = "/{appVersionIdFirstPart}/{appVersionIdSecondPart}", method = RequestMethod.PUT)
     public AppVersion createOrUpdateAppVersion(@PathVariable String appVersionIdFirstPart,
-                                               @PathVariable String appVersionIdSecondPart,
-                                               @RequestBody @Valid AppVersion appVersion) throws VipException {
+            @PathVariable String appVersionIdSecondPart, @RequestBody @Valid AppVersion appVersion)
+            throws VipException {
         return createOrUpdateAppVersion(appVersionIdFirstPart + "/" + appVersionIdSecondPart, appVersion);
     }
 
@@ -127,7 +125,7 @@ public class AppVersionController extends ApiController {
 
     @RequestMapping(value = "/{appVersionIdFirstPart}/{appVersionIdSecondPart}", method = RequestMethod.DELETE)
     public void deleteAppVersion(@PathVariable String appVersionIdFirstPart,
-                                 @PathVariable String appVersionIdSecondPart) throws VipException {
+            @PathVariable String appVersionIdSecondPart) throws VipException {
         deleteAppVersion(appVersionIdFirstPart + "/" + appVersionIdSecondPart);
     }
 }

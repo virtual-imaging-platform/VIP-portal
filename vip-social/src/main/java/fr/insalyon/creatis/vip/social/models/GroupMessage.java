@@ -1,14 +1,12 @@
 package fr.insalyon.creatis.vip.social.models;
 
-import java.util.Date;
-
-import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.annotation.JsonView;
 import com.google.gwt.user.client.rpc.IsSerializable;
-
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.inter.DataViews;
+import jakarta.validation.constraints.NotBlank;
+import java.util.Date;
 
 /**
  *
@@ -35,8 +33,8 @@ public class GroupMessage implements IsSerializable {
     public GroupMessage() {
     }
 
-    public GroupMessage(long id, User sender, String groupName, String title, 
-            String message, String posted, Date postedDate) {
+    public GroupMessage(long id, User sender, String groupName, String title, String message, String posted,
+            Date postedDate) {
 
         this.id = id;
         this.sender = sender;

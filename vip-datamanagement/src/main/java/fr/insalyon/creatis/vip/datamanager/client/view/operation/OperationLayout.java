@@ -1,6 +1,5 @@
 package fr.insalyon.creatis.vip.datamanager.client.view.operation;
 
-import com.google.gwt.user.client.Timer;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.Overflow;
 import com.smartgwt.client.types.VerticalAlignment;
@@ -13,13 +12,8 @@ import fr.insalyon.creatis.vip.datamanager.client.rpc.DataManagerService;
 import fr.insalyon.creatis.vip.datamanager.client.rpc.DataManagerServiceAsync;
 import fr.insalyon.creatis.vip.datamanager.models.PoolOperation;
 
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Semaphore;
-import java.util.function.Supplier;
-
 
 /**
  *
@@ -147,7 +141,8 @@ public class OperationLayout extends VLayout {
 
             @Override
             public void onFailure(Throwable caught) {
-                Layout.getInstance().setWarningMessage(operationID + "<br />Unable to get operation data:<br />" + caught.getMessage());
+                Layout.getInstance().setWarningMessage(
+                        operationID + "<br />Unable to get operation data:<br />" + caught.getMessage());
             }
 
             @Override
@@ -166,7 +161,8 @@ public class OperationLayout extends VLayout {
         AsyncCallback<Void> counterCallback = new AsyncCallback<Void>() {
             Integer counter = operationsIds.length;
             @Override
-            public void onFailure(Throwable caught) {} // cannot be called
+            public void onFailure(Throwable caught) {
+            } // cannot be called
 
             @Override
             public void onSuccess(Void v) {
@@ -182,7 +178,8 @@ public class OperationLayout extends VLayout {
             service.getPoolOperationById(operationID, new AsyncCallback<PoolOperation>() {
                 @Override
                 public void onFailure(Throwable caught) {
-                    Layout.getInstance().setWarningMessage(operationID + "<br />Unable to get operation data:<br />" + caught.getMessage());
+                    Layout.getInstance().setWarningMessage(
+                            operationID + "<br />Unable to get operation data:<br />" + caught.getMessage());
                 }
 
                 @Override
@@ -197,7 +194,8 @@ public class OperationLayout extends VLayout {
         DataManagerService.Util.getInstance().getPoolOperationById(operationID, new AsyncCallback<PoolOperation>() {
             @Override
             public void onFailure(Throwable caught) {
-                Layout.getInstance().setWarningMessage(operationID + "<br />Unable to get operation data:<br />" + caught.getMessage());
+                Layout.getInstance().setWarningMessage(
+                        operationID + "<br />Unable to get operation data:<br />" + caught.getMessage());
             }
 
             @Override

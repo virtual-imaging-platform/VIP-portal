@@ -18,8 +18,8 @@ import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.WorkflowService;
 import fr.insalyon.creatis.vip.application.client.view.common.AbstractSimulationTab;
 import fr.insalyon.creatis.vip.application.client.view.launch.RelaunchService;
-import fr.insalyon.creatis.vip.application.client.view.monitor.WorkflowStatus;
 import fr.insalyon.creatis.vip.application.client.view.monitor.SimulationTab;
+import fr.insalyon.creatis.vip.application.client.view.monitor.WorkflowStatus;
 import fr.insalyon.creatis.vip.application.models.Workflow;
 import fr.insalyon.creatis.vip.core.client.CoreModule;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
@@ -48,9 +48,8 @@ public class SimulationBoxLayout extends HLayout {
     protected VLayout mainLayout;
     protected HandlerRegistration handler;
 
-    public SimulationBoxLayout(String id, String name, String applicationName,
-                               String applicationVersion, String applicationClass, String user,
-                               WorkflowStatus status, Date launchedDate) {
+    public SimulationBoxLayout(String id, String name, String applicationName, String applicationVersion,
+            String applicationClass, String user, WorkflowStatus status, Date launchedDate) {
 
         this.simulationID = id;
         this.simulationName = name;
@@ -87,10 +86,11 @@ public class SimulationBoxLayout extends HLayout {
         nameLabel = WidgetUtil.getLabel("<b>" + simulationName + "</b>", 12, Cursor.HAND);
         mainLayout.addMember(nameLabel);
         mainLayout.addMember(WidgetUtil.getLabel(
-                applicationVersion == null ? applicationName : applicationName + " " + applicationVersion,
-                12, Cursor.HAND));
+                applicationVersion == null ? applicationName : applicationName + " " + applicationVersion, 12,
+                Cursor.HAND));
         StringBuilder sb = new StringBuilder();
-        sb.append("<font color=\"#333333\">").append(DateTimeFormat.getFormat("MM/dd/yyyy HH:mm").format(launchedDate)).append("</font>");
+        sb.append("<font color=\"#333333\">").append(DateTimeFormat.getFormat("MM/dd/yyyy HH:mm").format(launchedDate))
+                .append("</font>");
         if (CoreModule.user.isSystemAdministrator()) {
             sb.append(" - (").append(user).append(")");
         }
@@ -98,10 +98,8 @@ public class SimulationBoxLayout extends HLayout {
         handler = mainLayout.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                Layout.getInstance().addTab(
-                    AbstractSimulationTab.tabIdFrom(simulationID),
-                    () -> new SimulationTab(
-                        simulationID, simulationName, workflowStatus));
+                Layout.getInstance().addTab(AbstractSimulationTab.tabIdFrom(simulationID),
+                        () -> new SimulationTab(simulationID, simulationName, workflowStatus));
             }
         });
         this.addMember(mainLayout);
@@ -112,18 +110,18 @@ public class SimulationBoxLayout extends HLayout {
         buttonsLayout.addMember(actionButton);
         buttonsLayout.addMember(WidgetUtil.getIconLabel(ApplicationConstants.ICON_MONITOR_RELAUNCH,
                 "Relaunch simulation", 16, new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                relaunchSimulation();
-            }
-        }));
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        relaunchSimulation();
+                    }
+                }));
         this.addMember(buttonsLayout);
     }
 
     private void parseStatus() {
 
         switch (workflowStatus) {
-            case Running:
+            case Running :
                 timer = new Timer() {
                     @Override
                     public void run() {
@@ -134,12 +132,12 @@ public class SimulationBoxLayout extends HLayout {
                 actionButton.setPrompt("Kill simulation");
                 img.setSrc(ApplicationConstants.ICON_MONITOR_SIMULATION_RUNNING);
                 break;
-            case Killed:
+            case Killed :
                 cancelTimer();
                 actionButton.setPrompt("Clean simulation");
                 img.setSrc(ApplicationConstants.ICON_MONITOR_SIMULATION_KILLED);
                 break;
-            case Cleaned:
+            case Cleaned :
                 cancelTimer();
                 if (CoreModule.user.isSystemAdministrator()) {
                     actionButton.setPrompt("Purge simulation");
@@ -148,12 +146,12 @@ public class SimulationBoxLayout extends HLayout {
                 }
                 img.setSrc(ApplicationConstants.ICON_MONITOR_SIMULATION_CLEANED);
                 break;
-            case Failed:
+            case Failed :
                 cancelTimer();
                 actionButton.setPrompt("Clean simulation");
                 img.setSrc(ApplicationConstants.ICON_MONITOR_SIMULATION_FAILED);
                 break;
-            default:
+            default :
                 cancelTimer();
                 actionButton.setPrompt("Clean simulation");
                 img.setSrc(ApplicationConstants.ICON_MONITOR_SIMULATION_COMPLETED);
@@ -193,13 +191,13 @@ public class SimulationBoxLayout extends HLayout {
 
         String question;
         switch (workflowStatus) {
-            case Running:
+            case Running :
                 question = "kill";
                 break;
-            case Cleaned:
+            case Cleaned :
                 question = "purge";
                 break;
-            default:
+            default :
                 question = "clean";
         }
         SC.ask("Do you really want to " + question + " '" + simulationName + "' execution?", new BooleanCallback() {
@@ -207,13 +205,13 @@ public class SimulationBoxLayout extends HLayout {
             public void execute(Boolean value) {
                 if (value) {
                     switch (workflowStatus) {
-                        case Running:
+                        case Running :
                             killSimulation();
                             break;
-                        case Cleaned:
+                        case Cleaned :
                             purgeSimulation();
                             break;
-                        default:
+                        default :
                             cleanSimulation();
                     }
                 }
@@ -304,8 +302,8 @@ public class SimulationBoxLayout extends HLayout {
                 setLoading(false, null);
                 String tabId = ApplicationConstants.getLaunchTabID(applicationName);
                 Layout.getInstance().removeTab(tabId);
-                RelaunchService.getInstance().relaunch(
-                        applicationName, applicationVersion, applicationClass, simulationName, result, tabId);
+                RelaunchService.getInstance().relaunch(applicationName, applicationVersion, applicationClass,
+                        simulationName, result, tabId);
             }
         };
         WorkflowService.Util.getInstance().relaunchSimulation(simulationID, callback);

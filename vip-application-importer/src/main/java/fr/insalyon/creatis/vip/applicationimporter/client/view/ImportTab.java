@@ -9,7 +9,7 @@ import com.smartgwt.client.widgets.tab.Tab;
  */
 public class ImportTab extends Tab {
 
-    public ImportTab() {           
+    public ImportTab() {
         this.setTitle(Canvas.imgHTML(Constants.ICON_BOUTIQUES) + " Boutiques Application Importer");
         this.setID(Constants.TAB_ID_BOUTIQUES);
         this.setCanClose(true);

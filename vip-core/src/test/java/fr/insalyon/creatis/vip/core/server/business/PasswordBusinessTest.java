@@ -13,18 +13,16 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.concurrent.atomic.AtomicReference;
-import java.lang.reflect.Field;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.security.crypto.password.PasswordEncoder;
-
 import fr.insalyon.creatis.devtools.MD5;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
+import java.lang.reflect.Field;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 class PasswordBusinessTest {
 
@@ -47,12 +45,11 @@ class PasswordBusinessTest {
         encoder = (PasswordEncoder) encoderField.get(passwordBusiness);
         storedHash.set(null);
 
-        when(userDAO.authenticate(eq(EMAIL), anyString(), any(PasswordEncoder.class)))
-                .thenAnswer(invocation -> {
-                    String password = invocation.getArgument(1);
-                    PasswordEncoder encoder = invocation.getArgument(2);
-                    return storedHash.get() != null && encoder.matches(password, storedHash.get());
-                });
+        when(userDAO.authenticate(eq(EMAIL), anyString(), any(PasswordEncoder.class))).thenAnswer(invocation -> {
+            String password = invocation.getArgument(1);
+            PasswordEncoder encoder = invocation.getArgument(2);
+            return storedHash.get() != null && encoder.matches(password, storedHash.get());
+        });
         doAnswer(invocation -> {
             storedHash.set(invocation.getArgument(1));
             return null;
@@ -78,7 +75,7 @@ class PasswordBusinessTest {
         storedHash.set(passwordBusiness.hash("mdp123*"));
         assertFalse(canAuthenticate("SomethingElse"));
     }
-    
+
     @Test
     void hashcalledTwiceWithSamePasswordshouldProduceDifferentHashes() throws Exception {
         String hash1 = passwordBusiness.hash("mdp123*");
@@ -101,7 +98,7 @@ class PasswordBusinessTest {
         storedHash.set(MD5.get("mdp123*"));
         assertFalse(canAuthenticate("mdp123*"));
     }
-    
+
     @Test
     void upgradeLegacyMd5HashthenAuthenticatShouldSucceedWithOriginalPassword() throws Exception {
         storedHash.set(upgradeLegacyMd5Hash(MD5.get("mdp123*")));

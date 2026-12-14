@@ -10,9 +10,10 @@ public class ExpeSummaryEntity implements IsSerializable {
     private String uri;
     private String label;
 
-    public ExpeSummaryEntity(){}
-    
-    public  ExpeSummaryEntity(String uri, String label) {
+    public ExpeSummaryEntity() {
+    }
+
+    public ExpeSummaryEntity(String uri, String label) {
         this.uri = uri;
         this.label = label;
     }
@@ -25,19 +26,19 @@ public class ExpeSummaryEntity implements IsSerializable {
         return uri;
     }
 
-//    @Override
-//    public boolean equals(Object obj) {
-//        if (obj == null) {
-//            return false;
-//        }
-//        if (getClass() != obj.getClass()) {
-//            return false;
-//        }
-//        final ExpeSummaryEntity other = (ExpeSummaryEntity) obj;
-//        if ((this.uri == null) ? (other.uri != null) : !this.uri.equals(other.uri)) {
-//            return false;
-//        }
-//        return true;
-//    }
-    
+    // @Override
+    // public boolean equals(Object obj) {
+    // if (obj == null) {
+    // return false;
+    // }
+    // if (getClass() != obj.getClass()) {
+    // return false;
+    // }
+    // final ExpeSummaryEntity other = (ExpeSummaryEntity) obj;
+    // if ((this.uri == null) ? (other.uri != null) : !this.uri.equals(other.uri)) {
+    // return false;
+    // }
+    // return true;
+    // }
+
 }

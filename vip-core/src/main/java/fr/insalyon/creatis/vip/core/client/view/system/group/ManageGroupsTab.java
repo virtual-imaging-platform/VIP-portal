@@ -18,11 +18,11 @@ public class ManageGroupsTab extends AbstractManageTab {
 
         groupsLayout = new GroupsLayout();
         editLayout = new EditGroupLayout();
-        
+
         HLayout hLayout = new HLayout(5);
         hLayout.addMember(groupsLayout);
         hLayout.addMember(editLayout);
-        
+
         vLayout.addMember(hLayout);
     }
 

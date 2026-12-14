@@ -3,9 +3,8 @@ package fr.insalyon.creatis.vip.datamanager.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.google.gwt.user.client.rpc.IsSerializable;
-import java.util.Date;
-
 import fr.insalyon.creatis.vip.core.server.inter.DataViews;
+import java.util.Date;
 
 /**
  *
@@ -50,7 +49,7 @@ public class PoolOperation implements IsSerializable {
     }
 
     /**
-     * 
+     *
      * @param id
      * @param registration
      * @param source
@@ -59,9 +58,8 @@ public class PoolOperation implements IsSerializable {
      * @param status
      * @param user
      */
-    public PoolOperation(String id, Date registration, String parsedResgistration,
-            String source, String dest, Type type, Status status, String user, 
-            int progress) {
+    public PoolOperation(String id, Date registration, String parsedResgistration, String source, String dest,
+            Type type, Status status, String user, int progress) {
 
         this.id = id;
         this.registration = registration;
@@ -98,7 +96,7 @@ public class PoolOperation implements IsSerializable {
     public Status getStatus() {
         return status;
     }
-    
+
     public void setStatus(Status status) {
         this.status = status;
     }

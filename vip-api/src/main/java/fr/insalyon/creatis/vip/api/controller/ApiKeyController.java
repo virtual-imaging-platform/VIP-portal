@@ -1,7 +1,12 @@
 package fr.insalyon.creatis.vip.api.controller;
 
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.datamanager.models.UserApiKey;
+import fr.insalyon.creatis.vip.datamanager.server.business.ApiKeyBusiness;
+import fr.insalyon.creatis.vip.datamanager.server.business.ExternalPlatformBusiness;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,16 +20,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.datamanager.models.UserApiKey;
-import fr.insalyon.creatis.vip.datamanager.server.business.ApiKeyBusiness;
-import fr.insalyon.creatis.vip.datamanager.server.business.ExternalPlatformBusiness;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
-
 @RestController
 @RequestMapping("/user/externalKeys")
-public class ApiKeyController extends ApiController{
+public class ApiKeyController extends ApiController {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -32,9 +30,7 @@ public class ApiKeyController extends ApiController{
     private final ExternalPlatformBusiness externalPlatformBusiness;
 
     @Autowired
-    public ApiKeyController(
-            ApiKeyBusiness apiKeyBusiness,
-            ExternalPlatformBusiness externalPlatformBusiness) {
+    public ApiKeyController(ApiKeyBusiness apiKeyBusiness, ExternalPlatformBusiness externalPlatformBusiness) {
         this.apiKeyBusiness = apiKeyBusiness;
         this.externalPlatformBusiness = externalPlatformBusiness;
     }
@@ -47,31 +43,22 @@ public class ApiKeyController extends ApiController{
 
     @PutMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void addOrUpdateApiKey(@RequestBody @Valid KeyInfo keyInfo)
-            throws VipException {
+    public void addOrUpdateApiKey(@RequestBody @Valid KeyInfo keyInfo) throws VipException {
         logMethodInvocation(logger, "addOrUpdateApiKey");
         if (externalPlatformBusiness.listAll().stream()
-                .noneMatch(ep -> ep.getIdentifier()
-                        .equals(keyInfo.storageIdentifier))) {
+                .noneMatch(ep -> ep.getIdentifier().equals(keyInfo.storageIdentifier))) {
             logger.error("Storage does not exist: {}", keyInfo.storageIdentifier);
-            throw new VipException(
-                    "Storage does not exist: " + keyInfo.storageIdentifier);
+            throw new VipException("Storage does not exist: " + keyInfo.storageIdentifier);
         }
 
-        apiKeyBusiness.addOrUpdateApiKey(
-                keyInfo.storageIdentifier,
-                currentUser().getEmail(),
-                keyInfo.apiKey);
+        apiKeyBusiness.addOrUpdateApiKey(keyInfo.storageIdentifier, currentUser().getEmail(), keyInfo.apiKey);
     }
 
-    @RequestMapping(value = "/{storageIdentifier}",
-                    method = RequestMethod.DELETE)
+    @RequestMapping(value = "/{storageIdentifier}", method = RequestMethod.DELETE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteApiKey(@PathVariable String storageIdentifier)
-            throws VipException {
+    public void deleteApiKey(@PathVariable String storageIdentifier) throws VipException {
         logMethodInvocation(logger, "deleteApiKey");
-        apiKeyBusiness.deleteApiKey(
-                storageIdentifier, currentUser().getEmail());
+        apiKeyBusiness.deleteApiKey(storageIdentifier, currentUser().getEmail());
     }
 
     public static class KeyInfo {

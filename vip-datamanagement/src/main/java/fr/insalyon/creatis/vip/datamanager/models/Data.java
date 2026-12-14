@@ -1,11 +1,10 @@
 package fr.insalyon.creatis.vip.datamanager.models;
 
-import com.google.gwt.user.client.rpc.IsSerializable;
 import com.fasterxml.jackson.annotation.JsonView;
+import com.google.gwt.user.client.rpc.IsSerializable;
+import fr.insalyon.creatis.vip.core.server.inter.DataViews;
 import java.util.ArrayList;
 import java.util.List;
-
-import fr.insalyon.creatis.vip.core.server.inter.DataViews;
 
 /**
  *
@@ -32,8 +31,8 @@ public class Data implements IsSerializable {
         this(name, type, 0, "", new ArrayList<String>(), permissions);
     }
 
-    public Data(String name, Type type, long length, String modificationDate,
-            List<String> replicas, String permissions) {
+    public Data(String name, Type type, long length, String modificationDate, List<String> replicas,
+            String permissions) {
 
         this.name = name;
         this.type = type;

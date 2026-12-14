@@ -21,15 +21,16 @@ public class VipException extends Exception implements IsSerializable {
     }
 
     public VipException(Throwable cause) {
-        this(DefaultError.GENERIC_ERROR_WITH_MESSAGE, cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName());
+        this(DefaultError.GENERIC_ERROR_WITH_MESSAGE,
+                cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName());
     }
 
-    public VipException(VipError error, Object ...params) {
+    public VipException(VipError error, Object... params) {
         super(format(error, params));
         this.error = error;
     }
 
-    public VipException(VipError error, Throwable cause, Object ...params) {
+    public VipException(VipError error, Throwable cause, Object... params) {
         super(format(error, params), cause);
         this.error = error;
     }
@@ -46,15 +47,13 @@ public class VipException extends Exception implements IsSerializable {
     @VIPCheckRemoval
     private static String format(VipError error, Object... params) {
         if (params.length != error.getExpectedParameters()) {
-            System.err.println(formatGWT("Wrong parameters list for a vip exception message." +
-                    "expected {}, got {}. Exception code : {}." +
-                    " Ignoring and using non-formatted message",
-                    error.getExpectedParameters(), params.length,
-                    error.getCode()));
+            System.err.println(formatGWT(
+                    "Wrong parameters list for a vip exception message." + "expected {}, got {}. Exception code : {}."
+                            + " Ignoring and using non-formatted message",
+                    error.getExpectedParameters(), params.length, error.getCode()));
             return error.getMessage() + " (Error code " + error.getCode() + ")";
         } else {
-            return formatGWT(error.getMessage(), params)
-                    + " (Error code " + error.getCode() + ")";
+            return formatGWT(error.getMessage(), params) + " (Error code " + error.getCode() + ")";
         }
     }
 

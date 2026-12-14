@@ -10,8 +10,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 /**
- * Configuration needed for springdoc : scan "org.springdoc" and declare a few config beans
- * Only needed in the SwaggerDocGenerator test, and activated by the specific "springdoc" profile
+ * Configuration needed for springdoc : scan "org.springdoc" and declare a few config beans Only needed in the
+ * SwaggerDocGenerator test, and activated by the specific "springdoc" profile
  */
 
 @Configuration
@@ -28,7 +28,7 @@ public class TestSpringDocConfiguration {
         SpringDocConfigProperties.ApiDocs apiDocs = new SpringDocConfigProperties.ApiDocs();
         // the `/internal/` need to be specified
         // for swagger-ui config generation
-        apiDocs.setPath("/"+servletPath+"/v3/api-docs");
+        apiDocs.setPath("/" + servletPath + "/v3/api-docs");
 
         properties.setApiDocs(apiDocs);
         properties.setWriterWithDefaultPrettyPrinter(true);

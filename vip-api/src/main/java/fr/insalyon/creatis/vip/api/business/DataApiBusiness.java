@@ -2,9 +2,16 @@ package fr.insalyon.creatis.vip.api.business;
 
 import static fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants.GROUP_APPEND;
 import static fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants.ROOT;
-import static fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants.TRASH_HOME;
 import static fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants.USERS_HOME;
 
+import fr.insalyon.creatis.vip.api.model.PathProperties;
+import fr.insalyon.creatis.vip.api.model.UploadData;
+import fr.insalyon.creatis.vip.api.model.UploadDataType;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
+import fr.insalyon.creatis.vip.datamanager.models.Data;
+import fr.insalyon.creatis.vip.datamanager.server.business.StorageBusiness;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,26 +24,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.function.Supplier;
-
-import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import fr.insalyon.creatis.vip.api.exception.ApiError;
-import fr.insalyon.creatis.vip.api.model.PathProperties;
-import fr.insalyon.creatis.vip.api.model.UploadData;
-import fr.insalyon.creatis.vip.api.model.UploadDataType;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.business.Server;
-import fr.insalyon.creatis.vip.datamanager.models.Data;
-import fr.insalyon.creatis.vip.datamanager.server.business.LFCPermissionBusiness;
-import fr.insalyon.creatis.vip.datamanager.server.business.LFCPermissionBusiness.LFCAccessType;
-import fr.insalyon.creatis.vip.datamanager.server.business.StorageBusiness;
 
 @Service
 public class DataApiBusiness extends CommonBusiness {
@@ -58,7 +49,7 @@ public class DataApiBusiness extends CommonBusiness {
         storageBusiness.deletePath(path);
     }
 
-    public PathProperties getPathProperties(String path ) throws VipException {
+    public PathProperties getPathProperties(String path) throws VipException {
         if (ROOT.equals(path)) {
             return getRootPathProperties();
         }
@@ -78,15 +69,13 @@ public class DataApiBusiness extends CommonBusiness {
             Data fileInfo = fileData.get(0);
             pathProperties.setIsDirectory(false);
             pathProperties.setSize(fileInfo.getLength());
-            pathProperties.setLastModificationDate(
-                    getTimeStampFromGridaFormatDate(fileInfo.getModificationDate()));
+            pathProperties.setLastModificationDate(getTimeStampFromGridaFormatDate(fileInfo.getModificationDate()));
             pathProperties.setMimeType(getMimeType(path));
         } else {
             // its a directory
             pathProperties.setIsDirectory(true);
             pathProperties.setSize((long) fileData.size());
-            pathProperties.setLastModificationDate(
-                storageBusiness.getModificationDate(path) / 1000);
+            pathProperties.setLastModificationDate(storageBusiness.getModificationDate(path) / 1000);
             pathProperties.setMimeType(server.getCarminApiDirectoryMimeType());
         }
         return pathProperties;
@@ -117,13 +106,11 @@ public class DataApiBusiness extends CommonBusiness {
         return storageBusiness.downloadAndWait(path);
     }
 
-    public void uploadRawFileFromInputStream(String lfcPath, InputStream is)
-            throws VipException {
+    public void uploadRawFileFromInputStream(String lfcPath, InputStream is) throws VipException {
         storageBusiness.uploadFileOrCreateDirFromInputStream(lfcPath, is);
     }
 
-    public void uploadCustomData(String lfcPath, UploadData uploadData)
-            throws VipException {
+    public void uploadCustomData(String lfcPath, UploadData uploadData) throws VipException {
         if (uploadData.getType().equals(UploadDataType.ARCHIVE)) {
             logger.error("archive upload not supported yet for ({})", lfcPath);
             throw new VipException("archive upload not supported yet");
@@ -177,8 +164,7 @@ public class DataApiBusiness extends CommonBusiness {
         PathProperties pathProperties = new PathProperties();
         pathProperties.setExists(true);
         pathProperties.setSize(lfcData.getLength());
-        pathProperties.setLastModificationDate(
-                getTimeStampFromGridaFormatDate(lfcData.getModificationDate()));
+        pathProperties.setLastModificationDate(getTimeStampFromGridaFormatDate(lfcData.getModificationDate()));
         boolean isDirectory = lfcData.getType().equals(Data.Type.folder)
                 || lfcData.getType().equals(Data.Type.folderSync);
         pathProperties.setIsDirectory(isDirectory);
@@ -193,7 +179,8 @@ public class DataApiBusiness extends CommonBusiness {
 
     /* returns timestamp in seconds from format "Jan 12 2016" */
     private Long getTimeStampFromGridaFormatDate(String gridaFormatDate) {
-        if (gridaFormatDate == null || gridaFormatDate.isEmpty()) return null;
+        if (gridaFormatDate == null || gridaFormatDate.isEmpty())
+            return null;
         DateFormat dateFormat = new SimpleDateFormat("MMM dd yyyy", Locale.US);
         try {
             return dateFormat.parse(gridaFormatDate).getTime() / 1000;
@@ -208,8 +195,7 @@ public class DataApiBusiness extends CommonBusiness {
             String contentType = Files.probeContentType(Paths.get(path));
             return contentType == null ? server.getCarminApiDefaultMimeType() : contentType;
         } catch (IOException e) {
-            logger.warn("Cant detect mime type of {}. Ignoring and returning application/octet-stream",
-                    path, e);
+            logger.warn("Cant detect mime type of {}. Ignoring and returning application/octet-stream", path, e);
             return "application/octet-stream";
         }
     }

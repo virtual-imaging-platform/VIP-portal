@@ -1,5 +1,10 @@
 package fr.insalyon.creatis.vip.application.server.business.util;
 
+import com.google.web.bindery.requestfactory.server.Pair;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
+import fr.insalyon.creatis.vip.datamanager.models.ExternalPlatform;
+import fr.insalyon.creatis.vip.datamanager.server.business.ExternalPlatformBusiness;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Arrays;
@@ -10,14 +15,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.google.web.bindery.requestfactory.server.Pair;
-
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
-import fr.insalyon.creatis.vip.datamanager.models.ExternalPlatform;
-import fr.insalyon.creatis.vip.datamanager.server.business.ExternalPlatformBusiness;
-
-
 public class ReproVipInputsParser {
 
     private ExternalPlatformBusiness externalPlatformBusiness;
@@ -25,8 +22,7 @@ public class ReproVipInputsParser {
     private Map<String, List<String>> simplifiedInputs;
 
     enum ProviderType {
-        GIRDER,
-        LOCAL
+        GIRDER, LOCAL
     }
 
     public ReproVipInputsParser(ExternalPlatformBusiness externalPlatformBusiness, String vipURL) throws VipException {
@@ -38,19 +34,20 @@ public class ReproVipInputsParser {
 
     public void parse(List<Map<String, String>> inputsList) throws VipException {
         if (inputsList.size() != 1) {
-            throw new VipException("Expected exactly one input map, got " + inputsList.size() + ", multiple input maps are not supported yet here");
+            throw new VipException("Expected exactly one input map, got " + inputsList.size()
+                    + ", multiple input maps are not supported yet here");
         }
 
         simplifiedInputs = getExpandedInputs(inputsList.getFirst());
         Pair<ProviderType, Map<String, List<String>>> type = detectType(simplifiedInputs);
-        
+
         providerInformations.put("storage_type", type.getA().toString());
         switch (type.getA()) {
-            case GIRDER:
+            case GIRDER :
                 providerInformations.putAll(getGirderInformations(type.getB()));
                 handleGirderInputs(providerInformations.get("storage_id"), simplifiedInputs, type.getB().keySet());
                 break;
-            default:
+            default :
                 break;
         }
     }
@@ -67,8 +64,7 @@ public class ReproVipInputsParser {
         inputs.remove(CoreConstants.RESULTS_DIRECTORY_PARAM_NAME);
 
         return inputs.entrySet().stream()
-            .collect(Collectors.toMap(
-                Map.Entry::getKey, e -> Arrays.asList(e.getValue().split("; "))));
+                .collect(Collectors.toMap(Map.Entry::getKey, e -> Arrays.asList(e.getValue().split("; "))));
     }
 
     private Pair<ProviderType, Map<String, List<String>>> detectType(Map<String, List<String>> inputs) {
@@ -89,8 +85,7 @@ public class ReproVipInputsParser {
     private Map<String, String> getGirderInformations(Map<String, List<String>> filteredInputs) throws VipException {
         Map<String, String> result = new HashMap<>();
         Map<String, String> transformUri = transformURItoMap(filteredInputs.values().iterator().next().getFirst());
-    
-        
+
         result.put("storage_url", getGirderURL(transformUri));
         result.put("storage_id", getGirderVIPID(transformUri));
         return result;
@@ -112,8 +107,7 @@ public class ReproVipInputsParser {
         try {
             URI apiUri = new URI(decomposedUri.get("apiurl"));
 
-            return apiUri.getScheme() + "://" + apiUri.getHost() + 
-                (apiUri.getPort() > 0 ? ":" + apiUri.getPort(): "");
+            return apiUri.getScheme() + "://" + apiUri.getHost() + (apiUri.getPort() > 0 ? ":" + apiUri.getPort() : "");
 
         } catch (URISyntaxException e) {
             throw new VipException("Query parameter apiurl isn't accepted by URL!", e);
@@ -137,7 +131,8 @@ public class ReproVipInputsParser {
         }
     }
 
-    private void handleGirderInputs(String girderID, Map<String, List<String>> inputs, Set<String> editKeys) throws VipException {
+    private void handleGirderInputs(String girderID, Map<String, List<String>> inputs, Set<String> editKeys)
+            throws VipException {
         Map<String, String> decomposedUri;
         List<String> uris;
 

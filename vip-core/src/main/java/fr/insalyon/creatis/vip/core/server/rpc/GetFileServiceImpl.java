@@ -4,13 +4,6 @@ import fr.insalyon.creatis.devtools.zip.FolderZipper;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.util.FileUtil;
-
-import org.apache.commons.io.FileUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationContext;
-import org.springframework.web.context.support.WebApplicationContextUtils;
-
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletOutputStream;
@@ -21,6 +14,11 @@ import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.nio.file.Path;
+import org.apache.commons.io.FileUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationContext;
+import org.springframework.web.context.support.WebApplicationContextUtils;
 
 public class GetFileServiceImpl extends HttpServlet {
 
@@ -31,13 +29,13 @@ public class GetFileServiceImpl extends HttpServlet {
     @Override
     public void init() throws ServletException {
         super.init();
-        ApplicationContext applicationContext = WebApplicationContextUtils.findWebApplicationContext(getServletContext());
+        ApplicationContext applicationContext = WebApplicationContextUtils
+                .findWebApplicationContext(getServletContext());
         fileUtil = applicationContext.getBean(FileUtil.class);
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException {
         try {
 
             User user = (User) req.getSession().getAttribute(CoreConstants.SESSION_USER);
@@ -75,8 +73,7 @@ public class GetFileServiceImpl extends HttpServlet {
 
                 resp.setContentType((mimetype != null) ? mimetype : "application/octet-stream");
                 resp.setContentLength((int) file.length());
-                resp.setHeader("Content-Disposition", "attachment; filename=\""
-                        + file.getName() + "\"");
+                resp.setHeader("Content-Disposition", "attachment; filename=\"" + file.getName() + "\"");
 
                 byte[] bbuf = new byte[4096];
                 DataInputStream in = new DataInputStream(new FileInputStream(file));

@@ -1,23 +1,5 @@
 package fr.insalyon.creatis.vip.core.server.controller;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
-
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
@@ -35,34 +17,40 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Permissions:
- * - An user can only see/edit/delete himself
- * - Admins can do everything (on the updatable field)
+ * Permissions: - An user can only see/edit/delete himself - Admins can do everything (on the updatable field)
  *
- * User can see:
- * - id, first name, last name, email, level, institution, country code, registration time, last login time, ...
- * - max running simulation number, terms of use validation date, last publication update date, confirmed, groups, apikey
+ * User can see: - id, first name, last name, email, level, institution, country code, registration time, last login
+ * time, ... - max running simulation number, terms of use validation date, last publication update date, confirmed,
+ * groups, apikey
  *
- * Admin can see in addition:
- * - locked, folder
+ * Admin can see in addition: - locked, folder
  *
- * On creation:
- * - first name, last name, email, institution, country code, groups (only public ones)
- * - password
- * - MUST BE ABSENT : id, level, dates, max running simulation number, confirmed
+ * On creation: - first name, last name, email, institution, country code, groups (only public ones) - password - MUST
+ * BE ABSENT : id, level, dates, max running simulation number, confirmed
  *
- * Users can only edit:
- * - institution, country code
- * - groups : can join public group, and leave any group
- * - terms of use validation date, last publication update date set to NOW() through dedicated endpoints
+ * Users can only edit: - institution, country code - groups : can join public group, and leave any group - terms of use
+ * validation date, last publication update date set to NOW() through dedicated endpoints
  *
- * Admin can also edit :
- * - folder, accountLocked, first name, last name, email, confirmed, level, max running simulation
+ * Admin can also edit : - folder, accountLocked, first name, last name, email, confirmed, level, max running simulation
  *
- * About password and api key management:
- * - done through specific endpoints
+ * About password and api key management: - done through specific endpoints
  */
 @RestController
 @RequestMapping("/users")
@@ -85,7 +73,7 @@ public class UserController {
     @GetMapping
     public PrecisePage<User> list(@RequestParam(defaultValue = "0") @PositiveOrZero int offset,
             @RequestParam(defaultValue = "10") @Positive @Max(value = 50) int quantity) throws VipException {
-    return userBusiness.getAll(offset, quantity);
+        return userBusiness.getAll(offset, quantity);
     }
 
     @GetMapping(params = "q")
@@ -99,7 +87,6 @@ public class UserController {
         return userBusiness.getCurrentUser();
     }
 
-
     @GetMapping(value = "{id}")
     public User get(@PathVariable String id) throws VipException {
         User user = userBusiness.get(id);
@@ -111,7 +98,6 @@ public class UserController {
         }
     }
 
-
     @DeleteMapping(value = "{id}")
     public void remove(@PathVariable String id) throws VipException {
         // existance of user is checked inside remove function
@@ -120,7 +106,7 @@ public class UserController {
 
     @PutMapping(value = "{id}")
     public User update(@PathVariable String id, @RequestBody @Valid User user) throws VipException {
-        if ( ! id.equals(user.getId())) {
+        if (!id.equals(user.getId())) {
             throw new VipException(DefaultError.BAD_INPUT_FIELD, id, "User id do not match!");
         } else {
             userBusiness.update(user);
@@ -140,7 +126,8 @@ public class UserController {
     public User create(@RequestBody @Valid UserAndPassword form) throws VipException {
 
         logger.info("Signup request received: email='{}', country='{}', hasPassword={}, groupsCount={}",
-                form.user.getEmail(), form.user.getCountryCode(), !form.password.isBlank(), form.user.getGroups() != null ? form.user.getGroups().size() :"no groups");
+                form.user.getEmail(), form.user.getCountryCode(), !form.password.isBlank(),
+                form.user.getGroups() != null ? form.user.getGroups().size() : "no groups");
 
         if (form.user.getId() != null) {
             logger.warn("Signup rejected: id must be null for email='{}'", form.user.getEmail());
@@ -157,11 +144,11 @@ public class UserController {
     @PutMapping(value = "{id}/activate")
     public Session activate(@PathVariable String id, @RequestBody @Valid ActivationCode activationCode,
             HttpServletRequest request, HttpServletResponse response) throws VipException {
-            User user = authenticationBusiness.activate(id, activationCode.getCode());
-            Session session = sessionBusiness.getSession(user);
-            sessionBusiness.createLoginCookies(request, response, session);
-            userBusiness.updateUserLastLogin(user.getEmail());
-            return session;
+        User user = authenticationBusiness.activate(id, activationCode.getCode());
+        Session session = sessionBusiness.getSession(user);
+        sessionBusiness.createLoginCookies(request, response, session);
+        userBusiness.updateUserLastLogin(user.getEmail());
+        return session;
 
     }
 

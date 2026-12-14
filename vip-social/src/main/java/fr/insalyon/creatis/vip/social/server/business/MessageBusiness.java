@@ -1,14 +1,5 @@
 package fr.insalyon.creatis.vip.social.server.business;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.User;
@@ -22,6 +13,13 @@ import fr.insalyon.creatis.vip.social.models.GroupMessage;
 import fr.insalyon.creatis.vip.social.models.Message;
 import fr.insalyon.creatis.vip.social.server.dao.GroupMessageDAO;
 import fr.insalyon.creatis.vip.social.server.dao.MessageDAO;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -34,9 +32,8 @@ public class MessageBusiness extends CommonBusiness {
     private final EmailTemplateUtils emailTemplateUtils;
 
     @Autowired
-    public MessageBusiness(
-            MessageDAO messageDAO, GroupMessageDAO groupMessageDAO,
-            EmailBusiness emailBusiness, UserBusiness userBusiness, EmailTemplateUtils emailTemplateUtils) {
+    public MessageBusiness(MessageDAO messageDAO, GroupMessageDAO groupMessageDAO, EmailBusiness emailBusiness,
+            UserBusiness userBusiness, EmailTemplateUtils emailTemplateUtils) {
         this.messageDAO = messageDAO;
         this.groupMessageDAO = groupMessageDAO;
         this.emailBusiness = emailBusiness;
@@ -44,36 +41,31 @@ public class MessageBusiness extends CommonBusiness {
         this.emailTemplateUtils = emailTemplateUtils;
     }
 
-    public List<Message> getMessagesByUser(Date startDate)
-            throws VipException {
+    public List<Message> getMessagesByUser(Date startDate) throws VipException {
 
         try {
             User currentUser = userBusiness.getCurrentUser();
-            return messageDAO.getMessagesByUser(
-                    currentUser.getEmail(), SocialConstants.MESSAGE_MAX_DISPLAY, startDate);
+            return messageDAO.getMessagesByUser(currentUser.getEmail(), SocialConstants.MESSAGE_MAX_DISPLAY, startDate);
         } catch (DAOException ex) {
             throw new VipException(ex);
         }
     }
 
-    public List<Message> getSentMessagesByUser(Date startDate)
-            throws VipException {
+    public List<Message> getSentMessagesByUser(Date startDate) throws VipException {
 
         try {
             User currentUser = userBusiness.getCurrentUser();
-            return messageDAO.getSentMessagesByUser(
-                    currentUser.getEmail(), SocialConstants.MESSAGE_MAX_DISPLAY, startDate);
+            return messageDAO.getSentMessagesByUser(currentUser.getEmail(), SocialConstants.MESSAGE_MAX_DISPLAY,
+                    startDate);
         } catch (DAOException ex) {
             throw new VipException(ex);
         }
     }
 
-    public List<GroupMessage> getGroupMessages(String groupName, Date startDate)
-            throws VipException {
+    public List<GroupMessage> getGroupMessages(String groupName, Date startDate) throws VipException {
 
         try {
-            return groupMessageDAO.getMessageByGroup(
-                    groupName, SocialConstants.MESSAGE_MAX_DISPLAY, startDate);
+            return groupMessageDAO.getMessageByGroup(groupName, SocialConstants.MESSAGE_MAX_DISPLAY, startDate);
 
         } catch (DAOException ex) {
             throw new VipException(ex);
@@ -112,15 +104,13 @@ public class MessageBusiness extends CommonBusiness {
         assertCurrentUserCanDeleteGroupMessage(id);
 
         try {
-           groupMessageDAO.remove(id);
+            groupMessageDAO.remove(id);
         } catch (DAOException ex) {
             throw new VipException(ex);
         }
     }
 
-    public void sendMessage(
-            String[] recipients, String subject, String message)
-            throws VipException {
+    public void sendMessage(String[] recipients, String subject, String message) throws VipException {
 
         User user = userBusiness.getCurrentUser();
         assertCurrentUserCanSendMessage(user);
@@ -165,8 +155,8 @@ public class MessageBusiness extends CommonBusiness {
             String emailContent = emailTemplateUtils.sendMessage(user, subject, message);
 
             for (String email : recipients) {
-                emailBusiness.sendEmail("VIP Message: " + subject + " (" + user.getFullName() + ")",
-                        emailContent, new String[]{email}, true, user.getEmail());
+                emailBusiness.sendEmail("VIP Message: " + subject + " (" + user.getFullName() + ")", emailContent,
+                        new String[]{email}, true, user.getEmail());
             }
 
             long messageId = messageDAO.add(user.getEmail(), subject, message);
@@ -179,39 +169,32 @@ public class MessageBusiness extends CommonBusiness {
         }
     }
 
-    public void copyMessageToVipSupport(
-            String[] recipients, String subject, String message)
-            throws VipException {
+    public void copyMessageToVipSupport(String[] recipients, String subject, String message) throws VipException {
 
         User sender = userBusiness.getCurrentUser();
 
         String emailContent = emailTemplateUtils.vipSupportCopy(sender, Arrays.asList(recipients), subject, message);
 
         // if there is only one receiver, name it in subject, otherwise name the sender
-        String subjectInfo = recipients.length == 1 ?
-                "to " + recipients[0] : "from " + sender.getFullName();
+        String subjectInfo = recipients.length == 1 ? "to " + recipients[0] : "from " + sender.getFullName();
 
-        emailBusiness.sendEmailToAdmins(
-            "[VIP Support Copy] " + subject + "(" + subjectInfo + ")",
-            emailContent, true, sender.getEmail());
+        emailBusiness.sendEmailToAdmins("[VIP Support Copy] " + subject + "(" + subjectInfo + ")", emailContent, true,
+                sender.getEmail());
     }
 
-    public void sendMessageToVipSupport(
-            String subject, String message, List<String> workflowIDs,
+    public void sendMessageToVipSupport(String subject, String message, List<String> workflowIDs,
             List<String> simulationNames) throws VipException {
 
         User user = userBusiness.getCurrentUser();
 
-        String emailContent = emailTemplateUtils.sendMessageToVipSupport(user, subject, message, workflowIDs, simulationNames);
+        String emailContent = emailTemplateUtils.sendMessageToVipSupport(user, subject, message, workflowIDs,
+                simulationNames);
 
-        emailBusiness.sendEmailToAdmins(
-            "[VIP Contact] " + subject + " (" + user.getFullName() + ")",
-            emailContent, true, user.getEmail());
+        emailBusiness.sendEmailToAdmins("[VIP Contact] " + subject + " (" + user.getFullName() + ")", emailContent,
+                true, user.getEmail());
     }
 
-    public void sendGroupMessage(
-            String groupName, String subject,
-            String message) throws VipException {
+    public void sendGroupMessage(String groupName, String subject, String message) throws VipException {
 
         User user = userBusiness.getCurrentUser();
         assertCurrentUserCanSendGroupMessage(user, groupName);
@@ -224,17 +207,15 @@ public class MessageBusiness extends CommonBusiness {
             List<User> users = userBusiness.getUsersFromGroup(groupName);
             for (User u : users) {
                 // Dont send mail to locked users and to itself
-                if (!u.isAccountLocked() &&
-                        !u.getEmail().equals(user.getEmail())) {
-                    emailBusiness.sendEmail("VIP Message: " + subject + " (" + groupName + ")",
-                            emailContent, new String[]{u.getEmail()}, true, user.getEmail());
+                if (!u.isAccountLocked() && !u.getEmail().equals(user.getEmail())) {
+                    emailBusiness.sendEmail("VIP Message: " + subject + " (" + groupName + ")", emailContent,
+                            new String[]{u.getEmail()}, true, user.getEmail());
                 }
             }
         } catch (DAOException ex) {
             throw new VipException(ex);
         }
     }
-
 
     public int verifyMessages(String email) throws VipException {
 
@@ -269,7 +250,8 @@ public class MessageBusiness extends CommonBusiness {
 
         try {
             Message message = messageDAO.get(id);
-            if (message == null || message.getSender() == null || !currentUser.getEmail().equals(message.getSender().getEmail())) {
+            if (message == null || message.getSender() == null
+                    || !currentUser.getEmail().equals(message.getSender().getEmail())) {
                 throw new VipException(DefaultError.ACCESS_DENIED);
             }
         } catch (DAOException ex) {

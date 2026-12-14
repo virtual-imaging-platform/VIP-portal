@@ -1,8 +1,7 @@
 package fr.insalyon.creatis.vip.api.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.Map;
 
@@ -19,10 +18,10 @@ public class Pipeline {
 
     public Pipeline() {
     }
-    
-     public Pipeline(String identifier, String name, String version) {
+
+    public Pipeline(String identifier, String name, String version) {
         this.identifier = identifier;
-        this.name = name;       
+        this.name = name;
         this.version = version;
         this.canExecute = true;
         parameters = new ArrayList<>();
@@ -53,7 +52,7 @@ public class Pipeline {
     }
 
     @JsonProperty("canExecute") // jackson only take into account getter by default
-    public boolean canExecute(){
+    public boolean canExecute() {
         return canExecute;
     }
 

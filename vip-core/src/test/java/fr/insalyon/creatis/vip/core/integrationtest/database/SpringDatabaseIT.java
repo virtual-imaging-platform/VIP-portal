@@ -6,11 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 
+import fr.insalyon.creatis.grida.client.GRIDAClientException;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.business.ProxyBusiness;
+import fr.insalyon.creatis.vip.core.server.business.TermsOfUseBusiness;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.function.Supplier;
-
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -23,27 +28,21 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import fr.insalyon.creatis.grida.client.GRIDAClientException;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.business.ProxyBusiness;
-import fr.insalyon.creatis.vip.core.server.business.TermsOfUseBusiness;
-
 /**
- * Integration tests that verify the spring database/transactions configuration
- * with the in-memory database.
+ * Integration tests that verify the spring database/transactions configuration with the in-memory database.
  *
  * These tests are ordered as this is needed for the last ones.
  */
 @TestMethodOrder(OrderAnnotation.class)
 public class SpringDatabaseIT extends BaseSpringIT {
 
-    @Autowired private ProxyBusiness configurationBusiness;
-    @Autowired private TermsOfUseBusiness termsOfUseBusiness;
-    
+    @Autowired
+    private ProxyBusiness configurationBusiness;
+    @Autowired
+    private TermsOfUseBusiness termsOfUseBusiness;
+
     /*
-        verify database init and that only one connection is shared in a test
+     * verify database init and that only one connection is shared in a test
      */
 
     @Test
@@ -62,32 +61,28 @@ public class SpringDatabaseIT extends BaseSpringIT {
     }
 
     /*
-        verify simple database operation
-    @Test
-    @Order(2)
-    public void addNewAccount() throws VipException {
-        List<Account> accounts = configurationBusiness.getAccounts();
-        assertEquals(0, accounts.size());
-        configurationBusiness.addAccount("test Account", Collections.emptyList());
-        accounts = configurationBusiness.getAccounts();
-        assertEquals(1, accounts.size());
-    }
-    */
-
+     * verify simple database operation
+     *
+     * @Test
+     *
+     * @Order(2) public void addNewAccount() throws VipException { List<Account> accounts =
+     * configurationBusiness.getAccounts(); assertEquals(0, accounts.size());
+     * configurationBusiness.addAccount("test Account", Collections.emptyList()); accounts =
+     * configurationBusiness.getAccounts(); assertEquals(1, accounts.size()); }
+     */
 
     /*
-        Verify the account is not there anymore as last test method is Transactional and rollbacked
-    @Test
-    @Order(3)
-    public void isAccountStillThere() throws VipException {
-        List<Account> accounts = configurationBusiness.getAccounts();
-        assertEquals(0, accounts.size());
-    }
-    */
+     * Verify the account is not there anymore as last test method is Transactional and rollbacked
+     *
+     * @Test
+     *
+     * @Order(3) public void isAccountStillThere() throws VipException { List<Account> accounts =
+     * configurationBusiness.getAccounts(); assertEquals(0, accounts.size()); }
+     */
 
     /*
-        from now on, test transactions are disabled to verify rollbacks and
-        transaction behaviors of the vip business layer
+     * from now on, test transactions are disabled to verify rollbacks and transaction behaviors of the vip business
+     * layer
      */
 
     @Test
@@ -106,13 +101,12 @@ public class SpringDatabaseIT extends BaseSpringIT {
         testRollbackInTransaction(new VipException(""), false);
     }
 
-    private void testRollbackInTransaction(
-            Exception exception, boolean shouldRollback) throws VipException, GRIDAClientException {
+    private void testRollbackInTransaction(Exception exception, boolean shouldRollback)
+            throws VipException, GRIDAClientException {
         setAdminContext();
 
         JdbcTemplate jdbcTemplate = new JdbcTemplate(lazyDataSource);
-        Supplier<Integer> countUser =
-                () -> JdbcTestUtils.countRowsInTable(jdbcTemplate, "VIPUsers");
+        Supplier<Integer> countUser = () -> JdbcTestUtils.countRowsInTable(jdbcTemplate, "VIPUsers");
 
         String testEmail = "test@email.fr";
         assertEquals(1, countUser.get());

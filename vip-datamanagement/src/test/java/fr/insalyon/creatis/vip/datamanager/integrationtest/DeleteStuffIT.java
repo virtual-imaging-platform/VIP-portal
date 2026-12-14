@@ -1,40 +1,32 @@
 package fr.insalyon.creatis.vip.datamanager.integrationtest;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.integrationtest.BaseInternalApiSpringIT;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants;
-import fr.insalyon.creatis.vip.datamanager.models.StorageCreateDirectoryRequest;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
-
-import java.nio.file.Path;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class DeleteStuffIT extends BaseInternalApiSpringIT {
 
     /**
-     * when deleting
-     * Needs :
-     * - a pathinfo on the path (verify exist)
+     * when deleting Needs : - a pathinfo on the path (verify exist)
      */
 
     private User basicUser;
     private Group groupTest1;
     private Group groupTest2;
 
-    @Autowired StorageTestConfigurer utils;
+    @Autowired
+    StorageTestConfigurer utils;
 
     @BeforeEach
     @Override
@@ -48,53 +40,41 @@ public class DeleteStuffIT extends BaseInternalApiSpringIT {
     }
 
     public void expectDeleteOnHomePath(User user, String path) throws Exception {
-        mockMvc.perform(delete("/internal/storage/vip/Home/" + path)
-                        .with(getUserSecurityMock(user))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andDo(print())
-                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/internal/storage/vip/Home/" + path).with(getUserSecurityMock(user))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andDo(print()).andExpect(status().isNoContent());
 
         utils.verifyDeleteForUser(user, path, 1);
     }
 
     public void expectDeleteOnGroupPath(Group group, User user, String path) throws Exception {
-        mockMvc.perform(delete("/internal/storage/vip/" + group.getName() + DataManagerConstants.GROUP_APPEND + "/" + path)
-                        .with(getUserSecurityMock(user))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andDo(print())
-                .andExpect(status().isNoContent());
+        mockMvc.perform(
+                delete("/internal/storage/vip/" + group.getName() + DataManagerConstants.GROUP_APPEND + "/" + path)
+                        .with(getUserSecurityMock(user)).with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andDo(print()).andExpect(status().isNoContent());
 
         utils.verifyDeleteForGroup(group, user, path, 1);
     }
 
     public void expectForbiddenOnPath(User user, String pathToDelete, Integer expectedErrorCode) throws Exception {
-        mockMvc.perform(delete("/internal/storage/" + pathToDelete)
-                        .with(getUserSecurityMock(user))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andDo(print())
-                .andExpect(status().isForbidden())
+        mockMvc.perform(delete("/internal/storage/" + pathToDelete).with(getUserSecurityMock(user))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andDo(print()).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value(expectedErrorCode));
 
         utils.verifyNoDelete();
     }
 
     public void expectBadRequestOnPath(User user, String pathToDelete, Integer expectedErrorCode) throws Exception {
-        mockMvc.perform(delete("/internal/storage/" + pathToDelete)
-                        .with(getUserSecurityMock(user))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andDo(print())
-                .andExpect(status().isBadRequest())
+        mockMvc.perform(delete("/internal/storage/" + pathToDelete).with(getUserSecurityMock(user))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andDo(print()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value(expectedErrorCode));
 
         utils.verifyNoDelete();
     }
 
-    public void expectNotFoundRequestOnPath(User user, String pathToDelete, Integer expectedErrorCode) throws Exception {
-        mockMvc.perform(delete("/internal/storage/" + pathToDelete)
-                        .with(getUserSecurityMock(user))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andDo(print())
-                .andExpect(status().isNotFound())
+    public void expectNotFoundRequestOnPath(User user, String pathToDelete, Integer expectedErrorCode)
+            throws Exception {
+        mockMvc.perform(delete("/internal/storage/" + pathToDelete).with(getUserSecurityMock(user))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andDo(print()).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value(expectedErrorCode));
 
         utils.verifyNoDelete();
@@ -130,7 +110,7 @@ public class DeleteStuffIT extends BaseInternalApiSpringIT {
     // Deleting Forbidden for basic user in group
     @Test
     public void testDeleteKoInGroupForBeginner() throws Exception {
-        expectForbiddenOnPath(basicUser,"vip/groupTest1 (group)/someFolder", 4001);
+        expectForbiddenOnPath(basicUser, "vip/groupTest1 (group)/someFolder", 4001);
     }
 
     // Deleting allowed for advanced user in group
@@ -147,15 +127,12 @@ public class DeleteStuffIT extends BaseInternalApiSpringIT {
 
         // but only in its group
         resetGridaMocks();
-        expectForbiddenOnPath(basicUser,"vip/groupTest2 (group)/someFolder", 4001);
+        expectForbiddenOnPath(basicUser, "vip/groupTest2 (group)/someFolder", 4001);
     }
 
-     /*
-        Error cases :
-        - deleting dir/file does not exist
-        - deleting /vip or /vip/something
-        - dir not starting with /vip
-        - deleting path with forbidden ..
+    /*
+     * Error cases : - deleting dir/file does not exist - deleting /vip or /vip/something - dir not starting with /vip -
+     * deleting path with forbidden ..
      */
 
     @Test
@@ -191,6 +168,5 @@ public class DeleteStuffIT extends BaseInternalApiSpringIT {
         resetGridaMocks();
         expectBadRequestOnPath(basicUser, "/vip/Home/../../../secret_stuff.txt", 9000);
     }
-
 
 }

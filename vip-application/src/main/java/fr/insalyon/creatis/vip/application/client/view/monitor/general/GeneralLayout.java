@@ -36,7 +36,7 @@ public class GeneralLayout extends AbstractFormLayout {
         addTitle("<font color=\"#333333\">Execution Progress</font>", null);
         progressLayout = new ProgressLayout(simulationID, status);
         this.addMember(progressLayout);
-        
+
         loadData();
     }
 
@@ -46,12 +46,13 @@ public class GeneralLayout extends AbstractFormLayout {
         final AsyncCallback<Workflow> callback = new AsyncCallback<Workflow>() {
             @Override
             public void onFailure(Throwable caught) {
-                Layout.getInstance().setWarningMessage("Unable to load general information:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to load general information:<br />" + caught.getMessage());
             }
 
             @Override
             public void onSuccess(Workflow result) {
-                
+
                 StringBuilder sb = new StringBuilder();
                 sb.append("<font color=\"#333333\"><b>");
                 sb.append(result.getApplicationName());
@@ -66,7 +67,7 @@ public class GeneralLayout extends AbstractFormLayout {
                     sb.append("</b> (");
                     sb.append(result.getID());
                     sb.append(")</font>");
-                }              
+                }
                 generalLabel.setContents(sb.toString());
             }
         };

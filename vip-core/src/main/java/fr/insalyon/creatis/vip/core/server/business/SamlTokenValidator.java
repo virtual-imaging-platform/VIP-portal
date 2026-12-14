@@ -8,8 +8,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
-import java.net.URISyntaxException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.security.KeyFactory;
@@ -49,10 +49,10 @@ public class SamlTokenValidator {
     public SamlTokenValidator() {
     }
 
-    public static XMLObject getSAMLObject(byte[] xmlAssertion) throws UnsupportedEncodingException, ConfigurationException, XMLParserException, UnmarshallingException {
+    public static XMLObject getSAMLObject(byte[] xmlAssertion)
+            throws UnsupportedEncodingException, ConfigurationException, XMLParserException, UnmarshallingException {
 
-        //See https://wiki.shibboleth.net/confluence/display/OpenSAML/OSTwoUsrManJavaCreateFromXML
-        
+        // See https://wiki.shibboleth.net/confluence/display/OpenSAML/OSTwoUsrManJavaCreateFromXML
 
         // Initialize the library
         DefaultBootstrap.bootstrap();
@@ -63,10 +63,10 @@ public class SamlTokenValidator {
 
         // Parse metadata file
         Document inCommonMDDoc = null;
-        try{
+        try {
             InputStream in = new ByteArrayInputStream(xmlAssertion);
             inCommonMDDoc = ppMgr.parse(in);
-        }catch (XMLParserException ex){
+        } catch (XMLParserException ex) {
             // xml Assertion may be encoded in URL
             logger.info(ex.getMessage());
             xmlAssertion = URLDecoder.decode(new String(xmlAssertion), Charset.defaultCharset().name()).getBytes();
@@ -74,55 +74,56 @@ public class SamlTokenValidator {
             inCommonMDDoc = ppMgr.parse(in);
         }
         Element metadataRoot = inCommonMDDoc.getDocumentElement();
-        
+
         // Get apropriate unmarshaller
         UnmarshallerFactory unmarshallerFactory = Configuration.getUnmarshallerFactory();
         Unmarshaller unmarshaller = unmarshallerFactory.getUnmarshaller(metadataRoot);
 
         // Unmarshall using the document root element, an EntitiesDescriptor in this case
         return unmarshaller.unmarshall(metadataRoot);
-        
+
     }
 
-    public static boolean isSignatureValid(String certFile, Assertion assertion) throws FileNotFoundException, CertificateException, IOException, NoSuchAlgorithmException, InvalidKeySpecException, ValidationException {
+    public static boolean isSignatureValid(String certFile, Assertion assertion) throws FileNotFoundException,
+            CertificateException, IOException, NoSuchAlgorithmException, InvalidKeySpecException, ValidationException {
         // see http://kevnls.blogspot.ca/2009/07/processing-saml-in-java-using-opensaml.html
 
         File certificateFile = new File(certFile);
 
-        //get the certificate from the file
+        // get the certificate from the file
         InputStream inputStream2 = new FileInputStream(certificateFile);
         CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
         X509Certificate certificate = (X509Certificate) certificateFactory.generateCertificate(inputStream2);
         inputStream2.close();
 
-        //pull out the public key part of the certificate into a KeySpec
+        // pull out the public key part of the certificate into a KeySpec
         X509EncodedKeySpec publicKeySpec = new X509EncodedKeySpec(certificate.getPublicKey().getEncoded());
 
-        //get KeyFactory object that creates key objects, specifying RSA
+        // get KeyFactory object that creates key objects, specifying RSA
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
         System.out.println("Security Provider: " + keyFactory.getProvider().toString());
 
-        //generate public key to validate signatures
+        // generate public key to validate signatures
         PublicKey publicKey = keyFactory.generatePublic(publicKeySpec);
 
-        //we have the public key
+        // we have the public key
         System.out.println("Public Key created");
 
-        //create credentials
+        // create credentials
         BasicX509Credential publicCredential = new BasicX509Credential();
 
-        //add public key value
+        // add public key value
         publicCredential.setPublicKey(publicKey);
 
-        //get the signature to validate from the response object
+        // get the signature to validate from the response object
         Signature signature = assertion.getSignature();
 
         SignatureValidator signatureValidator = new SignatureValidator(publicCredential);
 
-        //try to validate
+        // try to validate
         signatureValidator.validate(signature);
 
-        //no validation exception was thrown
+        // no validation exception was thrown
         return true;
     }
 
@@ -131,16 +132,19 @@ public class SamlTokenValidator {
         if (assertion.getConditions() == null) {
             return true;
         }
-        if (assertion.getConditions().getNotBefore() != null && !assertion.getConditions().getNotBefore().isBefore(date)) {
+        if (assertion.getConditions().getNotBefore() != null
+                && !assertion.getConditions().getNotBefore().isBefore(date)) {
             return false;
         }
-        if (assertion.getConditions().getNotOnOrAfter() != null && !assertion.getConditions().getNotOnOrAfter().isAfter(date)) {
+        if (assertion.getConditions().getNotOnOrAfter() != null
+                && !assertion.getConditions().getNotOnOrAfter().isAfter(date)) {
             return false;
         }
         return true;
     }
 
-    public static boolean isAudienceValid(String server, Assertion assertion) throws MalformedURLException, URISyntaxException {
+    public static boolean isAudienceValid(String server, Assertion assertion)
+            throws MalformedURLException, URISyntaxException {
         String serverHost = getHost(server);
         if (assertion.getConditions() == null) {
             return true;
@@ -159,7 +163,7 @@ public class SamlTokenValidator {
         return assertion.getSubject().getNameID().getValue();
     }
 
-   /// Private methods
+    /// Private methods
     private static String getHost(String serverURL) throws MalformedURLException, URISyntaxException {
         return new URI(serverURL).toURL().getHost();
     }

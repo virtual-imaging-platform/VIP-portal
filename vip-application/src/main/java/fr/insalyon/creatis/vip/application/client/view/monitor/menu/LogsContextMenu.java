@@ -1,7 +1,6 @@
 package fr.insalyon.creatis.vip.application.client.view.monitor.menu;
 
 import com.google.gwt.core.client.GWT;
-import com.google.gwt.user.client.Cookies;
 import com.google.gwt.user.client.Window;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.util.BooleanCallback;
@@ -28,8 +27,8 @@ public class LogsContextMenu extends Menu {
     private LogsTab section;
     private String baseDir;
 
-    public LogsContextMenu(LogsTab section, final String simulationID,
-            final String dataName, final String folder, boolean isFile) {
+    public LogsContextMenu(LogsTab section, final String simulationID, final String dataName, final String folder,
+            boolean isFile) {
 
         this.section = section;
         this.baseDir = "/" + simulationID + "/" + folder;
@@ -42,8 +41,7 @@ public class LogsContextMenu extends Menu {
         viewItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                new ViewerWindow("Viewing File: " + dataName,
-                        simulationID, folder, dataName, "").show();
+                new ViewerWindow("Viewing File: " + dataName, simulationID, folder, dataName, "").show();
             }
         });
 
@@ -52,10 +50,7 @@ public class LogsContextMenu extends Menu {
         downloadItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                Window.open(
-                        GWT.getModuleBaseURL()
-                        + "/getfileservice?filepath=" + baseDir + "/" + dataName,
-                        "", "");
+                Window.open(GWT.getModuleBaseURL() + "/getfileservice?filepath=" + baseDir + "/" + dataName, "", "");
             }
         });
 

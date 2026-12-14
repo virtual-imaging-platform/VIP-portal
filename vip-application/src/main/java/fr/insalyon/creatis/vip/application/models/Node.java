@@ -20,7 +20,8 @@ public class Node implements IsSerializable {
     public Node() {
     }
 
-    public Node(String site, String node_name, int ncpus, String cpu_model_name, double cpu_mhz, int cpu_cache_size, double cpu_bogomips, int mem_total) {
+    public Node(String site, String node_name, int ncpus, String cpu_model_name, double cpu_mhz, int cpu_cache_size,
+            double cpu_bogomips, int mem_total) {
         this.site = site;
         this.node_name = node_name;
         this.ncpus = ncpus;

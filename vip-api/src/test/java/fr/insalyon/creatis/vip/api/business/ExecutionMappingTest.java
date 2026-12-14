@@ -5,10 +5,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import fr.insalyon.creatis.vip.api.model.Execution;
+import java.io.IOException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
-import java.io.IOException;
 
 public class ExecutionMappingTest {
 
@@ -20,7 +19,8 @@ public class ExecutionMappingTest {
         Assertions.assertTrue(execution.getInputValuesForDisplay().isEmpty());
         Assertions.assertEquals(1, execution.getInputValuesForInit().size());
         Assertions.assertEquals(2, execution.getInputValuesForInit().getFirst().size());
-        execution = mapper.readValue(getClass().getResource("/jsonObjects/execution1-with-input-list.json"), Execution.class);
+        execution = mapper.readValue(getClass().getResource("/jsonObjects/execution1-with-input-list.json"),
+                Execution.class);
         Assertions.assertTrue(execution.getInputValuesForDisplay().isEmpty());
         Assertions.assertEquals(1, execution.getInputValuesForInit().size());
         Assertions.assertEquals(2, execution.getInputValuesForInit().getFirst().size());

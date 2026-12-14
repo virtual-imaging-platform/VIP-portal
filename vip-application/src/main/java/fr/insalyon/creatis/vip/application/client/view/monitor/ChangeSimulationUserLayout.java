@@ -1,8 +1,5 @@
 package fr.insalyon.creatis.vip.application.client.view.monitor;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.Overflow;
 import com.smartgwt.client.widgets.IButton;
@@ -12,7 +9,6 @@ import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.VLayout;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.WorkflowService;
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationService;
@@ -22,6 +18,8 @@ import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.FieldUtil;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
 import fr.insalyon.creatis.vip.core.models.User;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -36,8 +34,8 @@ public class ChangeSimulationUserLayout extends VLayout {
     private SelectItem usersPickList;
     private IButton saveButton;
 
-    public ChangeSimulationUserLayout(final ModalWindow modal, String simulationID, 
-            String simulationName, String currentUser) {
+    public ChangeSimulationUserLayout(final ModalWindow modal, String simulationID, String simulationName,
+            String currentUser) {
 
         this.modal = modal;
         this.modal.show(false);
@@ -63,8 +61,7 @@ public class ChangeSimulationUserLayout extends VLayout {
         titleLayout.setWidth100();
         titleLayout.setHeight(20);
 
-        Label titleLabel = WidgetUtil.getLabel("<b>Change execution user</b>",
-                CoreConstants.ICON_PERSONAL, 30);
+        Label titleLabel = WidgetUtil.getLabel("<b>Change execution user</b>", CoreConstants.ICON_PERSONAL, 30);
         titleLabel.setWidth100();
         titleLayout.addMember(titleLabel);
         titleLayout.addMember(WidgetUtil.getSpaceLabel(16));
@@ -82,8 +79,7 @@ public class ChangeSimulationUserLayout extends VLayout {
         usersPickList.setWidth(280);
         usersPickList.setRequired(true);
 
-        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
+        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED, new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
                 if (usersPickList.validate()) {

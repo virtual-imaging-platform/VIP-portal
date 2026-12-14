@@ -1,13 +1,11 @@
 package fr.insalyon.creatis.vip.social.client.rpc;
 
-import java.util.Date;
-import java.util.List;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
-
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.social.models.GroupMessage;
 import fr.insalyon.creatis.vip.social.models.Message;
+import java.util.Date;
+import java.util.List;
 
 /**
  *
@@ -33,9 +31,11 @@ public interface SocialServiceAsync {
 
     public void sendMessage(String[] recipients, String subject, String message, AsyncCallback<Void> asyncCallback);
 
-    public void sendMessageWithSupportCopy(String[] recipients, String subject, String message, AsyncCallback<Void> async);
+    public void sendMessageWithSupportCopy(String[] recipients, String subject, String message,
+            AsyncCallback<Void> async);
 
-    public void sendMessageToVipSupport(String subject, String message, List<String> workflowID, List<String> simulationNames, AsyncCallback<Void> asyncCallback);
+    public void sendMessageToVipSupport(String subject, String message, List<String> workflowID,
+            List<String> simulationNames, AsyncCallback<Void> asyncCallback);
 
     public void sendGroupMessage(String groupName, String subject, String message, AsyncCallback<Void> asyncCallback);
 

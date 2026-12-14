@@ -1,5 +1,14 @@
 package fr.insalyon.creatis.vip.application.server.controller;
 
+import fr.insalyon.creatis.vip.application.models.AppVersion;
+import fr.insalyon.creatis.vip.application.server.business.AppVersionBusiness;
+import fr.insalyon.creatis.vip.core.client.DefaultError;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,21 +20,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.insalyon.creatis.vip.application.models.AppVersion;
-import fr.insalyon.creatis.vip.application.server.business.AppVersionBusiness;
-import fr.insalyon.creatis.vip.core.client.DefaultError;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
-
 /**
- * Permissions:
- * - same as with Application. If someone can do something on an Application, he can do the same thing on its AppVersion
- * - Devs can only associate resources on creation, not on edition
- * - TODO : Tags permissions to be improved
+ * Permissions: - same as with Application. If someone can do something on an Application, he can do the same thing on
+ * its AppVersion - Devs can only associate resources on creation, not on edition - TODO : Tags permissions to be
+ * improved
  */
 @RestController
 @RequestMapping("/applications")
@@ -69,8 +67,7 @@ public class AppVersionController {
 
     @PutMapping(value = "{appId}/versions/{id}")
     public AppVersion createOrUpdate(@PathVariable String appId, @PathVariable String id,
-            @RequestBody @Valid AppVersion version)
-            throws VipException {
+            @RequestBody @Valid AppVersion version) throws VipException {
         if (!appId.equals(version.getApplicationName())) {
             throw new VipException(DefaultError.BAD_INPUT_FIELD, appId, "AppVersion application do not match!");
         }

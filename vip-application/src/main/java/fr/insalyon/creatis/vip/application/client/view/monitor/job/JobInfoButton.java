@@ -67,22 +67,22 @@ public class JobInfoButton extends HLayout {
     public void setStatus(int status) {
 
         switch (status) {
-            case 1:
+            case 1 :
                 messageLabel.setContents("<strong>Non-critical errors detected.</strong><br />"
                         + "<font color=\"#666666\"><em>Click to debug.</em></font>");
                 img.setSrc(ApplicationConstants.ICON_MONITOR_TASK_NONCRITICAL);
                 break;
-            case 2:
+            case 2 :
                 messageLabel.setContents("<strong>Critical errors detected.</strong><br />"
                         + "<font color=\"#666666\"><em>Click to debug.</em></font>");
                 img.setSrc(ApplicationConstants.ICON_MONITOR_TASK_CRITICAL);
                 break;
-            case 3:
+            case 3 :
                 messageLabel.setContents("<strong>Held jobs detected.</strong><br />"
                         + "<font color=\"#666666\"><em>Click to debug.</em></font>");
                 img.setSrc(ApplicationConstants.ICON_MONITOR_TASK_NONCRITICAL);
                 break;
-            default:
+            default :
                 messageLabel.setContents("<strong>No errors detected.</strong>");
                 img.setSrc(ApplicationConstants.ICON_MONITOR_TASK_OK);
                 break;

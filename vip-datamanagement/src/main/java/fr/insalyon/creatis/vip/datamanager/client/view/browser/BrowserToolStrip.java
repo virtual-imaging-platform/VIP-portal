@@ -21,7 +21,6 @@ import fr.insalyon.creatis.vip.datamanager.client.view.operation.OperationLayout
 import fr.insalyon.creatis.vip.datamanager.models.Data;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -38,13 +37,13 @@ public class BrowserToolStrip extends BasicBrowserToolStrip {
 
         // Upload a File Button
         this.addSeparator();
-        this.addButton(WidgetUtil.getToolStripButton(
-                DataManagerConstants.ICON_UPLOAD, "Upload a File", new ClickHandler() {
+        this.addButton(
+                WidgetUtil.getToolStripButton(DataManagerConstants.ICON_UPLOAD, "Upload a File", new ClickHandler() {
                     @Override
                     public void onClick(ClickEvent event) {
                         String path = pathItem.getValueAsString();
                         if (ValidatorUtil.validateRootPath(path, "upload a file in")
-                        && ValidatorUtil.validateUserLevel(path, "upload a file to")) {
+                                && ValidatorUtil.validateUserLevel(path, "upload a file to")) {
 
                             new FileUploadWindow(modal, path, "dataManagerUploadComplete").show();
                         }
@@ -52,13 +51,13 @@ public class BrowserToolStrip extends BasicBrowserToolStrip {
                 }));
 
         // Upload Multiple Data Button
-        this.addButton(WidgetUtil.getToolStripButton(
-                DataManagerConstants.ICON_UPLOAD_MULTIPLE, "Upload Multiple Data", new ClickHandler() {
+        this.addButton(WidgetUtil.getToolStripButton(DataManagerConstants.ICON_UPLOAD_MULTIPLE, "Upload Multiple Data",
+                new ClickHandler() {
                     @Override
                     public void onClick(ClickEvent event) {
                         String path = pathItem.getValueAsString();
                         if (ValidatorUtil.validateRootPath(path, "upload data in")
-                        && ValidatorUtil.validateUserLevel(path, "upload data to")) {
+                                && ValidatorUtil.validateUserLevel(path, "upload data to")) {
 
                             DataUploadWindow window = new DataUploadWindow(modal, path, "dataManagerUploadComplete");
                             BrowserLayout.getInstance().setDataUploadWindow(window);
@@ -68,8 +67,8 @@ public class BrowserToolStrip extends BasicBrowserToolStrip {
                 }));
 
         // Download Button
-        this.addButton(WidgetUtil.getToolStripButton(
-                DataManagerConstants.ICON_DOWNLOAD, "Download Selected Data", new ClickHandler() {
+        this.addButton(WidgetUtil.getToolStripButton(DataManagerConstants.ICON_DOWNLOAD, "Download Selected Data",
+                new ClickHandler() {
                     @Override
                     public void onClick(ClickEvent event) {
                         download();
@@ -77,13 +76,13 @@ public class BrowserToolStrip extends BasicBrowserToolStrip {
                 }));
 
         // Delete Button
-        this.addButton(WidgetUtil.getToolStripButton(
-                CoreConstants.ICON_DELETE, "Delete Selected Files/Folders", new ClickHandler() {
+        this.addButton(WidgetUtil.getToolStripButton(CoreConstants.ICON_DELETE, "Delete Selected Files/Folders",
+                new ClickHandler() {
                     @Override
                     public void onClick(ClickEvent event) {
                         String path = pathItem.getValueAsString();
                         if (ValidatorUtil.validateRootPath(path, "delete from")
-                        && ValidatorUtil.validateUserLevel(path, "delete from")) {
+                                && ValidatorUtil.validateUserLevel(path, "delete from")) {
 
                             delete();
                         }
@@ -113,9 +112,7 @@ public class BrowserToolStrip extends BasicBrowserToolStrip {
                     }
                 };
                 modal.show("Adding file to transfer queue...", true);
-                service.downloadFile(
-                        pathItem.getValueAsString() + "/" + data.getName(),
-                        callback);
+                service.downloadFile(pathItem.getValueAsString() + "/" + data.getName(), callback);
 
             } else {
                 DataManagerServiceAsync service = DataManagerService.Util.getInstance();
@@ -133,9 +130,7 @@ public class BrowserToolStrip extends BasicBrowserToolStrip {
                     }
                 };
                 modal.show("Adding folder to transfer queue...", true);
-                service.downloadFolder(
-                        pathItem.getValueAsString() + "/" + data.getName(),
-                        callback);
+                service.downloadFolder(pathItem.getValueAsString() + "/" + data.getName(), callback);
             }
         }
     }
@@ -161,13 +156,15 @@ public class BrowserToolStrip extends BasicBrowserToolStrip {
                             @Override
                             public void onFailure(Throwable caught) {
                                 modal.hide();
-                                Layout.getInstance().setWarningMessage("Unable to delete files/folders:<br />" + caught.getMessage());
+                                Layout.getInstance().setWarningMessage(
+                                        "Unable to delete files/folders:<br />" + caught.getMessage());
                             }
 
                             @Override
                             public void onSuccess(Void result) {
                                 modal.hide();
-                                Layout.getInstance().setNoticeMessage("The selected files/folders were successfully scheduled to be permanentely deleted.");
+                                Layout.getInstance().setNoticeMessage(
+                                        "The selected files/folders were successfully scheduled to be permanentely deleted.");
                                 BrowserLayout.getInstance().loadData(baseDir, true);
                             }
                         };
@@ -185,8 +182,10 @@ public class BrowserToolStrip extends BasicBrowserToolStrip {
 
                         for (ListGridRecord record : BrowserLayout.getInstance().getGridSelection()) {
                             DataRecord data = (DataRecord) record;
-                            if (data.getType().equals(Data.Type.folderSync) || data.getType().equals(Data.Type.fileSync)) {
-                                Layout.getInstance().setWarningMessage("could not delete a synchronized files/folders <br />");
+                            if (data.getType().equals(Data.Type.folderSync)
+                                    || data.getType().equals(Data.Type.fileSync)) {
+                                Layout.getInstance()
+                                        .setWarningMessage("could not delete a synchronized files/folders <br />");
                             } else {
                                 paths.add(baseDir + "/" + data.getName());
                             }
@@ -196,13 +195,15 @@ public class BrowserToolStrip extends BasicBrowserToolStrip {
                                 @Override
                                 public void onFailure(Throwable caught) {
                                     modal.hide();
-                                    Layout.getInstance().setWarningMessage("Unable to delete files/folders:<br />" + caught.getMessage());
+                                    Layout.getInstance().setWarningMessage(
+                                            "Unable to delete files/folders:<br />" + caught.getMessage());
                                 }
 
                                 @Override
                                 public void onSuccess(Void result) {
                                     modal.hide();
-                                    Layout.getInstance().setNoticeMessage("The selected files/folders were successfully scheduled to be permanentely deleted.");
+                                    Layout.getInstance().setNoticeMessage(
+                                            "The selected files/folders were successfully scheduled to be permanentely deleted.");
                                     BrowserLayout.getInstance().loadData(baseDir, true);
                                 }
                             };

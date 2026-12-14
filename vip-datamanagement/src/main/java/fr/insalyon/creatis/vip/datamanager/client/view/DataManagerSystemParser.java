@@ -22,15 +22,11 @@ public class DataManagerSystemParser extends ApplicationParser {
     public boolean parse(String applicationName, String applicationVersion) {
 
         if (applicationName.equals(DataManagerConstants.APP_OPERATIONS)) {
-            Layout.getInstance().addTab(
-                DataManagerConstants.TAB_MANAGE_OPERATIONS,
-                ManageOperationsTab::new);
+            Layout.getInstance().addTab(DataManagerConstants.TAB_MANAGE_OPERATIONS, ManageOperationsTab::new);
             return true;
 
         } else if (applicationName.equals(DataManagerConstants.APP_CACHED_FILES)) {
-            Layout.getInstance().addTab(
-                DataManagerConstants.TAB_MANAGE_CACHED_FILES,
-                ManageCachedFilesTab::new);
+            Layout.getInstance().addTab(DataManagerConstants.TAB_MANAGE_CACHED_FILES, ManageCachedFilesTab::new);
             return true;
         }
         return false;

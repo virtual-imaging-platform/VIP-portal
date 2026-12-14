@@ -1,13 +1,11 @@
 package fr.insalyon.creatis.vip.application.client.rpc;
 
-import java.util.List;
-
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.user.client.rpc.RemoteService;
 import com.google.gwt.user.client.rpc.ServiceDefTarget;
-
 import fr.insalyon.creatis.vip.application.models.PublicExecution;
 import fr.insalyon.creatis.vip.core.client.VipException;
+import java.util.List;
 
 public interface ReproVipService extends RemoteService {
 
@@ -37,4 +35,3 @@ public interface ReproVipService extends RemoteService {
 
     PublicExecution.PublicExecutionStatus setExecutionPublished(String experienceName, String doi) throws VipException;
 }
-

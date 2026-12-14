@@ -5,19 +5,18 @@ import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
 import fr.insalyon.creatis.vip.social.models.GroupMessage;
 import fr.insalyon.creatis.vip.social.server.dao.GroupMessageDAO;
+import java.sql.*;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.sql.DataSource;
-import java.sql.*;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
 
 @Repository
 @Transactional
@@ -38,8 +37,8 @@ public class GroupMessageData extends JdbcDaoSupport implements GroupMessageDAO 
 
         try {
             PreparedStatement ps = getConnection().prepareStatement("INSERT INTO "
-                    + "VIPSocialGroupMessage(sender, name, title, message, posted) "
-                    + "VALUES(?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+                    + "VIPSocialGroupMessage(sender, name, title, message, posted) " + "VALUES(?, ?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, sender);
             ps.setString(2, groupName);
             ps.setString(3, title);
@@ -64,8 +63,8 @@ public class GroupMessageData extends JdbcDaoSupport implements GroupMessageDAO 
     public void remove(long id) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("DELETE FROM "
-                    + "VIPSocialGroupMessage WHERE id = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("DELETE FROM " + "VIPSocialGroupMessage WHERE id = ?");
             ps.setLong(1, id);
 
             ps.executeUpdate();
@@ -81,7 +80,8 @@ public class GroupMessageData extends JdbcDaoSupport implements GroupMessageDAO 
     public GroupMessage get(long id) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT id, sender, name, title, message, posted FROM VIPSocialGroupMessage WHERE id = ?");
+            PreparedStatement ps = getConnection().prepareStatement(
+                    "SELECT id, sender, name, title, message, posted FROM VIPSocialGroupMessage WHERE id = ?");
             ps.setLong(1, id);
 
             ResultSet rs = ps.executeQuery();
@@ -90,15 +90,15 @@ public class GroupMessageData extends JdbcDaoSupport implements GroupMessageDAO 
                 return null;
             }
 
-                long messageId = rs.getLong("id");
+            long messageId = rs.getLong("id");
             User sender = userDAO.get(rs.getString("sender"));
-                String name = rs.getString("name");
-                String title = rs.getString("title");
-                String body = rs.getString("message");
+            String name = rs.getString("name");
+            String title = rs.getString("title");
+            String body = rs.getString("message");
             Date posted = new Date(rs.getTimestamp("posted").getTime());
             ps.close();
-                return new GroupMessage(messageId, sender, name, title,
-                    body, new SimpleDateFormat("MMMM d, yyyy HH:mm").format(posted), posted);
+            return new GroupMessage(messageId, sender, name, title, body,
+                    new SimpleDateFormat("MMMM d, yyyy HH:mm").format(posted), posted);
 
         } catch (SQLException ex) {
             logger.error("Error getting group message {}", id, ex);
@@ -110,11 +110,9 @@ public class GroupMessageData extends JdbcDaoSupport implements GroupMessageDAO 
     public List<GroupMessage> getMessageByGroup(String groupName, int limit, Date startDate) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT "
-                    + "id, sender, name, title, message, posted "
-                    + "FROM VIPSocialGroupMessage "
-                    + "WHERE posted < ? AND name = ? "
-                    + "ORDER BY posted DESC LIMIT 0," + limit);
+            PreparedStatement ps = getConnection().prepareStatement(
+                    "SELECT " + "id, sender, name, title, message, posted " + "FROM VIPSocialGroupMessage "
+                            + "WHERE posted < ? AND name = ? " + "ORDER BY posted DESC LIMIT 0," + limit);
             ps.setTimestamp(1, new Timestamp(startDate.getTime()));
             ps.setString(2, groupName);
 

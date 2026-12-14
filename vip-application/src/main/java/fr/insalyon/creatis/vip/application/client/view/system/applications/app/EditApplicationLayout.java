@@ -1,20 +1,5 @@
 package fr.insalyon.creatis.vip.application.client.view.system.applications.app;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.MultipleAppearance;
 import com.smartgwt.client.types.Overflow;
@@ -27,7 +12,6 @@ import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.form.fields.TextAreaItem;
 import com.smartgwt.client.widgets.form.fields.TextItem;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationService;
 import fr.insalyon.creatis.vip.application.client.view.system.SystemUtils;
@@ -43,6 +27,15 @@ import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
 import fr.insalyon.creatis.vip.core.models.User;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class EditApplicationLayout extends AbstractFormLayout {
 
@@ -83,8 +76,7 @@ public class EditApplicationLayout extends AbstractFormLayout {
         richTextEditor.setHeight(200);
         richTextEditor.setOverflow(Overflow.HIDDEN);
         richTextEditor.setShowEdges(true);
-        richTextEditor.setControlGroups("styleControls", "editControls",
-                "colorControls", "insertControls");
+        richTextEditor.setControlGroups("styleControls", "editControls", "colorControls", "insertControls");
 
         groupsList = new SelectItem();
         groupsList.setShowTitle(false);
@@ -92,38 +84,29 @@ public class EditApplicationLayout extends AbstractFormLayout {
         groupsList.setMultipleAppearance(MultipleAppearance.PICKLIST);
         groupsList.setWidth(350);
 
-        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
+        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED, new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
                 if (nameField.validate()) {
                     List<String> groupsNames = Arrays.asList(groupsList.getValues());
                     Set<Group> groups = groupsNames.stream()
-                        .map((name) -> new Group(groupsMap.get(name), false, GroupType.RESOURCE)).collect(Collectors.toSet());
+                            .map((name) -> new Group(groupsMap.get(name), false, GroupType.RESOURCE))
+                            .collect(Collectors.toSet());
                     String noteValue = noteField.getValueAsString();
                     String cleanNote = (noteValue != null) ? noteValue.trim() : null;
-                        
+
                     if (newApplication) {
-                        save(new Application(
-                            nameField.getValueAsString().trim(),
-                            richTextEditor.getValue(),
-                            cleanNote,
-                            groups));
+                        save(new Application(nameField.getValueAsString().trim(), richTextEditor.getValue(), cleanNote,
+                                groups));
                     } else {
-                        save(new Application(
-                            nameField.getValueAsString().trim(),
-                            usersPickList.getValueAsString(), 
-                            null,
-                            richTextEditor.getValue(),
-                            cleanNote,
-                            groups));
+                        save(new Application(nameField.getValueAsString().trim(), usersPickList.getValueAsString(),
+                                null, richTextEditor.getValue(), cleanNote, groups));
                     }
                 }
             }
         });
 
-        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE,
-                new ClickHandler() {
+        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE, new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
                 SC.ask("Do you really want to remove this application?", new BooleanCallback() {
@@ -146,7 +129,7 @@ public class EditApplicationLayout extends AbstractFormLayout {
         addMember(richTextEditor);
         addMember(removeButton);
 
-        if (CoreModule.user.isDeveloper()){
+        if (CoreModule.user.isDeveloper()) {
             addButtons(saveButton);
         } else {
             addButtons(saveButton, removeButton);
@@ -201,7 +184,8 @@ public class EditApplicationLayout extends AbstractFormLayout {
             public void onFailure(Throwable caught) {
                 WidgetUtil.resetIButton(saveButton, "Save", CoreConstants.ICON_SAVED);
                 WidgetUtil.resetIButton(removeButton, "Remove", CoreConstants.ICON_DELETE);
-                Layout.getInstance().setWarningMessage("Unable to " + text + " application:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to " + text + " application:<br />" + caught.getMessage());
             }
 
             @Override
@@ -210,9 +194,10 @@ public class EditApplicationLayout extends AbstractFormLayout {
                 WidgetUtil.resetIButton(removeButton, "Remove", CoreConstants.ICON_DELETE);
 
                 setApplication(null, null, null, null, null);
-                ManageApplicationsTab tab = (ManageApplicationsTab) Layout.getInstance().getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
+                ManageApplicationsTab tab = (ManageApplicationsTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
                 tab.loadApplications();
-                
+
                 if (result != null) {
                     Layout.getInstance().setInformationMessage(result);
                 }
@@ -220,9 +205,8 @@ public class EditApplicationLayout extends AbstractFormLayout {
         };
     }
 
-
     private void fetchUsers(final String currentOwner) {
-        if ( ! CoreModule.user.isSystemAdministrator()) {
+        if (!CoreModule.user.isSystemAdministrator()) {
             usersPickList.setValues(currentOwner);
             return;
         }
@@ -247,25 +231,23 @@ public class EditApplicationLayout extends AbstractFormLayout {
         };
         ConfigurationService.Util.getInstance().getUsers(callback);
     }
-    
+
     private void fetchGroups() {
-                ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
+        ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
         final AsyncCallback<List<Group>> callback = new AsyncCallback<>() {
             @Override
             public void onFailure(Throwable caught) {
                 Layout.getInstance().setWarningMessage("Unable to load groups:<br />" + caught.getMessage());
             }
-    
+
             @Override
             public void onSuccess(List<Group> result) {
-                List<Group> data = result.stream()
-                    .filter((g) -> g.getType() == GroupType.APPLICATION)
-                    .collect(Collectors.toList());
+                List<Group> data = result.stream().filter((g) -> g.getType() == GroupType.APPLICATION)
+                        .collect(Collectors.toList());
                 List<String> formatGroups = SystemUtils.formatGroups(new HashSet<>(data));
 
-                groupsMap.putAll(IntStream.range(0, Math.min(formatGroups.size(), data.size()))
-                    .boxed()
-                    .collect(Collectors.toMap(formatGroups::get, (i) -> data.get(i).getName())));
+                groupsMap.putAll(IntStream.range(0, Math.min(formatGroups.size(), data.size())).boxed()
+                        .collect(Collectors.toMap(formatGroups::get, (i) -> data.get(i).getName())));
                 groupsList.setValueMap(formatGroups.stream().toArray(String[]::new));
             }
         };

@@ -1,18 +1,5 @@
 package fr.insalyon.creatis.vip.visualization.server.business;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.util.Optional;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.grida.client.GRIDAClient;
 import fr.insalyon.creatis.grida.client.GRIDAClientException;
 import fr.insalyon.creatis.vip.core.client.VipException;
@@ -22,6 +9,17 @@ import fr.insalyon.creatis.vip.datamanager.server.business.DataManagerBusiness;
 import fr.insalyon.creatis.vip.datamanager.server.business.LfcPathsBusiness;
 import fr.insalyon.creatis.vip.visualization.models.Image;
 import fr.insalyon.creatis.vip.visualization.models.VisualizationItem;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -34,20 +32,17 @@ public class VisualizationBusiness {
     private LfcPathsBusiness lfcPathsBusiness;
 
     @Autowired
-    public VisualizationBusiness(
-            GRIDAClient gridaClient, LfcPathsBusiness lfcPathsBusiness,
+    public VisualizationBusiness(GRIDAClient gridaClient, LfcPathsBusiness lfcPathsBusiness,
             DataManagerBusiness dataManagerBusiness) {
         this.gridaClient = gridaClient;
         this.dataManagerBusiness = dataManagerBusiness;
         this.lfcPathsBusiness = lfcPathsBusiness;
     }
 
-    public Image getImageSlicesURL(String imageFileName, String dir)
-        throws VipException {
+    public Image getImageSlicesURL(String imageFileName, String dir) throws VipException {
 
         File imageFile = new File(imageFileName);
-        String imageDirName = imageFile.getParent() + "/"
-            + imageFile.getName() + "-" + dir + "-slices";
+        String imageDirName = imageFile.getParent() + "/" + imageFile.getName() + "-" + dir + "-slices";
         File imageDir = new File(imageDirName);
 
         if (!imageDir.exists()) {
@@ -56,9 +51,8 @@ public class VisualizationBusiness {
         String sliceZeroFileName = imageDirName + "/slice0.png";
         File sliceZero = new File(sliceZeroFileName);
         if (!sliceZero.exists()) {
-            //split slices
-            ProcessBuilder builder = new ProcessBuilder(
-                "slice.sh", imageFileName, imageDirName, dir);
+            // split slices
+            ProcessBuilder builder = new ProcessBuilder("slice.sh", imageFileName, imageDirName, dir);
             builder.redirectErrorStream(true);
             try {
                 builder.start();
@@ -72,15 +66,13 @@ public class VisualizationBusiness {
                     throw new VipException(ex);
                 }
             } catch (IOException ex) {
-                logger.error("Error running slice.sh command for {}",
-                        imageFileName, ex);
+                logger.error("Error running slice.sh command for {}", imageFileName, ex);
                 new File(imageDirName).delete();
                 throw new VipException(ex);
             }
         }
-        //get z value
-        ProcessBuilder builderZ =
-            new ProcessBuilder("getz.sh", imageFileName, dir);
+        // get z value
+        ProcessBuilder builderZ = new ProcessBuilder("getz.sh", imageFileName, dir);
         builderZ.redirectErrorStream(true);
         String number = "";
         try {
@@ -89,8 +81,7 @@ public class VisualizationBusiness {
                 process.waitFor();
 
                 InputStream stdout = process.getInputStream();
-                BufferedReader reader =
-                    new BufferedReader(new InputStreamReader(stdout));
+                BufferedReader reader = new BufferedReader(new InputStreamReader(stdout));
 
                 String line;
                 while ((line = reader.readLine()) != null) {
@@ -104,22 +95,17 @@ public class VisualizationBusiness {
             }
 
         } catch (IOException ex) {
-            logger.error("Error running getz.sh command for {}",
-                    imageFileName, ex);
+            logger.error("Error running getz.sh command for {}", imageFileName, ex);
             new File(imageDirName).delete();
             throw new VipException(ex);
         }
 
         logger.info("IMAGE DIR NAME IS " + imageDirName);
-        return new Image(
-            imageDirName,
-            Integer.parseInt(number.trim()),
-            imageDirName.substring(
-                imageDirName.indexOf("/files/viewer")) + "/");
+        return new Image(imageDirName, Integer.parseInt(number.trim()),
+                imageDirName.substring(imageDirName.indexOf("/files/viewer")) + "/");
     }
 
-    public VisualizationItem getVisualizationItemFromLFN(
-            String lfn, User user) throws VipException {
+    public VisualizationItem getVisualizationItemFromLFN(String lfn, User user) throws VipException {
 
         dataManagerBusiness.getRemoteFile(user, lfn);
 
@@ -127,35 +113,25 @@ public class VisualizationBusiness {
         // name, testing multiple possible extensions.
         String rawFileExtension = "";
         if (lfn.endsWith(".mhd")) {
-            rawFileExtension =
-                    rawFileForMhdFile(lfn, user).orElse("");
+            rawFileExtension = rawFileForMhdFile(lfn, user).orElse("");
         }
 
         return new VisualizationItem(lfn, rawFileExtension);
     }
 
-    private Optional<String> rawFileForMhdFile(
-            String lfn, User user) {
+    private Optional<String> rawFileForMhdFile(String lfn, User user) {
 
         String[] extensions = {".raw", ".zraw", ".raw.gz"};
 
-        return java.util.Arrays.stream(extensions)
-            .map(extension -> buildLfnName(user, lfn, extension))
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .filter(fe -> checkIfExists(fe.remotePath))
-            .findFirst()
-            .filter(fe -> downloadFile(user, fe.remotePath))
-            .map(fe -> fe.extension);
+        return java.util.Arrays.stream(extensions).map(extension -> buildLfnName(user, lfn, extension))
+                .filter(Optional::isPresent).map(Optional::get).filter(fe -> checkIfExists(fe.remotePath)).findFirst()
+                .filter(fe -> downloadFile(user, fe.remotePath)).map(fe -> fe.extension);
     }
 
-    private Optional<FilenameAndExtension> buildLfnName(
-            User user, String lfn, String extension) {
+    private Optional<FilenameAndExtension> buildLfnName(User user, String lfn, String extension) {
         try {
             return Optional.of(new FilenameAndExtension(
-                    lfcPathsBusiness.parseBaseDir(
-                            user, lfn.replaceAll("\\.mhd$", extension)),
-                    extension));
+                    lfcPathsBusiness.parseBaseDir(user, lfn.replaceAll("\\.mhd$", extension)), extension));
         } catch (DataManagerException dme) {
             logger.warn("Error while building lfn name with new extension: {}. Ignoring", lfn);
             return Optional.empty();

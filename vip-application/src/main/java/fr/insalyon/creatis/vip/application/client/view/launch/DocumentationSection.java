@@ -18,7 +18,7 @@ public class DocumentationSection extends SectionStackSection {
     private Label descriptionPane;
 
     public DocumentationSection(String applicationName) {
-        
+
         this.setTitle("Documentation and terms of use");
         this.setCanCollapse(true);
         this.setExpanded(false);

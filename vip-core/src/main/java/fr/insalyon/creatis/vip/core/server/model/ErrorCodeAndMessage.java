@@ -8,10 +8,13 @@ import jakarta.validation.constraints.NotNull;
 @JsonView(DataViews.User.class)
 public class ErrorCodeAndMessage {
 
-    @NotNull private Integer errorCode;
-    @NotNull private String errorMessage;
+    @NotNull
+    private Integer errorCode;
+    @NotNull
+    private String errorMessage;
 
-    public ErrorCodeAndMessage() {}
+    public ErrorCodeAndMessage() {
+    }
 
     public ErrorCodeAndMessage(Integer errorCode) {
         this.errorCode = errorCode;

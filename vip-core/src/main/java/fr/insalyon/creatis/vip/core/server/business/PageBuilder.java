@@ -1,21 +1,19 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.util.List;
-
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import java.util.List;
+import org.springframework.stereotype.Service;
 
 @Service
 public class PageBuilder {
-    
+
     public <T> PrecisePage<T> doPrecise(int offset, int quantity, List<T> data) {
         PrecisePage<T> page = new PrecisePage<>();
         int dataSize = data.size();
         int endIndex = Math.min(offset + quantity, dataSize);
 
         // if the offest exceed the data size, then an empty List<T>
-        // will be returned 
+        // will be returned
         if (offset > dataSize) {
             offset = dataSize;
         }

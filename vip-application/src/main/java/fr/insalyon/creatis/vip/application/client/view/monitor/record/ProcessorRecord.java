@@ -14,12 +14,11 @@ public class ProcessorRecord extends ListGridRecord {
     private final String ATT_COMPLETED = "completed";
     private final String ATT_QUEUED = "queued";
     private final String ATT_FAILED = "failed";
-    
+
     public ProcessorRecord() {
     }
 
-    public ProcessorRecord(String name, ProcessorStatus status,
-            int completed, int queued, int failed) {
+    public ProcessorRecord(String name, ProcessorStatus status, int completed, int queued, int failed) {
 
         setAttribute(ATT_NAME, name);
         setAttribute(ATT_STATUS, status.name());

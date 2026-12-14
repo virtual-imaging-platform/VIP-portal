@@ -1,19 +1,17 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.io.UnsupportedEncodingException;
-import java.security.NoSuchAlgorithmException;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.devtools.MD5;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
+import java.io.UnsupportedEncodingException;
+import java.security.NoSuchAlgorithmException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 @Service
 public class PasswordBusiness extends CommonBusiness {
 
@@ -21,9 +19,10 @@ public class PasswordBusiness extends CommonBusiness {
     private static final int SALT_LENGTH = 16;
     private static final int HASH_LENGTH = 32;
     private static final int PARALLELISM = 1;
-    private static final int MEMORY_KIB = 19 * 1024; //19 MiB
+    private static final int MEMORY_KIB = 19 * 1024; // 19 MiB
     private static final int ITERATIONS = 2;
-    private final PasswordEncoder encoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, PARALLELISM, MEMORY_KIB, ITERATIONS);  
+    private final PasswordEncoder encoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, PARALLELISM, MEMORY_KIB,
+            ITERATIONS);
 
     @Autowired
     public PasswordBusiness(UserDAO userDAO) {
@@ -33,7 +32,6 @@ public class PasswordBusiness extends CommonBusiness {
     public String hash(String plainPassword) throws VipException {
         return encoder.encode(md5(plainPassword));
     }
-
 
     private String md5(String plainPassword) throws VipException {
         try {
@@ -83,6 +81,6 @@ public class PasswordBusiness extends CommonBusiness {
 
     public boolean authenticate(String email, String plainPassword) throws DAOException, VipException {
 
-      return userDAO.authenticate(email, md5(plainPassword), encoder);
+        return userDAO.authenticate(email, md5(plainPassword), encoder);
     }
 }

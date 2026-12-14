@@ -94,22 +94,22 @@ public class CheckpointChart extends AbstractChart {
             int cancelled = 0;
 
             switch (status) {
-                case COMPLETED:
+                case COMPLETED :
                     completed = nb_occ;
                     occCompleted += nb_occ;
                     break;
-                case ERROR:
+                case ERROR :
                     error = nb_occ;
                     occError += nb_occ;
                     failedJobs++;
                     break;
-                case STALLED:
+                case STALLED :
                     stalled = nb_occ;
                     occStalled += nb_occ;
                     failedJobs++;
                     break;
-                case CANCELLED:
-                case DELETED:
+                case CANCELLED :
+                case DELETED :
                     cancelled = nb_occ;
                     occCancelled += nb_occ;
             }
@@ -129,12 +129,10 @@ public class CheckpointChart extends AbstractChart {
         chartLayout.addMember(plot);
         chartLayout.addMember(getRowDataImg());
 
-        grid.setData(new PropertyRecord[]{
-            new PropertyRecord("Ckpts for Completed Jobs", occCompleted + ""),
-            new PropertyRecord("Ckpts for Error Jobs", occError + ""),
-            new PropertyRecord("Ckpts for Stalled Jobs", occStalled + ""),
-            new PropertyRecord("Ckpts for Cancelled Jobs", occCancelled + ""),
-            new PropertyRecord("Failure rate", (failedJobs / (float) row) + "")
-        });
+        grid.setData(new PropertyRecord[]{new PropertyRecord("Ckpts for Completed Jobs", occCompleted + ""),
+                new PropertyRecord("Ckpts for Error Jobs", occError + ""),
+                new PropertyRecord("Ckpts for Stalled Jobs", occStalled + ""),
+                new PropertyRecord("Ckpts for Cancelled Jobs", occCancelled + ""),
+                new PropertyRecord("Failure rate", (failedJobs / (float) row) + "")});
     }
 }

@@ -4,14 +4,14 @@ import com.smartgwt.client.widgets.layout.HLayout;
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.core.client.view.common.AbstractManageTab;
 
-
 public class ReproVipTab extends AbstractManageTab {
 
     private PublicExecutionsLayout publicExecutionsLayout;
 
     public ReproVipTab() {
 
-        super(ApplicationConstants.ICON_APPLICATION, ApplicationConstants.APP_REPRO_VIP, ApplicationConstants.TAB_REPROVIP);
+        super(ApplicationConstants.ICON_APPLICATION, ApplicationConstants.APP_REPRO_VIP,
+                ApplicationConstants.TAB_REPROVIP);
 
         publicExecutionsLayout = new PublicExecutionsLayout();
 

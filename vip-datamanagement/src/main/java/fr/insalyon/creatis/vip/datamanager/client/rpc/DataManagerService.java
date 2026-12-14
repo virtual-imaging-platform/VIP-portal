@@ -37,7 +37,8 @@ public interface DataManagerService extends RemoteService {
 
     public void rename(String oldPath, String newPath, boolean extendPath) throws DataManagerException;
 
-    public void rename(String baseDir, List<String> paths, String newBaseDir, boolean extendPath) throws DataManagerException;
+    public void rename(String baseDir, List<String> paths, String newBaseDir, boolean extendPath)
+            throws DataManagerException;
 
     public List<DMCachedFile> getCachedFiles() throws DataManagerException;
 

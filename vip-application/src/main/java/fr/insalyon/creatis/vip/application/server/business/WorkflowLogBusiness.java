@@ -1,11 +1,10 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.util.List;
-
 import fr.insalyon.creatis.vip.application.models.Task;
 import fr.insalyon.creatis.vip.application.models.Workflow;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,11 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorkflowLogBusiness extends CommonBusiness {
 
     public enum JobLogType {
-        APP_STDOUT("out", ".sh.app.out"),
-        APP_STDERR("err", ".sh.app.err"),
-        STDOUT("out", ".sh.out"),
-        STDERR("err", ".sh.err"),
-        SCRIPT("sh", ".sh");
+        APP_STDOUT("out", ".sh.app.out"), APP_STDERR("err", ".sh.app.err"), STDOUT("out", ".sh.out"), STDERR("err",
+                ".sh.err"), SCRIPT("sh", ".sh");
 
         private final String folder;
         private final String extension;
@@ -29,16 +25,19 @@ public class WorkflowLogBusiness extends CommonBusiness {
             this.extension = extension;
         }
 
-        public String getFolder() { return folder; }
-        public String getExtension() { return extension; }
+        public String getFolder() {
+            return folder;
+        }
+        public String getExtension() {
+            return extension;
+        }
     }
 
     private final ListWorkflowsBusiness listWorkflowsBusiness;
     private final SimulationBusiness simulationBusiness;
 
     @Autowired
-    public WorkflowLogBusiness(ListWorkflowsBusiness listWorkflowsBusiness,
-                               SimulationBusiness simulationBusiness) {
+    public WorkflowLogBusiness(ListWorkflowsBusiness listWorkflowsBusiness, SimulationBusiness simulationBusiness) {
         this.listWorkflowsBusiness = listWorkflowsBusiness;
         this.simulationBusiness = simulationBusiness;
     }

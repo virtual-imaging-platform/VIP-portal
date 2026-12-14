@@ -1,23 +1,20 @@
 package fr.insalyon.creatis.vip.application.server.dao.mysql;
 
+import fr.insalyon.creatis.vip.application.models.SimulationInput;
+import fr.insalyon.creatis.vip.application.server.dao.ApplicationInputDAO;
+import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.sql.DataSource;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import fr.insalyon.creatis.vip.application.models.SimulationInput;
-import fr.insalyon.creatis.vip.application.server.dao.ApplicationInputDAO;
-import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 
 @Repository
 @Transactional
@@ -42,12 +39,12 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
             ps.executeUpdate();
 
         } catch (SQLException ex) {
-            if (ex.getMessage().contains("Unique index or primary key violation") || ex.getMessage().contains("Duplicate entry ")) {
+            if (ex.getMessage().contains("Unique index or primary key violation")
+                    || ex.getMessage().contains("Duplicate entry ")) {
                 logger.error("An input named \"" + SimulationInput.getName() + "\" already exists.");
                 throw new DAOException("An input named \"" + SimulationInput.getName() + "\" already exists.", ex);
             } else {
-                logger.error("Error adding inputs {} for app {} by {}",
-                        SimulationInput.getInputs(),
+                logger.error("Error adding inputs {} for app {} by {}", SimulationInput.getInputs(),
                         SimulationInput.getApplication(), email, ex);
                 throw new DAOException(ex);
             }
@@ -82,8 +79,7 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
             ps.executeUpdate();
 
         } catch (SQLException ex) {
-            logger.error("Error updating inputs {} for app {} by {}",
-                    SimulationInput.getInputs(),
+            logger.error("Error updating inputs {} for app {} by {}", SimulationInput.getInputs(),
                     SimulationInput.getApplication(), email, ex);
             throw new DAOException(ex);
         }
@@ -91,8 +87,8 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
 
     @Override
     public List<SimulationInput> getSimulationInputByUser(String email) throws DAOException {
-        String query =  "SELECT application, name, inputs FROM VIPAppInputs WHERE email=?"
-        +               "ORDER BY application, name";
+        String query = "SELECT application, name, inputs FROM VIPAppInputs WHERE email=?"
+                + "ORDER BY application, name";
         List<SimulationInput> inputs = new ArrayList<SimulationInput>();
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
@@ -100,10 +96,8 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                inputs.add(new SimulationInput(
-                        rs.getString("application"),
-                        rs.getString("name"),
-                        rs.getString("inputs")));
+                inputs.add(
+                        new SimulationInput(rs.getString("application"), rs.getString("name"), rs.getString("inputs")));
             }
             return inputs;
 
@@ -115,8 +109,8 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
 
     @Override
     public List<SimulationInput> getWorkflowInputByUserAndAppName(String user, String appName) throws DAOException {
-        String query =  "SELECT username, application, name, inputs FROM WorkflowInput "
-        +               "WHERE username=? AND application=? ORDER BY name";
+        String query = "SELECT username, application, name, inputs FROM WorkflowInput "
+                + "WHERE username=? AND application=? ORDER BY name";
         List<SimulationInput> inputs = new ArrayList<SimulationInput>();
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
@@ -125,10 +119,8 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                inputs.add(new SimulationInput(
-                        rs.getString("application"),
-                        rs.getString("name"),
-                        rs.getString("inputs")));
+                inputs.add(
+                        new SimulationInput(rs.getString("application"), rs.getString("name"), rs.getString("inputs")));
             }
             return inputs;
 
@@ -140,9 +132,8 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
 
     @Override
     public SimulationInput getInputByNameUserApp(String email, String name, String appName) throws DAOException {
-        String query =  "SELECT email, application, name, inputs FROM VIPAppInputs "
-        +               "WHERE email = ? AND name = ? AND application = ? "
-        +               "ORDER BY name";
+        String query = "SELECT email, application, name, inputs FROM VIPAppInputs "
+                + "WHERE email = ? AND name = ? AND application = ? " + "ORDER BY name";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, email);
@@ -151,10 +142,7 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                return new SimulationInput(
-                    rs.getString("application"),
-                    rs.getString("name"),
-                    rs.getString("inputs"));
+                return new SimulationInput(rs.getString("application"), rs.getString("name"), rs.getString("inputs"));
             }
             return null;
 
@@ -175,12 +163,12 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
             ps.executeUpdate();
 
         } catch (SQLException ex) {
-            if (ex.getMessage().contains("Unique index or primary key violation") || ex.getMessage().contains("Duplicate entry ")) {
+            if (ex.getMessage().contains("Unique index or primary key violation")
+                    || ex.getMessage().contains("Duplicate entry ")) {
                 logger.error("An input named \"" + simulationInput.getName() + "\" already exists.");
                 throw new DAOException("An input named \"" + simulationInput.getName() + "\" already exists.", ex);
             } else {
-                logger.error("Error saving example {} for app {}",
-                        simulationInput.getInputs(),
+                logger.error("Error saving example {} for app {}", simulationInput.getInputs(),
                         simulationInput.getApplication(), ex);
                 throw new DAOException(ex);
             }
@@ -189,8 +177,8 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
 
     @Override
     public List<SimulationInput> getSimulationInputExamples(String applicationName) throws DAOException {
-        String query =  "SELECT application, name, inputs FROM VIPAppExamples "
-        +               "WHERE application = ? ORDER BY application, name";
+        String query = "SELECT application, name, inputs FROM VIPAppExamples "
+                + "WHERE application = ? ORDER BY application, name";
         List<SimulationInput> inputs = new ArrayList<SimulationInput>();
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
@@ -199,10 +187,8 @@ public class ApplicationInputData extends JdbcDaoSupport implements ApplicationI
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                inputs.add(new SimulationInput(
-                        rs.getString("application"),
-                        rs.getString("name"),
-                        rs.getString("inputs")));
+                inputs.add(
+                        new SimulationInput(rs.getString("application"), rs.getString("name"), rs.getString("inputs")));
             }
             return inputs;
 

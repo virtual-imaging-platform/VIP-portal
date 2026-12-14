@@ -13,13 +13,10 @@ import com.smartgwt.client.widgets.layout.HLayout;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.FieldUtil;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
-import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.social.client.SocialConstants;
 import fr.insalyon.creatis.vip.social.client.rpc.SocialService;
 import fr.insalyon.creatis.vip.social.client.rpc.SocialServiceAsync;
 import fr.insalyon.creatis.vip.social.client.view.common.AbstractComposeWindow;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
@@ -45,14 +42,13 @@ public class MessageComposerWindowToReportIssue extends AbstractComposeWindow {
             @Override
             public void onClick(ClickEvent event) {
                 if (form.validate()) {
-                    sendMessage(subjectItem.getValueAsString().trim(),
-                            richTextEditor.getValue(), workflowID, simulationNames);
+                    sendMessage(subjectItem.getValueAsString().trim(), richTextEditor.getValue(), workflowID,
+                            simulationNames);
                 }
             }
         });
         buttonsLayout.addMember(sendLabel);
         vLayout.addMember(buttonsLayout);
-
 
         subjectItem = FieldUtil.getTextItem(350, true, "Subject", "[0-9.,A-Za-z-+/_(): ]");
 
@@ -64,8 +60,8 @@ public class MessageComposerWindowToReportIssue extends AbstractComposeWindow {
         richTextEditor.setOverflow(Overflow.HIDDEN);
         richTextEditor.setCanDragResize(true);
         richTextEditor.setShowEdges(true);
-        richTextEditor.setControlGroups("fontControls", "formatControls",
-                "styleControls", "editControls", "colorControls", "insertControls");
+        richTextEditor.setControlGroups("fontControls", "formatControls", "styleControls", "editControls",
+                "colorControls", "insertControls");
         vLayout.addMember(richTextEditor);
     }
     private void sendMessage(String subject, String message, List<String> workflowID, List<String> simulationNames) {

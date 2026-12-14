@@ -1,14 +1,5 @@
 package fr.insalyon.creatis.vip.application.client.view.system.applications.version;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
 import com.google.gwt.user.client.Window;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.data.DataSource;
@@ -28,12 +19,11 @@ import com.smartgwt.client.widgets.form.DynamicForm;
 import com.smartgwt.client.widgets.form.fields.CheckboxItem;
 import com.smartgwt.client.widgets.form.fields.ComboBoxItem;
 import com.smartgwt.client.widgets.form.fields.SelectItem;
-import com.smartgwt.client.widgets.form.fields.TextItem;
 import com.smartgwt.client.widgets.form.fields.TextAreaItem;
+import com.smartgwt.client.widgets.form.fields.TextItem;
 import com.smartgwt.client.widgets.grid.ListGrid;
 import com.smartgwt.client.widgets.grid.ListGridField;
 import com.smartgwt.client.widgets.grid.ListGridRecord;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationService;
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationServiceAsync;
@@ -47,9 +37,17 @@ import fr.insalyon.creatis.vip.core.client.view.common.AbstractFormLayout;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.FieldUtil;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class EditVersionLayout extends AbstractFormLayout {
-    
+
     private boolean newVersion;
     private String applicationName;
     private String version;
@@ -91,10 +89,7 @@ public class EditVersionLayout extends AbstractFormLayout {
         settingsGrid.setCanRemoveRecords(true);
         settingsGrid.setEditEvent(ListGridEditEvent.CLICK);
         settingsGrid.setHeight(250);
-        settingsGrid.setFields(
-            new ListGridField("key", "Key"),
-            new ListGridField("value", "Value")
-        );
+        settingsGrid.setFields(new ListGridField("key", "Key"), new ListGridField("value", "Value"));
 
         newSettingsButton = new IButton("Add new setting");
         newSettingsButton.addClickHandler(new ClickHandler() {
@@ -124,13 +119,11 @@ public class EditVersionLayout extends AbstractFormLayout {
         tagsGrid.setCanRemoveRecords(true);
         tagsGrid.setEditEvent(ListGridEditEvent.CLICK);
         tagsGrid.setHeight(250);
-        tagsGrid.setFields(
-            new ListGridField("key", "Key").setCanEdit(true),
-            new ListGridField("value", "Value").setCanEdit(true),
-            new ListGridField("visible", "Visible").setType(ListGridFieldType.BOOLEAN),
-            new ListGridField("boutiques", "Boutiques").setType(ListGridFieldType.BOOLEAN)
-        );
-  
+        tagsGrid.setFields(new ListGridField("key", "Key").setCanEdit(true),
+                new ListGridField("value", "Value").setCanEdit(true),
+                new ListGridField("visible", "Visible").setType(ListGridFieldType.BOOLEAN),
+                new ListGridField("boutiques", "Boutiques").setType(ListGridFieldType.BOOLEAN));
+
         resourcesList = new SelectItem();
         resourcesList.setMultiple(true);
         resourcesList.setWidth(450);
@@ -143,12 +136,8 @@ public class EditVersionLayout extends AbstractFormLayout {
             @Override
             public void onClick(ClickEvent event) {
                 if (versionField.validate()) {
-                    AppVersion toSave = new AppVersion(
-                            applicationName,
-                            versionField.getValueAsString().trim(),
-                            descriptorField.getValueAsString(),
-                            settingsToMap(),
-                            isVisibleField.getValueAsBoolean(),
+                    AppVersion toSave = new AppVersion(applicationName, versionField.getValueAsString().trim(),
+                            descriptorField.getValueAsString(), settingsToMap(), isVisibleField.getValueAsBoolean(),
                             sourceField.getValueAsString(),
                             noteField.getValueAsString() == null ? null : noteField.getValueAsString().trim());
 
@@ -160,8 +149,7 @@ public class EditVersionLayout extends AbstractFormLayout {
         });
         saveButton.setDisabled(true);
 
-        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE,
-                new ClickHandler() {
+        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE, new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
                 SC.ask("Do you really want to remove this version?", new BooleanCallback() {
@@ -212,7 +200,7 @@ public class EditVersionLayout extends AbstractFormLayout {
             public void onClick(ClickEvent event) {
                 String url = sourceField.getValueAsString();
 
-                if ( ! url.startsWith("http")) {
+                if (!url.startsWith("http")) {
                     url = "https://" + url;
                 }
                 Window.open(url, null, null);
@@ -245,8 +233,8 @@ public class EditVersionLayout extends AbstractFormLayout {
         combo.addKeyPressHandler(event -> {
             if ("Enter".equals(event.getKeyName())) {
                 String inputValue = combo.getEnteredValue();
-                
-                if (inputValue != null && ! inputValue.trim().isEmpty()) {
+
+                if (inputValue != null && !inputValue.trim().isEmpty()) {
                     tagsGrid.addData(createTagRecord(inputValue, "default", ValueType.STRING, true, false));
                 }
                 combo.clearValue();
@@ -279,7 +267,8 @@ public class EditVersionLayout extends AbstractFormLayout {
             public void onFailure(Throwable caught) {
                 WidgetUtil.resetIButton(saveButton, "Save", CoreConstants.ICON_SAVED);
                 WidgetUtil.resetIButton(removeButton, "Remove", CoreConstants.ICON_DELETE);
-                Layout.getInstance().setWarningMessage("Unable to " + text + " application:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to " + text + " application:<br />" + caught.getMessage());
             }
 
             @Override
@@ -287,8 +276,8 @@ public class EditVersionLayout extends AbstractFormLayout {
                 WidgetUtil.resetIButton(saveButton, "Save", CoreConstants.ICON_SAVED);
                 WidgetUtil.resetIButton(removeButton, "Remove", CoreConstants.ICON_DELETE);
                 setVersion(null, null, true, null, null, null, null);
-                ManageApplicationsTab tab = (ManageApplicationsTab) Layout.getInstance().
-                        getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
+                ManageApplicationsTab tab = (ManageApplicationsTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
                 tab.loadVersions(applicationName);
             }
         };
@@ -303,8 +292,8 @@ public class EditVersionLayout extends AbstractFormLayout {
         this.saveButton.setDisabled(false);
     }
 
-    public void setVersion(String version, String descriptor, boolean isVisible, String source,
-        String note, Map<String, String> settings, String[] resources) {
+    public void setVersion(String version, String descriptor, boolean isVisible, String source, String note,
+            Map<String, String> settings, String[] resources) {
         if (version != null) {
             this.versionField.setValue(version);
             this.versionField.setDisabled(true);
@@ -336,9 +325,7 @@ public class EditVersionLayout extends AbstractFormLayout {
         Map<String, String> result = new HashMap<>();
 
         for (ListGridRecord record : settingsGrid.getRecords()) {
-            result.put(
-                record.getAttribute("key"), 
-                record.getAttribute("value"));
+            result.put(record.getAttribute("key"), record.getAttribute("value"));
         }
         return result;
     }
@@ -359,15 +346,9 @@ public class EditVersionLayout extends AbstractFormLayout {
         Set<Tag> result = new HashSet<>();
 
         for (ListGridRecord record : tagsGrid.getRecords()) {
-            result.add(new Tag(
-                record.getAttribute("key"),
-                record.getAttribute("value"),
-                Tag.ValueType.valueOf(record.getAttribute("type")),
-                application,
-                version,
-                record.getAttributeAsBoolean("visible"),
-                record.getAttributeAsBoolean("boutiques")
-            ));
+            result.add(new Tag(record.getAttribute("key"), record.getAttribute("value"),
+                    Tag.ValueType.valueOf(record.getAttribute("type")), application, version,
+                    record.getAttributeAsBoolean("visible"), record.getAttributeAsBoolean("boutiques")));
         }
         return result;
     }
@@ -410,7 +391,7 @@ public class EditVersionLayout extends AbstractFormLayout {
             public void onFailure(Throwable caught) {
                 Layout.getInstance().setWarningMessage("Unable to load tags:<br />" + caught.getMessage());
             }
-    
+
             @Override
             public void onSuccess(List<Tag> result) {
                 fillTagsInGrid(result);
@@ -426,7 +407,7 @@ public class EditVersionLayout extends AbstractFormLayout {
             public void onFailure(Throwable caught) {
                 Layout.getInstance().setWarningMessage("Unable to load resources:<br />" + caught.getMessage());
             }
-    
+
             @Override
             public void onSuccess(List<Resource> result) {
                 String[] data = result.stream().map(Resource::getName).toArray(String[]::new);
@@ -437,13 +418,14 @@ public class EditVersionLayout extends AbstractFormLayout {
     }
 
     private void loadExistingTagsKeys() {
-                ApplicationServiceAsync service = ApplicationService.Util.getInstance();
+        ApplicationServiceAsync service = ApplicationService.Util.getInstance();
         final AsyncCallback<List<Tag>> callback = new AsyncCallback<>() {
             @Override
             public void onFailure(Throwable caught) {
-                Layout.getInstance().setWarningMessage("Unable to load existing tags keys:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to load existing tags keys:<br />" + caught.getMessage());
             }
-    
+
             @Override
             public void onSuccess(List<Tag> result) {
                 List<String> keys = new ArrayList<>(result.stream().map(Tag::getKey).collect(Collectors.toSet()));

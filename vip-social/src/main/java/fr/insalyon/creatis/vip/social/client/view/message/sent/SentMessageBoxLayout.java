@@ -88,12 +88,12 @@ public class SentMessageBoxLayout extends HLayout {
             }
         }
 
-        mainLayout.addMember(WidgetUtil.getLabel("<strong>" + sb.toString() + "</strong>: " 
-                + message.getTitle(), 15, Cursor.HAND));
+        mainLayout.addMember(
+                WidgetUtil.getLabel("<strong>" + sb.toString() + "</strong>: " + message.getTitle(), 15, Cursor.HAND));
 
         String messageSummary = message.getMessage().substring(0, Math.min(50, message.getMessage().length()));
-        mainLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">"
-                + messageSummary + "...</font>", 15, Cursor.HAND));
+        mainLayout.addMember(
+                WidgetUtil.getLabel("<font color=\"#666666\">" + messageSummary + "...</font>", 15, Cursor.HAND));
 
         mainLayout.addClickHandler(new ClickHandler() {
 
@@ -116,8 +116,7 @@ public class SentMessageBoxLayout extends HLayout {
         dateLayout.setWidth(150);
         dateLayout.setAlign(VerticalAlignment.TOP);
 
-        dateLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">"
-                + message.getPosted() + "</font>", 15));
+        dateLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">" + message.getPosted() + "</font>", 15));
 
         this.addMember(dateLayout);
     }
@@ -160,7 +159,8 @@ public class SentMessageBoxLayout extends HLayout {
 
                         @Override
                         public void onFailure(Throwable caught) {
-                            Layout.getInstance().setWarningMessage("Unable to remove message:<br />" + caught.getMessage());
+                            Layout.getInstance()
+                                    .setWarningMessage("Unable to remove message:<br />" + caught.getMessage());
                         }
 
                         @Override

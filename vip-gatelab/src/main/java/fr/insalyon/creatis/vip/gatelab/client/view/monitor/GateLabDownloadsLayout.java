@@ -44,10 +44,8 @@ public class GateLabDownloadsLayout extends HLayout {
         inputLabel = WidgetUtil.getLabel("<font color=\"#666666\"><em>Loading information...</em></font>", 15);
         outputLabel = WidgetUtil.getLabel("<font color=\"#666666\"><em>Not yet available.</em></font>", 15);
 
-        inputLayout = new GateLabDownloadButtonLayout("Input",
-                GateLabConstants.ICON_DOWNLOAD_INPUT, inputLabel);
-        outputLayout = new GateLabDownloadButtonLayout("Output",
-                GateLabConstants.ICON_DOWNLOAD_OUTPUT, outputLabel);
+        inputLayout = new GateLabDownloadButtonLayout("Input", GateLabConstants.ICON_DOWNLOAD_INPUT, inputLabel);
+        outputLayout = new GateLabDownloadButtonLayout("Output", GateLabConstants.ICON_DOWNLOAD_OUTPUT, outputLabel);
 
         this.addMember(inputLayout);
         this.addMember(outputLayout);
@@ -127,7 +125,8 @@ public class GateLabDownloadsLayout extends HLayout {
             public void onSuccess(String result) {
                 Layout.getInstance().setNoticeMessage("File added to transfer queue.");
                 OperationLayout.getInstance().addOperation(result);
-                ((DataManagerSection) Layout.getInstance().getMainSection(DataManagerConstants.SECTION_FILE_TRANSFER)).expand();
+                ((DataManagerSection) Layout.getInstance().getMainSection(DataManagerConstants.SECTION_FILE_TRANSFER))
+                        .expand();
             }
         };
         DataManagerService.Util.getInstance().downloadFile(path, callback);

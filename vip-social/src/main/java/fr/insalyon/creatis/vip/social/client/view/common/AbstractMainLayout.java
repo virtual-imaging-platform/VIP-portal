@@ -18,8 +18,8 @@ public abstract class AbstractMainLayout extends VLayout {
         this.setMembersMargin(10);
         this.setPadding(5);
 
-        this.addMember(WidgetUtil.getLabel("<p style=\"font-size: 13pt\"><strong>"
-                + title + "</strong></p>", icon, 17));
+        this.addMember(
+                WidgetUtil.getLabel("<p style=\"font-size: 13pt\"><strong>" + title + "</strong></p>", icon, 17));
     }
 
     public abstract void loadData();

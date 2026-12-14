@@ -42,7 +42,7 @@ public class PathSelectionWindow extends Window {
     public PathSelectionWindow(TextItem textItem) {
         this(textItem, null);
     }
-   
+
     public PathSelectionWindow(TextItem textItem, Runnable toRunOnSelection) {
 
         this.textItem = textItem;
@@ -79,10 +79,10 @@ public class PathSelectionWindow extends Window {
     }
 
     private void configureGrid() {
-        
+
         grid.setSelectionType(SelectionStyle.SINGLE);
         grid.setSelectionAppearance(SelectionAppearance.CHECKBOX);
-        
+
         grid.addCellDoubleClickHandler(new CellDoubleClickHandler() {
 
             @Override
@@ -91,8 +91,7 @@ public class PathSelectionWindow extends Window {
                 String name = event.getRecord().getAttributeAsString("name");
 
                 if (type.contains("folder")) {
-                    BrowserUtil.loadData(modal, grid, toolStrip,
-                            toolStrip.getPath() + "/" + name, false);
+                    BrowserUtil.loadData(modal, grid, toolStrip, toolStrip.getPath() + "/" + name, false);
                     oldPath = toolStrip.getPath() + "/" + name;
                 } else {
                     selectValueAndDestroy(toolStrip.getPath() + "/" + name);
@@ -107,17 +106,17 @@ public class PathSelectionWindow extends Window {
                 name = event.getRecord().getAttributeAsString("name");
                 contextMenu.showContextMenu();
             }
-        });        
+        });
     }
-    
+
     private void configureBottom() {
-        
+
         bottomLayout = new HLayout(5);
         bottomLayout.setWidth100();
         bottomLayout.setHeight(24);
         bottomLayout.setAlign(Alignment.RIGHT);
         bottomLayout.setPadding(2);
-        
+
         IButton selectButton = new IButton("Select");
         selectButton.setIcon(CoreConstants.ICON_ACTIVE);
         selectButton.addClickHandler(new com.smartgwt.client.widgets.events.ClickHandler() {
@@ -128,7 +127,7 @@ public class PathSelectionWindow extends Window {
                 selectValueAndDestroy(toolStrip.getPath() + "/" + name);
             }
         });
-        
+
         IButton cancelButton = new IButton("Cancel");
         cancelButton.setIcon(CoreConstants.ICON_DELETE);
         cancelButton.addClickHandler(new com.smartgwt.client.widgets.events.ClickHandler() {
@@ -138,7 +137,7 @@ public class PathSelectionWindow extends Window {
                 destroy();
             }
         });
-        
+
         bottomLayout.addMember(selectButton);
         bottomLayout.addMember(cancelButton);
     }

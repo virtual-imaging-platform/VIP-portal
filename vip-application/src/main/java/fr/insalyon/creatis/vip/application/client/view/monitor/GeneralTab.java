@@ -21,7 +21,7 @@ public class GeneralTab extends AbstractCornerTab {
     private GeneralLayout generalLayout;
     private InputTreeGrid inputTreeGrid;
     private OutputTreeGrid outputTreeGrid;
-    
+
     public GeneralTab(String simulationID, WorkflowStatus status) {
 
         this.setTitle(Canvas.imgHTML(ApplicationConstants.ICON_GENERAL));
@@ -48,9 +48,9 @@ public class GeneralTab extends AbstractCornerTab {
 
         inputTreeGrid = new InputTreeGrid(simulationID);
         leftLayout.addMember(inputTreeGrid);
-        
-        if (CoreModule.user.isSystemAdministrator()
-                || CoreModule.user.isGroupAdmin() || CoreModule.user.isDeveloper()) {
+
+        if (CoreModule.user.isSystemAdministrator() || CoreModule.user.isGroupAdmin()
+                || CoreModule.user.isDeveloper()) {
             leftLayout.addMember(new LogsLayout(simulationID));
         }
 
@@ -59,7 +59,7 @@ public class GeneralTab extends AbstractCornerTab {
         rightLayout.setWidth("50%");
         rightLayout.setHeight100();
         rightLayout.setOverflow(Overflow.AUTO);
-        
+
         outputTreeGrid = new OutputTreeGrid(simulationID);
         rightLayout.addMember(outputTreeGrid);
 

@@ -47,8 +47,7 @@ public class ApplicationConstants {
     public static final String ICON_RESOURCE = IMG_FOLDER + "icon-resource.png";
     public static final String ICON_LINK = IMG_FOLDER + "icon-link.png";
     public static final String ICON_COPY = IMG_FOLDER + "icon-copy.png";
-    public static final String ICON_TAG = IMG_FOLDER + "icon-tag.png";
-    ;
+    public static final String ICON_TAG = IMG_FOLDER + "icon-tag.png";;
     public static final String ICON_MONITOR_SIMULATION_FAILED = IMG_FOLDER + "monitor/icon-simulation-failed.png";
     public static final String ICON_MONITOR_SIMULATION_KILLED = IMG_FOLDER + "monitor/icon-simulation-killed.png";
     public static final String ICON_MONITOR_SIMULATION_RUNNING = IMG_FOLDER + "monitor/icon-simulation-running.png";
@@ -102,8 +101,6 @@ public class ApplicationConstants {
     public static final String DEFAULT_EXECUTOR_GASW = "default.executor";
 
     public static String getLaunchTabID(String applicationName) {
-        return "launch_"
-            + CoreConstants.replaceSpacesInIds(applicationName)
-            + "_tab";
+        return "launch_" + CoreConstants.replaceSpacesInIds(applicationName) + "_tab";
     }
 }

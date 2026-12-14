@@ -15,7 +15,7 @@ public class HomeMenuButton extends ToolStripMenuButton {
         Menu menu = new Menu();
         menu.setShowShadow(true);
         menu.setShadowDepth(3);
-                
+
         this.setMenu(menu);
     }
 }

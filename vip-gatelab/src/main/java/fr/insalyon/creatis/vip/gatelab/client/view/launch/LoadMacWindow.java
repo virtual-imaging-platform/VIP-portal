@@ -20,11 +20,8 @@ public class LoadMacWindow extends Window {
         this.setShowModalMask(true);
         this.centerInPage();
         this.setPadding(5);
-        
-        this.addItem(new LoadMacHTMLPane(
-                "MacUpload", 
-                GWT.getModuleBaseURL() + "/fileuploadservice", 
-                "gateParentFolderID", "macFileID", baseDir, "dataManagerUploadComplete",
-                false, false));
+
+        this.addItem(new LoadMacHTMLPane("MacUpload", GWT.getModuleBaseURL() + "/fileuploadservice",
+                "gateParentFolderID", "macFileID", baseDir, "dataManagerUploadComplete", false, false));
     }
 }

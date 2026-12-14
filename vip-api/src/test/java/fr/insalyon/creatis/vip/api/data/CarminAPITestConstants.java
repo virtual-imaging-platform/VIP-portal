@@ -1,12 +1,12 @@
 package fr.insalyon.creatis.vip.api.data;
 
-import fr.insalyon.creatis.vip.core.server.model.Module;
-import fr.insalyon.creatis.vip.core.server.model.SupportedTransferProtocol;
-
 import static fr.insalyon.creatis.vip.core.server.model.Module.COMMERCIAL;
 import static fr.insalyon.creatis.vip.core.server.model.Module.DATA;
 import static fr.insalyon.creatis.vip.core.server.model.SupportedTransferProtocol.HTTP;
 import static fr.insalyon.creatis.vip.core.server.model.SupportedTransferProtocol.WEBDAV;
+
+import fr.insalyon.creatis.vip.core.server.model.Module;
+import fr.insalyon.creatis.vip.core.server.model.SupportedTransferProtocol;
 
 public interface CarminAPITestConstants {
     String TEST_PLATFORM_NAME = "TestPlatform";

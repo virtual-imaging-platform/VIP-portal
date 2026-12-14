@@ -45,15 +45,12 @@ public class PublicExecutionsLayout extends VLayout {
         grid.setShowRowNumbers(true);
         grid.setShowEmptyMessage(true);
         grid.setEmptyMessage("<br>No data available.");
-        grid.setFields(
-                new ListGridField("experience_name", "Experience Name"),
+        grid.setFields(new ListGridField("experience_name", "Experience Name"),
                 new ListGridField("workflows_ids", "Workflows IDs"),
                 new ListGridField("applications_names", "Applications Names"),
                 new ListGridField("applications_versions", "Applications Versions"),
-                new ListGridField("status", "Status"),
-                new ListGridField("author", "Author"),
-                new ListGridField("comments", "Comments"),
-                new ListGridField("doi", "DOI"));
+                new ListGridField("status", "Status"), new ListGridField("author", "Author"),
+                new ListGridField("comments", "Comments"), new ListGridField("doi", "DOI"));
 
         grid.addRowContextClickHandler(new RowContextClickHandler() {
             @Override
@@ -61,8 +58,8 @@ public class PublicExecutionsLayout extends VLayout {
                 event.cancel();
                 ListGridRecord selectedRecord = grid.getSelectedRecord();
                 String experienceName = selectedRecord.getAttribute("experience_name");
-                PublicExecution.PublicExecutionStatus status =
-                        PublicExecution.PublicExecutionStatus.valueOf(selectedRecord.getAttribute("status"));
+                PublicExecution.PublicExecutionStatus status = PublicExecution.PublicExecutionStatus
+                        .valueOf(selectedRecord.getAttribute("status"));
 
                 new PublicExecutionsContextMenu(modal, experienceName, status).showContextMenu();
             }

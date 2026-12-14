@@ -23,9 +23,6 @@ import fr.insalyon.creatis.vip.datamanager.models.PoolOperation;
 import fr.insalyon.creatis.vip.datamanager.models.PoolOperation.Status;
 import fr.insalyon.creatis.vip.datamanager.models.PoolOperation.Type;
 
-import java.util.Arrays;
-import java.util.List;
-
 /**
  *
  * @author Rafael Ferreira da Silva
@@ -82,7 +79,6 @@ public class OperationBoxLayout extends HLayout {
         this.callback = callback;
     }
 
-
     /**
      * Configures the image layout.
      */
@@ -120,17 +116,14 @@ public class OperationBoxLayout extends HLayout {
         mainLayout.removeMembers(mainLayout.getMembers());
 
         String source = operation.getSource();
-        String message = operation.getType() == Type.Download
-                ? source : operation.getDest() + "/"
-                + source;
+        String message = operation.getType() == Type.Download ? source : operation.getDest() + "/" + source;
 
         Label messageLabel = new Label(message);
         messageLabel.setHeight(15);
         mainLayout.addMember(messageLabel);
 
         if (operation.getStatus() == Status.Queued || operation.getStatus() == Status.Rescheduled) {
-            Label waitingLabel = new Label(
-                    "<font color=\"#D9D509\">Waiting</font> <font color=\"#666666\">- "
+            Label waitingLabel = new Label("<font color=\"#D9D509\">Waiting</font> <font color=\"#666666\">- "
                     + operation.getParsedRegistration() + "</font>");
             waitingLabel.setHeight(15);
             mainLayout.addMember(waitingLabel);
@@ -138,8 +131,7 @@ public class OperationBoxLayout extends HLayout {
         } else if (operation.getStatus() == Status.Done) {
             if (operation.getType() == Type.Upload) {
                 Label completedLabel = new Label(
-                        "<font color=\"#666666\">Uploaded - "
-                        + operation.getParsedRegistration() + "</font>");
+                        "<font color=\"#666666\">Uploaded - " + operation.getParsedRegistration() + "</font>");
                 completedLabel.setHeight(15);
                 mainLayout.addMember(completedLabel);
 
@@ -155,8 +147,8 @@ public class OperationBoxLayout extends HLayout {
                     }
                 });
 
-                Label completedLabel = new Label("<font color=\"#666666\"> - "
-                        + operation.getParsedRegistration() + "</font>");
+                Label completedLabel = new Label(
+                        "<font color=\"#666666\"> - " + operation.getParsedRegistration() + "</font>");
                 completedLabel.setHeight(12);
                 completedLabel.setWidth("*");
 
@@ -170,8 +162,7 @@ public class OperationBoxLayout extends HLayout {
             }
 
         } else if (operation.getStatus() == Status.Failed) {
-            Label failedLabel = new Label(
-                    "<font color=\"#BF153F\">Failed</font> <font color=\"#666666\">- "
+            Label failedLabel = new Label("<font color=\"#BF153F\">Failed</font> <font color=\"#666666\">- "
                     + operation.getParsedRegistration() + "</font>");
             failedLabel.setHeight(15);
             mainLayout.addMember(failedLabel);
@@ -183,8 +174,7 @@ public class OperationBoxLayout extends HLayout {
 
             } else {
                 String text = operation.getType() == Type.Upload ? "Uploading" : "Downloading";
-                Label textLabel = new Label(
-                        "<font color=\"#1B9406\">" + text + "</font> <font color=\"#666666\">- "
+                Label textLabel = new Label("<font color=\"#1B9406\">" + text + "</font> <font color=\"#666666\">- "
                         + operation.getParsedRegistration() + "</font>");
                 textLabel.setHeight(15);
                 mainLayout.addMember(textLabel);
@@ -240,7 +230,8 @@ public class OperationBoxLayout extends HLayout {
                     configureMainLayout();
                     configureActionLayout();
                 } else {
-                    Layout.getInstance().setWarningMessage("Unable to update operation data:<br />" + caught.getMessage());
+                    Layout.getInstance()
+                            .setWarningMessage("Unable to update operation data:<br />" + caught.getMessage());
                 }
             }
 
@@ -252,8 +243,7 @@ public class OperationBoxLayout extends HLayout {
                 configureMainLayout();
                 configureActionLayout();
 
-                if (operation.getStatus() == Status.Done
-                        || operation.getStatus() == Status.Failed) {
+                if (operation.getStatus() == Status.Done || operation.getStatus() == Status.Failed) {
                     timer.cancel();
                 } else {
                     setTimer();
@@ -286,7 +276,8 @@ public class OperationBoxLayout extends HLayout {
                                 timer.cancel();
                                 destroy();
                             } else {
-                                Layout.getInstance().setWarningMessage("Unable to remove operation:<br />" + caught.getMessage());
+                                Layout.getInstance()
+                                        .setWarningMessage("Unable to remove operation:<br />" + caught.getMessage());
                             }
                         }
 
@@ -306,14 +297,12 @@ public class OperationBoxLayout extends HLayout {
      */
     private void download() {
 
-        Window.open(GWT.getModuleBaseURL() + "/filedownloadservice?operationid="
-                + operation.getId(), "", "");
+        Window.open(GWT.getModuleBaseURL() + "/filedownloadservice?operationid=" + operation.getId(), "", "");
     }
 
     private void setTimer() {
 
-        if (operation.getStatus() == Status.Queued
-                || operation.getStatus() == Status.Rescheduled) {
+        if (operation.getStatus() == Status.Queued || operation.getStatus() == Status.Rescheduled) {
             timer.scheduleRepeating(15000);
 
         } else if (operation.getStatus() == Status.Running) {

@@ -16,10 +16,6 @@ public class AppVersionTestUtils {
     }
 
     static public AppVersion getVersion(AppVersion base, Application app) {
-        return new AppVersion(
-                app.getName(),
-                base.getVersion(),
-                base.getDescriptor(),
-                base.isVisible());
+        return new AppVersion(app.getName(), base.getVersion(), base.getDescriptor(), base.isVisible());
     }
 }

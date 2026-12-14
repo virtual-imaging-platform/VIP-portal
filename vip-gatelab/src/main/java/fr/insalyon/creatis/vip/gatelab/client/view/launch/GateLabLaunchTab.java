@@ -1,10 +1,5 @@
 package fr.insalyon.creatis.vip.gatelab.client.view.launch;
 
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Optional;
-
 import com.smartgwt.client.widgets.IButton;
 import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
@@ -19,6 +14,10 @@ import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
 import fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  *
@@ -59,7 +58,6 @@ public class GateLabLaunchTab extends LaunchTab {
         });
     }
 
-
     @Override
     protected void init() {
         super.init();
@@ -76,30 +74,28 @@ public class GateLabLaunchTab extends LaunchTab {
 
     private void configureLoadMacButton() {
 
-        loadMacButton = WidgetUtil.getIButton("Load Main MacFile", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent event) {
-                        if (launchFormLayout.getSimulationName() != null) {
-                            loadMacWindow = new LoadMacWindow(modal, baseDir);
-                            loadMacWindow.show();
-                        } else {
-                            Layout.getInstance().setWarningMessage("Please first fill in execution name.");
-                        }
-                    }
-                });
+        loadMacButton = WidgetUtil.getIButton("Load Main MacFile", CoreConstants.ICON_SAVED, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent event) {
+                if (launchFormLayout.getSimulationName() != null) {
+                    loadMacWindow = new LoadMacWindow(modal, baseDir);
+                    loadMacWindow.show();
+                } else {
+                    Layout.getInstance().setWarningMessage("Please first fill in execution name.");
+                }
+            }
+        });
         loadMacButton.setWidth(150);
     }
 
     @Override
-    protected void addExtensionAndCreateForm(
-            BoutiquesApplication applicationTool, Boolean addResultsDirectoryInput, Runnable launchFormCreator) {
+    protected void addExtensionAndCreateForm(BoutiquesApplication applicationTool, Boolean addResultsDirectoryInput,
+            Runnable launchFormCreator) {
         verifyBoutiquesDescriptor(applicationTool);
         BoutiquesApplicationExtensions extensions = new BoutiquesApplicationExtensions(true);
         applicationTool.setBoutiquesExtensions(extensions);
 
-        extensions.addNonListInputs(
-                GATE_INPUT_ID, NB_JOBS_INPUT_ID, MACFILE_INPUT_ID);
+        extensions.addNonListInputs(GATE_INPUT_ID, NB_JOBS_INPUT_ID, MACFILE_INPUT_ID);
         enrichNumberOfJobsInput(applicationTool, extensions);
         launchFormCreator.run();
     }
@@ -110,21 +106,21 @@ public class GateLabLaunchTab extends LaunchTab {
         verifyBoutiquesInput(applicationTool, MACFILE_INPUT_ID, BoutiquesInput.InputType.STRING);
     }
 
-    private void verifyBoutiquesInput(BoutiquesApplication applicationTool, String inputId, BoutiquesInput.InputType type) {
-        Optional<BoutiquesInput> boutiquesInput =
-                applicationTool.getInputs().stream().filter(input -> inputId.equals(input.getId())).findAny();
+    private void verifyBoutiquesInput(BoutiquesApplication applicationTool, String inputId,
+            BoutiquesInput.InputType type) {
+        Optional<BoutiquesInput> boutiquesInput = applicationTool.getInputs().stream()
+                .filter(input -> inputId.equals(input.getId())).findAny();
         LaunchFormLayout.assertCondition(boutiquesInput.isPresent(),
                 "Missing {" + inputId + "} input in Gate descriptor");
-        LaunchFormLayout.assertCondition(
-                type.equals(boutiquesInput.get().getType()),
+        LaunchFormLayout.assertCondition(type.equals(boutiquesInput.get().getType()),
                 "Input {" + inputId + "} must have a number type in Gate descriptor");
     }
 
-    private void enrichNumberOfJobsInput(
-            BoutiquesApplication applicationTool, BoutiquesApplicationExtensions extensions) {
+    private void enrichNumberOfJobsInput(BoutiquesApplication applicationTool,
+            BoutiquesApplicationExtensions extensions) {
         BoutiquesInput numberOfJobs = applicationTool.getInputs().stream()
-                .filter(input -> NB_JOBS_INPUT_ID.equals(input.getId()))
-                .findAny().orElseThrow(IllegalStateException::new);
+                .filter(input -> NB_JOBS_INPUT_ID.equals(input.getId())).findAny()
+                .orElseThrow(IllegalStateException::new);
         Map<String, String> map = new LinkedHashMap<String, String>();
         map.put("1", "Short simulation of few minutes");
         map.put("10", "Simulation of few hours");
@@ -135,7 +131,6 @@ public class GateLabLaunchTab extends LaunchTab {
                 "Number of jobs in Gate descriptor does not have the expected values");
         extensions.addValueChoiceLabels(NB_JOBS_INPUT_ID, map);
     }
-
 
     @Override
     protected void onLaunchFormCreated() {
@@ -156,7 +151,7 @@ public class GateLabLaunchTab extends LaunchTab {
         }
     }
 
-    //Bug #2368
+    // Bug #2368
     private native void initComplete() /*-{
      $wnd.uploadMacComplete = function (inputList) {
            @fr.insalyon.creatis.vip.gatelab.client.view.launch.MacUploadBridge::notifyUploadComplete(Ljava/lang/String;)(inputList);
@@ -166,7 +161,7 @@ public class GateLabLaunchTab extends LaunchTab {
      };
      }-*/;
 
-    //Bug #2368
+    // Bug #2368
     public void uploadMacComplete(String inputList) {
 
         if (loadMacWindow != null) {
@@ -176,7 +171,7 @@ public class GateLabLaunchTab extends LaunchTab {
             modal.hide();
             // we get something like "gateInput = " + fileName + ", macfileName = " + mainMacFileName;
             String[] inputs = inputList.split(", ");
-            Map<String,String> valuesMap = new HashMap<>();
+            Map<String, String> valuesMap = new HashMap<>();
 
             // first is a special case, we need to edit the path
             String[] it = inputs[0].split(" = ");
@@ -199,7 +194,7 @@ public class GateLabLaunchTab extends LaunchTab {
 
     public void customizeGateForm() {
         // hide and disable some inputs
-            launchFormLayout.makeInputUnmodifiable(GATE_INPUT_ID);
+        launchFormLayout.makeInputUnmodifiable(GATE_INPUT_ID);
     }
 
     // called from JS

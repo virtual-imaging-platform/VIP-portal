@@ -40,11 +40,11 @@ public class MoreDataBoxLayout extends HLayout {
         imgLayout.setHeight(25);
         imgLayout.setAlign(Alignment.CENTER);
 
-//        Img icon = new Img(DataManagerConstants.ICON_RELOAD, 16, 16);
-//        icon.setPrompt("More operations");
-//        icon.setCursor(Cursor.HAND);
-//
-//        imgLayout.addMember(icon);
+        // Img icon = new Img(DataManagerConstants.ICON_RELOAD, 16, 16);
+        // icon.setPrompt("More operations");
+        // icon.setCursor(Cursor.HAND);
+        //
+        // imgLayout.addMember(icon);
         this.addMember(imgLayout);
     }
 

@@ -1,19 +1,5 @@
 package fr.insalyon.creatis.vip.api.business;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Month;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.vip.api.exception.ApiError;
 import fr.insalyon.creatis.vip.api.model.stats.StatUser;
 import fr.insalyon.creatis.vip.api.model.stats.UsersList;
@@ -23,6 +9,18 @@ import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.StatsBusiness;
 import fr.insalyon.creatis.vip.core.server.business.StatsBusiness.UserSearchCriteria;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Month;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class StatsApiBusiness {
@@ -38,12 +36,9 @@ public class StatsApiBusiness {
         this.statsBusiness = statsBusiness;
     }
 
-    public UsersNumber getUsersRegisteredNumber(
-            String startDateString, String endDateString) throws VipException {
+    public UsersNumber getUsersRegisteredNumber(String startDateString, String endDateString) throws VipException {
         // build search criteria
-        UserSearchCriteria searchCriteria =
-                new UserSearchCriteria()
-                .withRegistrationStart(parseDate(startDateString))
+        UserSearchCriteria searchCriteria = new UserSearchCriteria().withRegistrationStart(parseDate(startDateString))
                 .withRegistrationEnd(parseDate(endDateString));
 
         // do search
@@ -61,115 +56,79 @@ public class StatsApiBusiness {
         return new UsersNumber(startDate.atStartOfDay(), endDateTime, usersRegisteredNumber);
     }
 
-
     public UsersList getAllUsers() throws VipException {
         return getUsersList(new UserSearchCriteria());
     }
 
     public UsersList getAllUsersFromDate(String startDateString) throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withRegistrationStart(parseDate(startDateString)));
+        return getUsersList(new UserSearchCriteria().withRegistrationStart(parseDate(startDateString)));
     }
 
-    public UsersList getAllUsersBetweenDates(
-            String startDateString, String endDateString) throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withRegistrationStart(parseDate(startDateString))
+    public UsersList getAllUsersBetweenDates(String startDateString, String endDateString) throws VipException {
+        return getUsersList(new UserSearchCriteria().withRegistrationStart(parseDate(startDateString))
                 .withRegistrationEnd(parseDate(endDateString)));
     }
 
     public UsersList getAllUsersFromCountry(String country) throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withCountry(getCountry(country)));
+        return getUsersList(new UserSearchCriteria().withCountry(getCountry(country)));
     }
 
-    public UsersList getAllUsersFromCountryFromDate(
-            String country, String startDateString) throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withCountry(getCountry(country))
-                .withRegistrationStart(parseDate(startDateString)));
-    }
-    
-    public UsersList getAllUsersFromCountryBetweenDates(
-            String country, String startDateString, String endDateString)
-            throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withCountry(getCountry(country))
-                .withRegistrationStart(parseDate(startDateString))
-                .withRegistrationEnd(parseDate(endDateString)));
-    }
-
-    public UsersList getAllUsersFromInstitution(
-            String institution) throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withInstitution(institution));
-    }
-
-    public UsersList getAllUsersFromInstitutionFromDate(
-            String institution, String startDateString) throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withInstitution(institution)
+    public UsersList getAllUsersFromCountryFromDate(String country, String startDateString) throws VipException {
+        return getUsersList(new UserSearchCriteria().withCountry(getCountry(country))
                 .withRegistrationStart(parseDate(startDateString)));
     }
 
-    public UsersList getAllUsersFromInstitutionBetweenDates(
-            String institution, String startDateString, String endDateString)
+    public UsersList getAllUsersFromCountryBetweenDates(String country, String startDateString, String endDateString)
             throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withInstitution(institution)
-                .withRegistrationStart(parseDate(startDateString))
-                .withRegistrationEnd(parseDate(endDateString)));
+        return getUsersList(new UserSearchCriteria().withCountry(getCountry(country))
+                .withRegistrationStart(parseDate(startDateString)).withRegistrationEnd(parseDate(endDateString)));
     }
 
-    public UsersList getAllUsersFromCountryAndInstitution(
-            String country, String institution)
-            throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withCountry(getCountry(country))
-                .withInstitution(institution));
+    public UsersList getAllUsersFromInstitution(String institution) throws VipException {
+        return getUsersList(new UserSearchCriteria().withInstitution(institution));
     }
 
-    public UsersList getAllUsersFromCountryAndInstitutionFromDate(
-            String country, String institution, String startDateString)
+    public UsersList getAllUsersFromInstitutionFromDate(String institution, String startDateString)
             throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withCountry(getCountry(country))
-                .withInstitution(institution)
+        return getUsersList(new UserSearchCriteria().withInstitution(institution)
                 .withRegistrationStart(parseDate(startDateString)));
     }
 
-    public UsersList getAllUsersFromCountryAndInstitutionBetweenDates(
-            String country, String institution, String startDateString,
+    public UsersList getAllUsersFromInstitutionBetweenDates(String institution, String startDateString,
             String endDateString) throws VipException {
-        return getUsersList(new UserSearchCriteria()
-                .withCountry(getCountry(country))
-                .withInstitution(institution)
-                .withRegistrationStart(parseDate(startDateString))
-                .withRegistrationEnd(parseDate(endDateString)));
+        return getUsersList(new UserSearchCriteria().withInstitution(institution)
+                .withRegistrationStart(parseDate(startDateString)).withRegistrationEnd(parseDate(endDateString)));
     }
 
-    private UsersList getUsersList(UserSearchCriteria searchCriteria)
-            throws VipException {
+    public UsersList getAllUsersFromCountryAndInstitution(String country, String institution) throws VipException {
+        return getUsersList(new UserSearchCriteria().withCountry(getCountry(country)).withInstitution(institution));
+    }
+
+    public UsersList getAllUsersFromCountryAndInstitutionFromDate(String country, String institution,
+            String startDateString) throws VipException {
+        return getUsersList(new UserSearchCriteria().withCountry(getCountry(country)).withInstitution(institution)
+                .withRegistrationStart(parseDate(startDateString)));
+    }
+
+    public UsersList getAllUsersFromCountryAndInstitutionBetweenDates(String country, String institution,
+            String startDateString, String endDateString) throws VipException {
+        return getUsersList(new UserSearchCriteria().withCountry(getCountry(country)).withInstitution(institution)
+                .withRegistrationStart(parseDate(startDateString)).withRegistrationEnd(parseDate(endDateString)));
+    }
+
+    private UsersList getUsersList(UserSearchCriteria searchCriteria) throws VipException {
 
         List<User> users;
         users = statsBusiness.getUsersRegistered(searchCriteria);
-        List<StatUser> statUsers = users
-                .stream()
-                .map(this::mapVipUserToStatUser)
-                .collect(Collectors.toList());
+        List<StatUser> statUsers = users.stream().map(this::mapVipUserToStatUser).collect(Collectors.toList());
         return new UsersList(statUsers);
     }
 
     private StatUser mapVipUserToStatUser(User vipUser) {
-        return new StatUser(
-                null,
-                vipUser.getCountryCode().getCountryName(),
+        return new StatUser(null, vipUser.getCountryCode().getCountryName(),
                 vipUser.getLastLogin().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(),
-                vipUser.getRegistration().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(),
-                null,
-                vipUser.getInstitution(),
-                null
-        );
+                vipUser.getRegistration().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(), null,
+                vipUser.getInstitution(), null);
     }
 
     private CountryCode getCountry(String countryString) throws VipException {

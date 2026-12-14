@@ -14,7 +14,7 @@ import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 public class GroupsToolStrip extends ToolStrip {
 
     public GroupsToolStrip() {
-        
+
         this.setWidth100();
 
         ToolStripButton addButton = new ToolStripButton("Add Group");
@@ -23,8 +23,8 @@ public class GroupsToolStrip extends ToolStrip {
 
             @Override
             public void onClick(ClickEvent event) {
-                ManageGroupsTab groupTab = (ManageGroupsTab) Layout.getInstance().
-                        getTab(CoreConstants.TAB_MANAGE_GROUPS);
+                ManageGroupsTab groupTab = (ManageGroupsTab) Layout.getInstance()
+                        .getTab(CoreConstants.TAB_MANAGE_GROUPS);
                 groupTab.setGroup(null, false, null, false);
             }
         });
@@ -36,8 +36,8 @@ public class GroupsToolStrip extends ToolStrip {
 
             @Override
             public void onClick(ClickEvent event) {
-                ManageGroupsTab usersTab = (ManageGroupsTab) Layout.getInstance().
-                        getTab(CoreConstants.TAB_MANAGE_GROUPS);
+                ManageGroupsTab usersTab = (ManageGroupsTab) Layout.getInstance()
+                        .getTab(CoreConstants.TAB_MANAGE_GROUPS);
                 usersTab.loadGroups();
             }
         });

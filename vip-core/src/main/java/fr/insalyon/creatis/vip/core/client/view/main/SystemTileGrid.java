@@ -13,7 +13,7 @@ import java.util.List;
 public class SystemTileGrid extends ApplicationsTileGrid {
 
     private List<ApplicationParser> parsers;
-    
+
     public SystemTileGrid() {
 
         super("System");
@@ -22,21 +22,21 @@ public class SystemTileGrid extends ApplicationsTileGrid {
 
     @Override
     public void parse(String applicationName, String applicationVersion) {
-        
+
         for (ApplicationParser parser : parsers) {
             if (parser.parse(applicationName, applicationVersion)) {
                 return;
             }
         }
     }
-    
+
     /**
      * Adds a parser to the system tile grid.
-     * 
-     * @param parser 
+     *
+     * @param parser
      */
     public void addParser(ApplicationParser parser) {
-        
+
         parsers.add(parser);
         for (ApplicationTileRecord record : parser.getApplications()) {
             addApplication(record);

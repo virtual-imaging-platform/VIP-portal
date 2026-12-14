@@ -1,14 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Engine;
 import fr.insalyon.creatis.vip.application.models.Resource;
@@ -22,6 +13,13 @@ import fr.insalyon.creatis.vip.core.server.business.base.PermissionChain;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPExternalSafe;
 import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -49,10 +47,7 @@ public class ResourceBusiness extends CommonBusiness {
             } else {
                 result = mapAssociated(resourceDAO.getByUser(user));
             }
-            return result
-                .stream()
-                .filter(Resource::getStatus)
-                .collect(Collectors.toList());
+            return result.stream().filter(Resource::getStatus).collect(Collectors.toList());
         } catch (DAOException e) {
             throw new VipException(e);
         }
@@ -61,17 +56,14 @@ public class ResourceBusiness extends CommonBusiness {
     public List<Resource> getAvailableForExecution(User user, AppVersion appVersion) throws VipException {
         List<String> resourcesName = appVersion.getResourcesNames();
 
-        return getAvailableForExecution(user).stream()
-                .filter((resource) -> resourcesName.contains(resource.getName()))
-                .distinct()
-                .toList();
+        return getAvailableForExecution(user).stream().filter((resource) -> resourcesName.contains(resource.getName()))
+                .distinct().toList();
     }
 
     @VIPExternalSafe
     public Resource get(String name) throws VipException {
-        return getUserContextResources().stream().filter(
-                (resource) -> resource.getName().equals(name))
-                .findFirst().orElse(null);
+        return getUserContextResources().stream().filter((resource) -> resource.getName().equals(name)).findFirst()
+                .orElse(null);
     }
 
     @VIPExternalSafe
@@ -99,10 +91,8 @@ public class ResourceBusiness extends CommonBusiness {
             resources = mapAssociated(resourceDAO.getByUser(user));
             // developers can only see resources that only belongs to private groups
             // developers can't see engines!
-            return resources.stream()
-                .filter((r) -> r.getGroups().stream().noneMatch(Group::isPublicGroup))
-                .peek((r) -> r.setEngines(null))
-                .toList();
+            return resources.stream().filter((r) -> r.getGroups().stream().noneMatch(Group::isPublicGroup))
+                    .peek((r) -> r.setEngines(null)).toList();
         } else {
             return new ArrayList<>();
         }
@@ -121,7 +111,7 @@ public class ResourceBusiness extends CommonBusiness {
             for (String groupName : resource.getGroupsNames()) {
                 resourceDAO.associate(resource, new Group(groupName));
             }
-        } catch (DAOException e){
+        } catch (DAOException e) {
             throw new VipException(e);
         }
     }
@@ -137,12 +127,12 @@ public class ResourceBusiness extends CommonBusiness {
 
             resourceDAO.update(resource);
             for (String engine : resource.getEngines()) {
-                if ( ! beforeEnginesNames.removeIf((s) -> s.equals(engine))) {
+                if (!beforeEnginesNames.removeIf((s) -> s.equals(engine))) {
                     associate(resource, new Engine(engine));
                 }
             }
             for (String group : resource.getGroupsNames()) {
-                if ( ! beforeGroupsNames.removeIf((s) -> s.equals(group))) {
+                if (!beforeGroupsNames.removeIf((s) -> s.equals(group))) {
                     associate(resource, new Group(group));
                 }
             }
@@ -152,7 +142,7 @@ public class ResourceBusiness extends CommonBusiness {
             for (String group : beforeGroupsNames) {
                 dissociate(resource, new Group(group));
             }
-        } catch (DAOException e){
+        } catch (DAOException e) {
             throw new VipException(e);
         }
     }
@@ -163,7 +153,7 @@ public class ResourceBusiness extends CommonBusiness {
 
         try {
             resourceDAO.remove(resource);
-        } catch (DAOException e){
+        } catch (DAOException e) {
             throw new VipException(e);
         }
     }
@@ -171,7 +161,7 @@ public class ResourceBusiness extends CommonBusiness {
     public List<Resource> getAll() throws VipException {
         try {
             return mapAssociated(resourceDAO.getAll());
-        } catch (DAOException e){
+        } catch (DAOException e) {
             throw new VipException(e);
         }
     }
@@ -218,7 +208,8 @@ public class ResourceBusiness extends CommonBusiness {
 
     public void associate(Resource resource, AppVersion appVersion) throws VipException {
         try {
-            if ( ! resourceDAO.getByAppVersion(appVersion).stream().filter((e) -> e.getName().equals(resource.getName())).findFirst().isPresent()) {
+            if (!resourceDAO.getByAppVersion(appVersion).stream().filter((e) -> e.getName().equals(resource.getName()))
+                    .findFirst().isPresent()) {
                 resourceDAO.associate(resource, appVersion);
             }
         } catch (DAOException e) {
@@ -236,7 +227,8 @@ public class ResourceBusiness extends CommonBusiness {
 
     public void associate(Resource resource, Engine engine) throws VipException {
         try {
-            if ( ! resourceDAO.getByEngine(engine).stream().filter((e) -> e.getName().equals(resource.getName())).findFirst().isPresent()) {
+            if (!resourceDAO.getByEngine(engine).stream().filter((e) -> e.getName().equals(resource.getName()))
+                    .findFirst().isPresent()) {
                 resourceDAO.associate(resource, engine);
             }
         } catch (DAOException e) {
@@ -254,11 +246,11 @@ public class ResourceBusiness extends CommonBusiness {
 
     private Resource mapAssociated(Resource resource) throws VipException {
         // engines should be filtered/cleared, if returning data to user
-        resource.setEngines(engineBusiness.getByResource(resource).stream().map((e) -> e.getName()).collect(Collectors.toList()));
+        resource.setEngines(
+                engineBusiness.getByResource(resource).stream().map((e) -> e.getName()).collect(Collectors.toList()));
 
         // filter groups to avoid permissions leaks
-        resource.setGroups(
-            permissions.filterOnlyUserGroups(groupBusiness.getByResource(resource.getName())));
+        resource.setGroups(permissions.filterOnlyUserGroups(groupBusiness.getByResource(resource.getName())));
 
         return resource;
     }

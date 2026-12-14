@@ -8,12 +8,7 @@ import fr.insalyon.creatis.vip.core.client.view.common.AbstractFormLayout;
 
 public class GeneralLayout extends AbstractFormLayout {
 
-    private final LocalTextField name,
-            commandLine,
-            dockerImage,
-            version,
-            description,
-            dotInputs;
+    private final LocalTextField name, commandLine, dockerImage, version, description, dotInputs;
 
     public GeneralLayout(String width, String height) {
         super(width, height);

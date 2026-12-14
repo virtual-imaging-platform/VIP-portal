@@ -162,22 +162,22 @@ public class ChartsTab extends Tab {
         }
 
         switch (value) {
-            case 1:
+            case 1 :
                 plotJobsPerTime();
                 break;
-            case 2:
+            case 2 :
                 plotCkptsPerJob();
                 break;
-            case 3:
+            case 3 :
                 plotExecutionPerNumberOfJobs(binSize);
                 break;
-            case 4:
+            case 4 :
                 plotDownloadPerNumberOfJobs(binSize);
                 break;
-            case 5:
+            case 5 :
                 plotUploadPerNumberOfJobs(binSize);
                 break;
-            case 6:
+            case 6 :
                 plotSiteHistogram();
         }
     }
@@ -228,7 +228,8 @@ public class ChartsTab extends Tab {
 
     /**
      *
-     * @param binSize Size of the group
+     * @param binSize
+     *            Size of the group
      */
     private void plotExecutionPerNumberOfJobs(final int binSize) {
 
@@ -316,14 +317,14 @@ public class ChartsTab extends Tab {
         JobService.Util.getInstance().getSiteHistogram(simulationID, callback);
         setLoadingGenerateButton();
     }
-    
+
     /**
      * Sets the generate chart button to the loading state.
      */
     private void setLoadingGenerateButton() {
         WidgetUtil.setLoadingIButton(generateButton, "Generating...");
     }
-    
+
     /**
      * Resets the generate chart button to its initial state.
      */

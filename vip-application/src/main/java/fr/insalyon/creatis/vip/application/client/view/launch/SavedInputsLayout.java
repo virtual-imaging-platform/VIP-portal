@@ -83,14 +83,15 @@ public class SavedInputsLayout extends AbstractInputsLayout {
                         public void onClick(ClickEvent event) {
                             final String name = rollOverRecord.getAttribute("name");
                             final String applicationName = rollOverRecord.getAttribute("application");
-                            SC.confirm("Do you really want to remove the entry \"" + name + "\"?", new BooleanCallback() {
-                                @Override
-                                public void execute(Boolean value) {
-                                    if (value != null && value) {
-                                        remove(name, applicationName);
-                                    }
-                                }
-                            });
+                            SC.confirm("Do you really want to remove the entry \"" + name + "\"?",
+                                    new BooleanCallback() {
+                                        @Override
+                                        public void execute(Boolean value) {
+                                            if (value != null && value) {
+                                                remove(name, applicationName);
+                                            }
+                                        }
+                                    });
                         }
                     });
 
@@ -157,8 +158,7 @@ public class SavedInputsLayout extends AbstractInputsLayout {
                         values.append(in);
                         values.append("<br />");
                     }
-                    dataList.add(new InputRecord(wi.getApplication(),
-                            wi.getName(), values.toString()));
+                    dataList.add(new InputRecord(wi.getApplication(), wi.getName(), values.toString()));
                 }
                 grid.setData(dataList.toArray(new InputRecord[]{}));
                 modal.hide();
@@ -169,9 +169,9 @@ public class SavedInputsLayout extends AbstractInputsLayout {
     }
 
     /**
-     * 
+     *
      * @param name
-     * @param applicationName 
+     * @param applicationName
      */
     private void remove(String name, String applicationName) {
 
@@ -179,7 +179,8 @@ public class SavedInputsLayout extends AbstractInputsLayout {
             @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
-                Layout.getInstance().setWarningMessage("Unable to remove simulation input:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to remove simulation input:<br />" + caught.getMessage());
             }
 
             @Override

@@ -10,7 +10,7 @@ public class UsageStats implements IsSerializable {
 
     private Integer nUsers;
     private Integer nCountries;
-    
+
     public UsageStats() {
     }
 
@@ -35,5 +35,4 @@ public class UsageStats implements IsSerializable {
         this.nUsers = nUsers;
     }
 
-    
 }

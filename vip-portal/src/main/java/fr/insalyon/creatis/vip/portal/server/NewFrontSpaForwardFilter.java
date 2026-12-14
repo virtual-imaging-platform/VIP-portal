@@ -1,8 +1,5 @@
 package fr.insalyon.creatis.vip.portal.server;
 
-import java.io.IOException;
-import java.util.Set;
-
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -11,18 +8,16 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Set;
 
 /**
  * For SPA routes under /new_front, avoid 404 for other routes than /new_front
  */
 public class NewFrontSpaForwardFilter implements Filter {
 
-    private static final Set<String> STATIC_EXTENSIONS = Set.of(
-        "js", "css", "png", "jpg", "jpeg", "gif", "svg", "ico",
-        "woff", "woff2", "ttf", "eot",
-        "map", "json", "txt", "pdf", "xml",
-        "webp", "avif", "mp4", "webm"
-    );
+    private static final Set<String> STATIC_EXTENSIONS = Set.of("js", "css", "png", "jpg", "jpeg", "gif", "svg", "ico",
+            "woff", "woff2", "ttf", "eot", "map", "json", "txt", "pdf", "xml", "webp", "avif", "mp4", "webm");
 
     @Override
     public void init(final FilterConfig filterConfig) {
@@ -30,11 +25,8 @@ public class NewFrontSpaForwardFilter implements Filter {
     }
 
     @Override
-    public void doFilter(
-            final ServletRequest request,
-            final ServletResponse response,
-            final FilterChain chain
-    ) throws IOException, ServletException {
+    public void doFilter(final ServletRequest request, final ServletResponse response, final FilterChain chain)
+            throws IOException, ServletException {
         if (!(request instanceof HttpServletRequest) || !(response instanceof HttpServletResponse)) {
             chain.doFilter(request, response);
             return;

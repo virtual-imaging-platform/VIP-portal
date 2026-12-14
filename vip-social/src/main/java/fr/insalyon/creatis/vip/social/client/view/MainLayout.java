@@ -1,8 +1,8 @@
 package fr.insalyon.creatis.vip.social.client.view;
 
-import fr.insalyon.creatis.vip.social.client.view.common.AbstractMainLayout;
 import com.smartgwt.client.types.Overflow;
 import com.smartgwt.client.widgets.layout.VLayout;
+import fr.insalyon.creatis.vip.social.client.view.common.AbstractMainLayout;
 import fr.insalyon.creatis.vip.social.client.view.message.MessageLayout;
 
 /**
@@ -27,19 +27,19 @@ public class MainLayout extends VLayout {
 
         layout = new MessageLayout();
         mainLayout.addMember(layout);
-        
+
         this.addMember(mainLayout);
     }
-    
+
     public void setLayout(AbstractMainLayout layout) {
-        
+
         this.layout = layout;
         this.mainLayout.removeMembers(mainLayout.getChildren());
         this.mainLayout.addMember(layout);
     }
-    
+
     public void loadData() {
-        
+
         this.layout.loadData();
     }
 }

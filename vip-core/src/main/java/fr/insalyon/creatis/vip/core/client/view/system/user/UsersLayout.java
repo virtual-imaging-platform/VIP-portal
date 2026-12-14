@@ -48,7 +48,7 @@ public class UsersLayout extends VLayout {
     private ListGridRecord rollOverRecord;
     private DetailViewer detailViewer;
     DataSource ds;
-    boolean state=true;
+    boolean state = true;
 
     public UsersLayout() {
 
@@ -58,7 +58,7 @@ public class UsersLayout extends VLayout {
         ds = new DataUsersLayout();
         configureGrid();
         modal = new ModalWindow(grid);
- 
+
         this.addMember(new UsersToolStrip());
         this.addMember(grid);
 
@@ -102,39 +102,38 @@ public class UsersLayout extends VLayout {
                     rollOverCanvas.setSnapTo("TR");
                     rollOverCanvas.setWidth(50);
                     rollOverCanvas.setHeight(22);
-                    rollOverCanvas.addMember(FieldUtil.getImgButton(
-                            CoreConstants.ICON_EDIT, "Edit User", new ClickHandler() {
-
-                        @Override
-                        public void onClick(ClickEvent event) {
-                            edit(rollOverRecord.getAttribute("username"),
-                                    rollOverRecord.getAttribute("email"),
-                                    rollOverRecord.getAttributeAsBoolean("confirmed"),
-                                    rollOverRecord.getAttribute("level"),
-                                    rollOverRecord.getAttribute("countryCode"),
-                                    rollOverRecord.getAttributeAsInt("maxRunningSimulations"),
-                                    rollOverRecord.getAttributeAsBoolean("accountLocked"));
-                        }
-                    }));
-
-                    rollOverCanvas.addMember(FieldUtil.getImgButton(
-                            CoreConstants.ICON_DELETE, "Delete User", new ClickHandler() {
-
-                        @Override
-                        public void onClick(ClickEvent event) {
-                            final String email = rollOverRecord.getAttribute("email");
-                            SC.ask("Do you really want to remove the user \""
-                                    + email + "\"?", new BooleanCallback() {
+                    rollOverCanvas
+                            .addMember(FieldUtil.getImgButton(CoreConstants.ICON_EDIT, "Edit User", new ClickHandler() {
 
                                 @Override
-                                public void execute(Boolean value) {
-                                    if (value) {
-                                        remove(email);
-                                    }
+                                public void onClick(ClickEvent event) {
+                                    edit(rollOverRecord.getAttribute("username"), rollOverRecord.getAttribute("email"),
+                                            rollOverRecord.getAttributeAsBoolean("confirmed"),
+                                            rollOverRecord.getAttribute("level"),
+                                            rollOverRecord.getAttribute("countryCode"),
+                                            rollOverRecord.getAttributeAsInt("maxRunningSimulations"),
+                                            rollOverRecord.getAttributeAsBoolean("accountLocked"));
                                 }
-                            });
-                        }
-                    }));
+                            }));
+
+                    rollOverCanvas.addMember(
+                            FieldUtil.getImgButton(CoreConstants.ICON_DELETE, "Delete User", new ClickHandler() {
+
+                                @Override
+                                public void onClick(ClickEvent event) {
+                                    final String email = rollOverRecord.getAttribute("email");
+                                    SC.ask("Do you really want to remove the user \"" + email + "\"?",
+                                            new BooleanCallback() {
+
+                                                @Override
+                                                public void execute(Boolean value) {
+                                                    if (value) {
+                                                        remove(email);
+                                                    }
+                                                }
+                                            });
+                                }
+                            }));
                 }
                 return rollOverCanvas;
             }
@@ -150,13 +149,9 @@ public class UsersLayout extends VLayout {
 
                 detailViewer = new DetailViewer();
                 detailViewer.setWidth(400);
-                detailViewer.setFields(
-                        new DetailViewerField("level", "Level"),
-                        new DetailViewerField("email", "Email"),
-                        new DetailViewerField("username", "Name"),
-                        new DetailViewerField("institution", "Institution"),
-                        new DetailViewerField("countryName", "Country"),
-                        registrationField, lastLoginField);
+                detailViewer.setFields(new DetailViewerField("level", "Level"), new DetailViewerField("email", "Email"),
+                        new DetailViewerField("username", "Name"), new DetailViewerField("institution", "Institution"),
+                        new DetailViewerField("countryName", "Country"), registrationField, lastLoginField);
                 detailViewer.setData(new Record[]{record});
 
                 return detailViewer;
@@ -182,14 +177,9 @@ public class UsersLayout extends VLayout {
         ListGridField lockedField = new ListGridField("accountLocked", "Locked");
         lockedField.setType(ListGridFieldType.BOOLEAN);
 
-        
-        grid.setFields(confirmedField,
-                lockedField,
-                FieldUtil.getIconGridField("countryCodeIcon"),
-                new ListGridField("username", "Name"),
-                FieldUtil.getDateField("lastLogin", "Last Login"),
-                new ListGridField("email", "Email")
-                );
+        grid.setFields(confirmedField, lockedField, FieldUtil.getIconGridField("countryCodeIcon"),
+                new ListGridField("username", "Name"), FieldUtil.getDateField("lastLogin", "Last Login"),
+                new ListGridField("email", "Email"));
         grid.setSortField("firstName");
         grid.setSortDirection(SortDirection.ASCENDING);
 
@@ -199,12 +189,9 @@ public class UsersLayout extends VLayout {
             public void onCellDoubleClick(CellDoubleClickEvent event) {
 
                 ListGridRecord record = event.getRecord();
-                edit(record.getAttribute("username"),
-                        record.getAttribute("email"),
-                        record.getAttributeAsBoolean("confirmed"),
-                        record.getAttribute("level"),
-                        record.getAttribute("countryCode"),
-                        record.getAttributeAsInt("maxRunningSimulations"),
+                edit(record.getAttribute("username"), record.getAttribute("email"),
+                        record.getAttributeAsBoolean("confirmed"), record.getAttribute("level"),
+                        record.getAttribute("countryCode"), record.getAttributeAsInt("maxRunningSimulations"),
                         record.getAttributeAsBoolean("accountLocked"));
             }
         });
@@ -278,16 +265,14 @@ public class UsersLayout extends VLayout {
      * @param level
      * @param countryCode
      */
-    private void edit(String userName, String email, boolean confirmed,
-            String level, String countryCode, int maxRunningSimulations, boolean locked) {
+    private void edit(String userName, String email, boolean confirmed, String level, String countryCode,
+            int maxRunningSimulations, boolean locked) {
 
-        ManageUsersTab usersTab = (ManageUsersTab) Layout.getInstance().
-                getTab(CoreConstants.TAB_MANAGE_USERS);
+        ManageUsersTab usersTab = (ManageUsersTab) Layout.getInstance().getTab(CoreConstants.TAB_MANAGE_USERS);
         usersTab.setUser(userName, email, confirmed, level, countryCode, maxRunningSimulations, locked);
     }
-    
-    
-     public void setFilter() {
+
+    public void setFilter() {
 
         if (state == false) {
             grid.setShowFilterEditor(false);

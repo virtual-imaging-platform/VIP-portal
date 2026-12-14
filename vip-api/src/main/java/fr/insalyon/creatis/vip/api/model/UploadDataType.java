@@ -4,8 +4,7 @@ import com.fasterxml.jackson.annotation.*;
 
 public enum UploadDataType {
 
-    FILE,
-    ARCHIVE;
+    FILE, ARCHIVE;
 
     @JsonCreator
     public static UploadDataType forValue(String value) {

@@ -7,11 +7,10 @@ import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.events.CloseClickEvent;
 import com.smartgwt.client.widgets.events.CloseClickHandler;
+import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationService;
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationServiceAsync;
 import fr.insalyon.creatis.vip.core.client.view.application.ApplicationParser;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
-import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationService;
-
 
 /**
  *
@@ -23,19 +22,21 @@ public class PublicationParser extends ApplicationParser {
     public void loadApplications() {
         addApplication(PublicationConstants.APP_PUBLICATIONS, PublicationConstants.APP_IMG_PUBLICATIONS);
 
-        //call to test last publication update
+        // call to test last publication update
         final AsyncCallback<Boolean> callback = new AsyncCallback<Boolean>() {
             @Override
             public void onFailure(Throwable caught) {
 
-                Layout.getInstance().setWarningMessage("Cannot get the date of last publication update" + caught.getMessage(), 10);
+                Layout.getInstance()
+                        .setWarningMessage("Cannot get the date of last publication update" + caught.getMessage(), 10);
 
             }
 
             @Override
             public void onSuccess(Boolean result) {
                 if (result) {
-                    showDialog(" You haven't updated your publications for a while. Please take a few minutes to review the list of publications that you made using VIP.");
+                    showDialog(
+                            " You haven't updated your publications for a while. Please take a few minutes to review the list of publications that you made using VIP.");
                 }
 
             }
@@ -47,14 +48,11 @@ public class PublicationParser extends ApplicationParser {
     public boolean parse(String applicationName, String applicationVersion) {
 
         if (applicationName.equals(PublicationConstants.APP_PUBLICATIONS)) {
-            Layout.getInstance().addTab(
-                    PublicationConstants.TAB_PUBLICATION, PublicationTab::new);
+            Layout.getInstance().addTab(PublicationConstants.TAB_PUBLICATION, PublicationTab::new);
             return true;
         }
         return false;
     }
-
-
 
     private void showDialog(String message) {
         final Dialog dialog = new Dialog();
@@ -82,7 +80,8 @@ public class PublicationParser extends ApplicationParser {
                     @Override
                     public void onFailure(Throwable caught) {
 
-                        Layout.getInstance().setWarningMessage("can't update field lastUpdatePublication in VIPUsers " + caught.getMessage(), 10);
+                        Layout.getInstance().setWarningMessage(
+                                "can't update field lastUpdatePublication in VIPUsers " + caught.getMessage(), 10);
                     }
 
                     @Override
@@ -96,8 +95,7 @@ public class PublicationParser extends ApplicationParser {
         ok.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                Layout.getInstance().addTab(
-                        PublicationConstants.TAB_PUBLICATION, PublicationTab::new);
+                Layout.getInstance().addTab(PublicationConstants.TAB_PUBLICATION, PublicationTab::new);
                 dialog.destroy();
             }
         });

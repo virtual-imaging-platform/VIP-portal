@@ -23,8 +23,8 @@ public class PublicExecutionsContextMenu extends Menu {
     private String experienceName;
     private ReproVipServiceAsync reproVipServiceAsync = ReproVipService.Util.getInstance();
 
-    public PublicExecutionsContextMenu(
-            ModalWindow modal, String experienceName, PublicExecution.PublicExecutionStatus status) {
+    public PublicExecutionsContextMenu(ModalWindow modal, String experienceName,
+            PublicExecution.PublicExecutionStatus status) {
 
         this.modal = modal;
         this.experienceName = experienceName;
@@ -61,13 +61,13 @@ public class PublicExecutionsContextMenu extends Menu {
         });
 
         switch (status) {
-            case REQUESTED:
+            case REQUESTED :
                 this.setItems(createDirectoryItem);
                 break;
-            case DIRECTORY_CREATED:
+            case DIRECTORY_CREATED :
                 this.setItems(deleteExecutionItem, publish);
                 break;
-            case PUBLISHED:
+            case PUBLISHED :
                 this.clear();
                 break;
         }
@@ -104,23 +104,25 @@ public class PublicExecutionsContextMenu extends Menu {
     }
 
     public void publishExperience(String experienceName) {
-        SC.askforValue("Publish Experience", "Please enter the DOI of the experience " + experienceName, new ValueCallback() {
-            @Override
-            public void execute(String doi) {
-                if (doi.length() > 0) {
-                    SC.ask("Are you sure that you want to define the DOI of " + experienceName + " as " + doi + ".\nThis action is irreversible!", new BooleanCallback() {
-                        @Override
-                        public void execute(Boolean value) {
-                            if (value) {
-                                setExecutionPublished(experienceName, doi);
-                            }
+        SC.askforValue("Publish Experience", "Please enter the DOI of the experience " + experienceName,
+                new ValueCallback() {
+                    @Override
+                    public void execute(String doi) {
+                        if (doi.length() > 0) {
+                            SC.ask("Are you sure that you want to define the DOI of " + experienceName + " as " + doi
+                                    + ".\nThis action is irreversible!", new BooleanCallback() {
+                                        @Override
+                                        public void execute(Boolean value) {
+                                            if (value) {
+                                                setExecutionPublished(experienceName, doi);
+                                            }
+                                        }
+                                    });
+                        } else {
+                            SC.warn("DOI can't be empty!");
                         }
-                    });
-                } else {
-                    SC.warn("DOI can't be empty!");
-                }
-            }
-        });
+                    }
+                });
     }
 
     private void setExecutionPublished(String experienceName, String doi) {
@@ -139,8 +141,7 @@ public class PublicExecutionsContextMenu extends Menu {
     }
 
     private void refreshPublicExecutions() {
-        ReproVipTab reproVipTab = (ReproVipTab) Layout.getInstance().
-                getTab(ApplicationConstants.TAB_REPROVIP);
+        ReproVipTab reproVipTab = (ReproVipTab) Layout.getInstance().getTab(ApplicationConstants.TAB_REPROVIP);
         reproVipTab.loadPublicExecutions();
     }
 }

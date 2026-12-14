@@ -1,13 +1,11 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
+import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
+import fr.insalyon.creatis.vip.core.server.business.proxy.ProxyClient;
 import java.util.concurrent.TimeUnit;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-
-import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
-import fr.insalyon.creatis.vip.core.server.business.proxy.ProxyClient;
 
 // this class ensure that the proxy is renewed every each 10 hours
 // the schedule of the task is handled by spring
@@ -34,7 +32,8 @@ public class ProxyBusiness extends CommonBusiness {
 
             } catch (Exception ex) {
                 logger.error("Error configuring myproxy : {}", ex.getMessage());
-                emailBusiness.sendErrorEmailToAdmins("Error while configuring dirac proxy!", ex, "internal system (scheduled by spring)");
+                emailBusiness.sendErrorEmailToAdmins("Error while configuring dirac proxy!", ex,
+                        "internal system (scheduled by spring)");
             }
         } else {
             logger.info("Proxy not needed and not validated !");

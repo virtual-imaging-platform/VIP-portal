@@ -1,14 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.impl;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.models.Resource;
@@ -20,6 +11,13 @@ import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.GroupBusiness;
 import fr.insalyon.creatis.vip.core.server.inter.GroupInterface;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class GroupInterfaceImpl implements GroupInterface {
@@ -30,7 +28,8 @@ public class GroupInterfaceImpl implements GroupInterface {
     private AppVersionBusiness appVersionBusiness;
 
     @Autowired
-    public GroupInterfaceImpl(ResourceBusiness resourceBusiness, GroupBusiness groupBusiness, ApplicationBusiness applicationBusiness, AppVersionBusiness appVersionBusiness) {
+    public GroupInterfaceImpl(ResourceBusiness resourceBusiness, GroupBusiness groupBusiness,
+            ApplicationBusiness applicationBusiness, AppVersionBusiness appVersionBusiness) {
         this.resourceBusiness = resourceBusiness;
         this.groupBusiness = groupBusiness;
         this.applicationBusiness = applicationBusiness;
@@ -43,18 +42,14 @@ public class GroupInterfaceImpl implements GroupInterface {
         Group group = groupBusiness.get(groupname);
 
         switch (group.getType()) {
-            case APPLICATION:
-                items = applicationBusiness.getApplications(group)
-                    .stream()
-                    .map((a) -> a.getName())
-                    .collect(Collectors.toList());
+            case APPLICATION :
+                items = applicationBusiness.getApplications(group).stream().map((a) -> a.getName())
+                        .collect(Collectors.toList());
                 break;
 
-            case RESOURCE:
-                items = resourceBusiness.getByGroup(group)
-                    .stream()
-                    .map((r) -> r.getName())
-                    .collect(Collectors.toList());
+            case RESOURCE :
+                items = resourceBusiness.getByGroup(group).stream().map((r) -> r.getName())
+                        .collect(Collectors.toList());
                 break;
         }
         return items;
@@ -65,11 +60,11 @@ public class GroupInterfaceImpl implements GroupInterface {
         Group group = groupBusiness.get(groupname);
 
         switch (group.getType()) {
-            case APPLICATION:
+            case APPLICATION :
                 applicationBusiness.dissociate(new Application(item, ""), groupname);
                 break;
 
-            case RESOURCE:
+            case RESOURCE :
                 resourceBusiness.dissociate(new Resource(item), group);
                 break;
         }
@@ -87,7 +82,7 @@ public class GroupInterfaceImpl implements GroupInterface {
             for (AppVersion appVersion : appVersionBusiness.getVersions(app.getName())) {
                 List<Resource> versionResources = resourceBusiness.getByAppVersion(appVersion);
 
-                if ( ! versionResources.stream().anyMatch((r) -> userResources.contains(r))) {
+                if (!versionResources.stream().anyMatch((r) -> userResources.contains(r))) {
                     missingResources.addAll(versionResources);
                 }
             }

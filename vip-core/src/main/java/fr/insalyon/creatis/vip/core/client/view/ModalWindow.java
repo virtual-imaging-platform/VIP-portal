@@ -14,11 +14,11 @@ import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.VLayout;
 
 /**
- * Class that supports masking an entire {@link Canvas} and adds the possibility
- * to display a message during masking and a loading image
- * 
+ * Class that supports masking an entire {@link Canvas} and adds the possibility to display a message during masking and
+ * a loading image
+ *
  * @author Mihai Ile (mihai007)
- * 
+ *
  */
 public class ModalWindow {
 
@@ -60,10 +60,9 @@ public class ModalWindow {
     private String maskingColor = "#fff";
 
     /**
-     * Creates a new {@link ModalWindow} given the canvas to be masked (an
-     * {@link Canvas#addChild(Canvas)} will be called to add the masking layer
-     * above the given canvas)
-     * 
+     * Creates a new {@link ModalWindow} given the canvas to be masked (an {@link Canvas#addChild(Canvas)} will be
+     * called to add the masking layer above the given canvas)
+     *
      * @param canvas
      *            the canvas to be masked
      */
@@ -73,10 +72,9 @@ public class ModalWindow {
     }
 
     /**
-     * Creates a new {@link ModalWindow} given the canvas to be masked (an
-     * {@link Canvas#addChild(Canvas)} will be called to add the masking layer
-     * above the given canvas)
-     * 
+     * Creates a new {@link ModalWindow} given the canvas to be masked (an {@link Canvas#addChild(Canvas)} will be
+     * called to add the masking layer above the given canvas)
+     *
      * @param canvas
      *            the canvas to be masked
      * @param opacity
@@ -93,10 +91,9 @@ public class ModalWindow {
 
     /**
      * Mask the {@link Canvas} with a transparent color
-     * 
+     *
      * @param showLoading
-     *            whether to show a box with a loading indicator above the
-     *            background
+     *            whether to show a box with a loading indicator above the background
      */
     public void show(boolean showLoading) {
         showStartedTime = System.currentTimeMillis();
@@ -109,14 +106,12 @@ public class ModalWindow {
     }
 
     /**
-     * Mask the {@link Canvas} with a transparent color and display a message
-     * above it
-     * 
+     * Mask the {@link Canvas} with a transparent color and display a message above it
+     *
      * @param message
      *            the message to display above the background
      * @param showLoading
-     *            whether to show a box with a loading indicator above the
-     *            background
+     *            whether to show a box with a loading indicator above the background
      */
     public void show(String message, boolean showLoading) {
         showStartedTime = System.currentTimeMillis();
@@ -254,25 +249,21 @@ public class ModalWindow {
     /**
      * Optional icon to be used instead of the default one.
      * <P>
-     * Specify as the partial URL to an image, relative to the imgDir (by
-     * default "public/images/") of this component
-     * 
+     * Specify as the partial URL to an image, relative to the imgDir (by default "public/images/") of this component
+     *
      * @param loadingIcon
-     *            icon URL of new image icon. Default value is <blockquote> "
-     *            {@link Page#getSkinImgDir()}/loading.gif "
+     *            icon URL of new image icon. Default value is <blockquote> " {@link Page#getSkinImgDir()}/loading.gif "
      */
     public void setLoadingIcon(String loadingIcon) {
         this.loadingIcon = loadingIcon;
     }
 
     /**
-     * The background color for the message/loading box. You can set this
-     * property to an RGB value (e.g. #22AAFF) or a named color (e.g. red) from
-     * a list of browser supported color names.
-     * 
+     * The background color for the message/loading box. You can set this property to an RGB value (e.g. #22AAFF) or a
+     * named color (e.g. red) from a list of browser supported color names.
+     *
      * @param backgroundColor
-     *            new background color to set to the message/loading box.
-     *            Default value is "#fff"
+     *            new background color to set to the message/loading box. Default value is "#fff"
      */
     public void setBackgroundColor(String backgroundColor) {
         this.messageBoxBgColor = backgroundColor;

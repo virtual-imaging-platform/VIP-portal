@@ -1,16 +1,14 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.vip.application.models.PublicExecution;
 import fr.insalyon.creatis.vip.application.server.dao.PublicExecutionDAO;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -28,25 +26,15 @@ public class PublicExecutionBusiness {
         try {
             publicExecutionDAO.add(publicExecution);
 
-            String adminsEmailContents = "<html>"
-                    + "<head></head>"
-                    + "<body>"
-                    + "<p>Dear Administrator,</p>"
-                    + "<p>A new user requested to make an execution public</p>"
-                    + "<p>Details:</p>"
-                    + "<ul>"
-                    + "<li>Experience Name: " + publicExecution.getExperienceName() + "</li>"
-                    + "<li>Workflows Ids: " + publicExecution.getWorkflowsIds() + "</li>"
-                    + "<li>Applications Names: " + publicExecution.getApplicationsNames() + "</li>"
-                    + "<li>Applications Versions: " + publicExecution.getApplicationsVersions() + "</li>"
-                    + "<li>Status: " + publicExecution.getStatus() + "</li>"
-                    + "<li>Author: " + publicExecution.getAuthor() + "</li>"
-                    + "<li>Comments: " + publicExecution.getComments() + "</li>"
-                    + "</ul>"
-                    + "<p>Best Regards,</p>"
-                    + "<p>VIP Team</p>"
-                    + "</body>"
-                    + "</html>";
+            String adminsEmailContents = "<html>" + "<head></head>" + "<body>" + "<p>Dear Administrator,</p>"
+                    + "<p>A new user requested to make an execution public</p>" + "<p>Details:</p>" + "<ul>"
+                    + "<li>Experience Name: " + publicExecution.getExperienceName() + "</li>" + "<li>Workflows Ids: "
+                    + publicExecution.getWorkflowsIds() + "</li>" + "<li>Applications Names: "
+                    + publicExecution.getApplicationsNames() + "</li>" + "<li>Applications Versions: "
+                    + publicExecution.getApplicationsVersions() + "</li>" + "<li>Status: " + publicExecution.getStatus()
+                    + "</li>" + "<li>Author: " + publicExecution.getAuthor() + "</li>" + "<li>Comments: "
+                    + publicExecution.getComments() + "</li>" + "</ul>" + "<p>Best Regards,</p>" + "<p>VIP Team</p>"
+                    + "</body>" + "</html>";
 
             for (String supportEmail : emailBusiness.getAdministratorsEmails()) {
                 emailBusiness.sendEmail("[VIP Admin] Execution Public Request", adminsEmailContents,
@@ -57,7 +45,7 @@ public class PublicExecutionBusiness {
         }
     }
 
-    public PublicExecution get(String experienceName)  throws VipException {
+    public PublicExecution get(String experienceName) throws VipException {
         try {
             return publicExecutionDAO.get(experienceName);
         } catch (DAOException e) {
@@ -89,7 +77,8 @@ public class PublicExecutionBusiness {
         }
     }
 
-    public void updateStatus(String experienceName, PublicExecution.PublicExecutionStatus newStatus) throws VipException {
+    public void updateStatus(String experienceName, PublicExecution.PublicExecutionStatus newStatus)
+            throws VipException {
         try {
             PublicExecution execution = publicExecutionDAO.get(experienceName);
 

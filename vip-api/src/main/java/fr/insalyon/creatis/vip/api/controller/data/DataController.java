@@ -1,9 +1,15 @@
 package fr.insalyon.creatis.vip.api.controller.data;
 
+import fr.insalyon.creatis.vip.api.business.DataApiBusiness;
+import fr.insalyon.creatis.vip.api.controller.ApiController;
+import fr.insalyon.creatis.vip.api.model.ExistsApiResponse;
+import fr.insalyon.creatis.vip.api.model.PathProperties;
+import fr.insalyon.creatis.vip.api.model.UploadData;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.File;
 import java.io.InputStream;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,14 +25,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriUtils;
 
-import fr.insalyon.creatis.vip.api.business.DataApiBusiness;
-import fr.insalyon.creatis.vip.api.controller.ApiController;
-import fr.insalyon.creatis.vip.api.model.ExistsApiResponse;
-import fr.insalyon.creatis.vip.api.model.PathProperties;
-import fr.insalyon.creatis.vip.api.model.UploadData;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import jakarta.servlet.http.HttpServletRequest;
-
 @RestController
 @RequestMapping("path")
 public class DataController extends ApiController {
@@ -39,8 +37,7 @@ public class DataController extends ApiController {
     private final HttpServletRequest httpServletRequest;
 
     @Autowired
-    public DataController(DataApiBusiness dataApiBusiness,
-                          HttpServletRequest httpServletRequest) {
+    public DataController(DataApiBusiness dataApiBusiness, HttpServletRequest httpServletRequest) {
         this.dataApiBusiness = dataApiBusiness;
         this.httpServletRequest = httpServletRequest;
     }
@@ -57,7 +54,7 @@ public class DataController extends ApiController {
     public ExistsApiResponse doesPathExists() throws VipException {
         String completePath = extractWildcardPath(httpServletRequest);
         logMethodInvocation(logger, "doesPathExists", currentUser().getEmail(), completePath);
-            // business call
+        // business call
         return new ExistsApiResponse(dataApiBusiness.doesFileExist(completePath));
     }
 
@@ -107,8 +104,7 @@ public class DataController extends ApiController {
         String completePath = extractWildcardPath(httpServletRequest);
         logMethodInvocation(logger, "uploadFile", currentUser().getEmail(), completePath);
         // business call
-        dataApiBusiness.uploadRawFileFromInputStream(
-                completePath, requestInputStream);
+        dataApiBusiness.uploadRawFileFromInputStream(completePath, requestInputStream);
         // TODO : think about returning the PahtProperties of the created Path, to be informed of a filename change
     }
 
@@ -129,4 +125,3 @@ public class DataController extends ApiController {
         return decodedUri.substring(index + prefixToSearch.length() - 1);
     }
 }
-

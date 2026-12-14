@@ -11,16 +11,16 @@ import java.util.Map;
  */
 public class CarminWorkflow extends Workflow {
 
-    private List<Map<String,WorkflowInput>> inputsMapsList;
+    private List<Map<String, WorkflowInput>> inputsMapsList;
 
     public CarminWorkflow(String workflowName, String applicationName, String applicationVersion) {
         super(workflowName, applicationName, applicationVersion);
     }
 
-    public CarminWorkflow(String id, String workflowName, String applicationName, String applicationVersion,
-                          User user, String status, Date startDate, Date endDate,
-                          String engineEndpoint, String tags) {
-        super(id, workflowName, applicationName, applicationVersion, user, status, startDate, endDate, engineEndpoint, tags);
+    public CarminWorkflow(String id, String workflowName, String applicationName, String applicationVersion, User user,
+            String status, Date startDate, Date endDate, String engineEndpoint, String tags) {
+        super(id, workflowName, applicationName, applicationVersion, user, status, startDate, endDate, engineEndpoint,
+                tags);
     }
 
     public List<Map<String, WorkflowInput>> getInputsMapsList() {

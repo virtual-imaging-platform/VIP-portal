@@ -18,5 +18,4 @@ public class PublicationConstants {
     // Application Images
     public static final String APP_IMG_PUBLICATIONS = IMG_FOLDER + "app-articles.png";
 
-
 }

@@ -1,15 +1,13 @@
 package fr.insalyon.creatis.vip.application.client.view.launch;
 
+import com.smartgwt.client.widgets.form.fields.FormItem;
+import com.smartgwt.client.widgets.form.fields.SelectItem;
+import com.smartgwt.client.widgets.form.validator.CustomValidator;
+import fr.insalyon.creatis.vip.application.models.boutiquesTools.BoutiquesInput;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import com.smartgwt.client.widgets.form.fields.FormItem;
-import com.smartgwt.client.widgets.form.fields.SelectItem;
-import com.smartgwt.client.widgets.form.validator.CustomValidator;
-
-import fr.insalyon.creatis.vip.application.models.boutiquesTools.BoutiquesInput;
 
 /**
  * Representation of a multiple choice input (can be Number, String or File)
@@ -17,7 +15,7 @@ import fr.insalyon.creatis.vip.application.models.boutiquesTools.BoutiquesInput;
  * @author Guillaume Vanel
  * @version %I%, %G%
  */
-public class ValueChoiceInputLayout extends InputLayout{
+public class ValueChoiceInputLayout extends InputLayout {
     protected final Map<InputLayout, Set<String>> valueDisables = new HashMap<>();
     protected final Map<InputLayout, Set<String>> valueRequires = new HashMap<>();
     protected final Map<String, String> labels;
@@ -25,8 +23,10 @@ public class ValueChoiceInputLayout extends InputLayout{
     /**
      * Initialises graphical labels and input field
      *
-     * @param input        BoutiquesInput to be represented
-     * @param parentLayout LaunchFormLayout containing this
+     * @param input
+     *            BoutiquesInput to be represented
+     * @param parentLayout
+     *            LaunchFormLayout containing this
      */
     public ValueChoiceInputLayout(BoutiquesInput input, LaunchFormLayout parentLayout, Map<String, String> labels) {
         // must not create the master form in the parent constructor to create and analyse labels first
@@ -55,7 +55,7 @@ public class ValueChoiceInputLayout extends InputLayout{
         }
         if (this.getDefaultValue() != null) {
             inputField.setValue(this.getDefaultValue());
-        } else if ( ! this.input.getPossibleValues().isEmpty()){
+        } else if (!this.input.getPossibleValues().isEmpty()) {
             inputField.setValue(this.input.getPossibleValues().iterator().next());
         }
         return inputField;
@@ -68,7 +68,7 @@ public class ValueChoiceInputLayout extends InputLayout{
      * @see InputLayout#onValueChanged()
      */
     @Override
-    protected void onValueChanged(){
+    protected void onValueChanged() {
         super.onValueChanged();
         this.valueDisables.keySet().forEach(InputLayout::checkDependencies);
     }
@@ -76,10 +76,12 @@ public class ValueChoiceInputLayout extends InputLayout{
     /**
      * Make all InputLayouts in disabledInputSet disabled when provided value is selected in this
      *
-     * @param value             String representing the disabling value
-     * @param disabledInputSet  Set of InputLayouts to disable when value is selected
+     * @param value
+     *            String representing the disabling value
+     * @param disabledInputSet
+     *            Set of InputLayouts to disable when value is selected
      */
-    public void addValueDisables(String value, Set<InputLayout> disabledInputSet){
+    public void addValueDisables(String value, Set<InputLayout> disabledInputSet) {
         disabledInputSet.forEach(disabledInput -> {
             addToSetInMap(this.valueDisables, disabledInput, value);
             disabledInput.addDisabledByValue(this, value);
@@ -88,13 +90,13 @@ public class ValueChoiceInputLayout extends InputLayout{
     }
 
     /**
-     * Make specified values invalid if specified InputLayouts are empty. A validation error will
-     * appear to inform user they selected an invalid value
+     * Make specified values invalid if specified InputLayouts are empty. A validation error will appear to inform user
+     * they selected an invalid value
      *
-     * @param valueRequiresInputs Map from input values as Strings to Set of InputLayouts required by corresponding
-     *                            value.
+     * @param valueRequiresInputs
+     *            Map from input values as Strings to Set of InputLayouts required by corresponding value.
      */
-    public void addValueRequires(Map<String, Set<InputLayout>> valueRequiresInputs){
+    public void addValueRequires(Map<String, Set<InputLayout>> valueRequiresInputs) {
         valueRequiresInputs.forEach((value, requiredInputSet) -> {
             requiredInputSet.forEach(requiredInput -> {
                 addToSetInMap(this.valueRequires, requiredInput, value);
@@ -109,17 +111,15 @@ public class ValueChoiceInputLayout extends InputLayout{
             protected boolean condition(Object value) {
                 // Dependencies are ignored when input has multiple values, thus any value is considered valid
                 // Empty value cannot require another input, thus it is always considered valid
-                if(layoutInstance.hasUniqueValue() && (value != null)) {
+                if (layoutInstance.hasUniqueValue() && (value != null)) {
                     // Identify all inputs required by current value that are empty, and collect their names
-                    Set<String> emptyRequiredInputNames = layoutInstance.valueRequires.entrySet()
-                            .stream()
+                    Set<String> emptyRequiredInputNames = layoutInstance.valueRequires.entrySet().stream()
                             .filter(entry -> entry.getValue().contains(value.toString()))
-                            .filter(entry -> entry.getKey().isUniqueEmpty())
-                            .map(entry -> entry.getKey().getInputName())
+                            .filter(entry -> entry.getKey().isUniqueEmpty()).map(entry -> entry.getKey().getInputName())
                             .collect(Collectors.toSet());
                     if (emptyRequiredInputNames.size() > 0) {
-                        this.setErrorMessage("This value requires following inputs to be non empty: "
-                                + emptyRequiredInputNames);
+                        this.setErrorMessage(
+                                "This value requires following inputs to be non empty: " + emptyRequiredInputNames);
                         return false;
                     }
                 }

@@ -4,11 +4,10 @@ import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.StatsBusiness.UserSearchCriteria;
-import org.springframework.security.crypto.password.PasswordEncoder;
-
 import java.sql.Timestamp;
 import java.util.Date;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 public interface UserDAO {
 
@@ -18,10 +17,11 @@ public interface UserDAO {
 
     /**
      * This method verifies if the password is correct AND the account is not locked.
+     *
      * @param email
      * @param password
      * @return
-     * @throws DAOException 
+     * @throws DAOException
      */
     public boolean authenticate(String email, String password, PasswordEncoder passwordEncoder) throws DAOException;
 
@@ -53,7 +53,8 @@ public interface UserDAO {
 
     public List<User> getAdministrators() throws DAOException;
 
-    public void update(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations, boolean locked) throws DAOException;
+    public void update(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations,
+            boolean locked) throws DAOException;
 
     public void updateCode(String email, String code) throws DAOException;
 
@@ -68,17 +69,17 @@ public interface UserDAO {
     public Timestamp getLastPublicationUpdate(String email) throws DAOException;
 
     public void updateLastUpdatePublication(String email, Timestamp lastUpdatePublication) throws DAOException;
-    
+
     public int getNFailedAuthentications(String email) throws DAOException;
-    
+
     public void resetNFailedAuthentications(String email) throws DAOException;
-    
+
     public void incNFailedAuthentications(String email) throws DAOException;
-    
+
     public void lock(String email) throws DAOException;
-    
+
     public void unlock(String email) throws DAOException;
-    
+
     public boolean isLocked(String email) throws DAOException;
 
     User getUserByApikey(String apikey) throws DAOException;
@@ -86,13 +87,15 @@ public interface UserDAO {
     String getUserApikey(String email) throws DAOException;
 
     /**
-     * change the api key of a specific user, identified by its mail address
-     * no validation is done on the new key which should be secure
+     * change the api key of a specific user, identified by its mail address no validation is done on the new key which
+     * should be secure
      *
-     * @param email email the email idenfier of the user
-     * @param newApikey the new key to link to the user
-     * @throws DAOException if there isn't any user for the given email
-     * or if there is already a user with this key
+     * @param email
+     *            email the email idenfier of the user
+     * @param newApikey
+     *            the new key to link to the user
+     * @throws DAOException
+     *             if there isn't any user for the given email or if there is already a user with this key
      */
     void updateUserApikey(String email, String newApikey) throws DAOException;
 

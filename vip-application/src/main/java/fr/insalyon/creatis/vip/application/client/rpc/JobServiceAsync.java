@@ -20,16 +20,19 @@ public interface JobServiceAsync {
 
     public void getTasks(String simulationID, int jobID, AsyncCallback<List<Task>> asyncCallback);
 
-    public void readSimulationFile(String simulationID, String taskID, SimulationFileType fileType, AsyncCallback<String[]> asyncCallback);
-    
+    public void readSimulationFile(String simulationID, String taskID, SimulationFileType fileType,
+            AsyncCallback<String[]> asyncCallback);
+
     public void sendTaskSignal(String simulationID, String taskID, String status, AsyncCallback<Void> asyncCallback);
-    
+
     //
     public void getJobsList(String simulationID, AsyncCallback<List<Task>> asyncCallback);
 
-    public void readFile(String simulationID, String dir, String fileName, String ext, AsyncCallback<String> asyncCallback);
+    public void readFile(String simulationID, String dir, String fileName, String ext,
+            AsyncCallback<String> asyncCallback);
 
-    public void getExecutionPerNumberOfJobs(String simulationID, int binSize, AsyncCallback<List<String>> asyncCallback);
+    public void getExecutionPerNumberOfJobs(String simulationID, int binSize,
+            AsyncCallback<List<String>> asyncCallback);
 
     public void getDownloadPerNumberOfJobs(String simulationID, int binSize, AsyncCallback<List<String>> asyncCallback);
 

@@ -17,15 +17,12 @@ public class ApplicationHomeParser extends ApplicationParser {
     @Override
     public void loadApplications() {
 
-        addApplication(ApplicationConstants.APP_MONITOR,
-                ApplicationConstants.APP_IMG_MONITOR);
+        addApplication(ApplicationConstants.APP_MONITOR, ApplicationConstants.APP_IMG_MONITOR);
 
-        addApplication(ApplicationConstants.APP_PUBLIC_APPLICATION,
-                ApplicationConstants.APP_IMG_APPLICATION);
+        addApplication(ApplicationConstants.APP_PUBLIC_APPLICATION, ApplicationConstants.APP_IMG_APPLICATION);
 
-        if (CoreModule.user.isSystemAdministrator()  || CoreModule.user.isDeveloper()) {
-            addApplication(ApplicationConstants.APP_REPRO_VIP,
-                    ApplicationConstants.APP_IMG_APPLICATION);
+        if (CoreModule.user.isSystemAdministrator() || CoreModule.user.isDeveloper()) {
+            addApplication(ApplicationConstants.APP_REPRO_VIP, ApplicationConstants.APP_IMG_APPLICATION);
         }
     }
 
@@ -33,20 +30,16 @@ public class ApplicationHomeParser extends ApplicationParser {
     public boolean parse(String applicationName, String applicationVersion) {
 
         if (applicationName.equals(ApplicationConstants.APP_MONITOR)) {
-            Layout.getInstance().addTab(
-                ApplicationConstants.TAB_MONITOR, SimulationsTab::new);
+            Layout.getInstance().addTab(ApplicationConstants.TAB_MONITOR, SimulationsTab::new);
             return true;
         }
         if (applicationName.equals(ApplicationConstants.APP_PUBLIC_APPLICATION)) {
-            Layout.getInstance().addTab(
-                    ApplicationConstants.TAB_MANAGE_APPLICATION,
+            Layout.getInstance().addTab(ApplicationConstants.TAB_MANAGE_APPLICATION,
                     () -> new ManageApplicationsTab(true));
             return true;
         }
         if (applicationName.equals(ApplicationConstants.APP_REPRO_VIP)) {
-            Layout.getInstance().addTab(
-                    ApplicationConstants.TAB_REPROVIP,
-                    ReproVipTab::new);
+            Layout.getInstance().addTab(ApplicationConstants.TAB_REPROVIP, ReproVipTab::new);
             return true;
         }
         return false;

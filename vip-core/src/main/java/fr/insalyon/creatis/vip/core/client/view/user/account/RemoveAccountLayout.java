@@ -37,8 +37,8 @@ public class RemoveAccountLayout extends AbstractFormLayout {
 
     private void configure() {
 
-        this.addMember(WidgetUtil.getLabel("Removing your account will remove "
-                + "all your personal data and simulations", 20));
+        this.addMember(WidgetUtil
+                .getLabel("Removing your account will remove " + "all your personal data and simulations", 20));
 
         confirmField = new CheckboxItem("confirm", "<font color=\"#808080\">Yes, I want to delete my account</font>");
         confirmField.setRequired(true);
@@ -71,7 +71,8 @@ public class RemoveAccountLayout extends AbstractFormLayout {
                         @Override
                         public void onFailure(Throwable caught) {
                             WidgetUtil.resetIButton(removeButton, "Delete VIP Account", null);
-                            Layout.getInstance().setWarningMessage("Unable to delete account:<br />" + caught.getMessage());
+                            Layout.getInstance()
+                                    .setWarningMessage("Unable to delete account:<br />" + caught.getMessage());
                         }
 
                         @Override

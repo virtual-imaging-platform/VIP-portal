@@ -19,7 +19,7 @@ public abstract class AbstractFormLayout extends VLayout {
     public AbstractFormLayout(int width, String height) {
         this(Integer.toString(width), height);
     }
-    
+
     public AbstractFormLayout() {
         this.setBorder("1px solid #C0C0C0");
         this.setBackgroundColor("#F5F5F5");
@@ -41,8 +41,7 @@ public abstract class AbstractFormLayout extends VLayout {
      */
     protected void addTitle(String title, String icon) {
 
-        Label label = WidgetUtil.getLabel("<b>" + title + "</b>",
-                icon, 15);
+        Label label = WidgetUtil.getLabel("<b>" + title + "</b>", icon, 15);
         label.setWidth100();
         label.setAlign(Alignment.LEFT);
         this.addMember(label);
@@ -55,13 +54,13 @@ public abstract class AbstractFormLayout extends VLayout {
         this.addMember(WidgetUtil.getLabel("<b>" + title + "</b>", 15));
         this.addMember(FieldUtil.getForm(item));
     }
-    
+
     public void addField100(String title, FormItem item) {
 
         this.addMember(WidgetUtil.getLabel("<b>" + title + "</b>", 15));
         this.addMember(FieldUtil.getFormOneColumn(item));
     }
-     
+
     public void addFieldResponsiveHeight(String title, FormItem item) {
 
         this.addMember(WidgetUtil.getLabel("<b>" + title + "</b>", 15));
@@ -84,7 +83,7 @@ public abstract class AbstractFormLayout extends VLayout {
 
         HLayout hLayout = new HLayout(5);
         hLayout.setWidth100();
-        
+
         for (IButton button : buttons) {
             hLayout.addMember(button);
         }

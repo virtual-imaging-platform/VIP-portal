@@ -19,12 +19,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 /**
- * Creates dao for the h2 database of a simulation.
- * Each dao is specific to a single database, and so to a single simulation.
+ * Creates dao for the h2 database of a simulation. Each dao is specific to a single database, and so to a single
+ * simulation.
  *
- * The default is to access the h2 database through an h2 server via tcp,
- * but this is changeable to use (for instance) a memory or a local h2
- * database for testing or local use
+ * The default is to access the h2 database through an h2 server via tcp, but this is changeable to use (for instance) a
+ * memory or a local h2 database for testing or local use
  */
 @Component
 @Scope("prototype")
@@ -43,14 +42,11 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
 
         try {
             Statement stat = connection.createStatement();
-            ResultSet rs = stat.executeQuery("SELECT "
-                    + "invocation_id, status, command "
-                    + "FROM Jobs "
-                    + "ORDER BY creation");
+            ResultSet rs = stat
+                    .executeQuery("SELECT " + "invocation_id, status, command " + "FROM Jobs " + "ORDER BY creation");
 
             while (rs.next()) {
-                list.add(new Task(rs.getInt("invocation_id"),
-                        TaskStatus.valueOf(rs.getString("status")),
+                list.add(new Task(rs.getInt("invocation_id"), TaskStatus.valueOf(rs.getString("status")),
                         rs.getString("command")));
             }
             stat.close();
@@ -73,13 +69,11 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
         try {
             PreparedStatement ps = connection.prepareStatement(
                     "SELECT j.id, j.invocation_id, creation, status, command, file_name, exit_code, node_site, node_name, parameters, "
-                    + "ms FROM Jobs AS j LEFT JOIN ("
-                    + "  SELECT jm.id, minor_status AS ms FROM JobsMinorStatus AS jm RIGHT JOIN ( "
-                    + "    SELECT id, MAX(event_date) AS ed FROM JobsMinorStatus GROUP BY id "
-                    + "  ) AS jm1 ON jm1.id = jm.id AND jm1.ed = jm.event_date "
-                    + ") AS jm2 ON j.id = jm2.id "
-                    + "WHERE j.invocation_id = ? "
-                    + "ORDER BY j.id");
+                            + "ms FROM Jobs AS j LEFT JOIN ("
+                            + "  SELECT jm.id, minor_status AS ms FROM JobsMinorStatus AS jm RIGHT JOIN ( "
+                            + "    SELECT id, MAX(event_date) AS ed FROM JobsMinorStatus GROUP BY id "
+                            + "  ) AS jm1 ON jm1.id = jm.id AND jm1.ed = jm.event_date " + ") AS jm2 ON j.id = jm2.id "
+                            + "WHERE j.invocation_id = ? " + "ORDER BY j.id");
             ps.setInt(1, jobID);
             ResultSet rs = ps.executeQuery();
 
@@ -103,13 +97,11 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
         try {
             PreparedStatement ps = connection.prepareStatement(
                     "SELECT j.id, j.invocation_id, creation, status, command, file_name, exit_code, node_site, node_name, parameters, "
-                    + "ms FROM Jobs AS j LEFT JOIN ("
-                    + "  SELECT jm.id, minor_status AS ms FROM JobsMinorStatus AS jm RIGHT JOIN ( "
-                    + "    SELECT id, MAX(event_date) AS ed FROM JobsMinorStatus GROUP BY id "
-                    + "  ) AS jm1 ON jm1.id = jm.id AND jm1.ed = jm.event_date "
-                    + ") AS jm2 ON j.id = jm2.id "
-                    + "WHERE j.id = ? "
-                    + "ORDER BY j.id");
+                            + "ms FROM Jobs AS j LEFT JOIN ("
+                            + "  SELECT jm.id, minor_status AS ms FROM JobsMinorStatus AS jm RIGHT JOIN ( "
+                            + "    SELECT id, MAX(event_date) AS ed FROM JobsMinorStatus GROUP BY id "
+                            + "  ) AS jm1 ON jm1.id = jm.id AND jm1.ed = jm.event_date " + ") AS jm2 ON j.id = jm2.id "
+                            + "WHERE j.id = ? " + "ORDER BY j.id");
             ps.setString(1, taskID);
             ResultSet rs = ps.executeQuery();
             rs.next();
@@ -139,10 +131,8 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
 
         try {
             PreparedStatement ps = connection.prepareStatement(
-                    "SELECT d.data_path" +
-                            " FROM job_data AS jd, Data AS d, Jobs as j" +
-                            " WHERE j.file_name = ?" +
-                            " AND j.id = jd.id AND d.data_path = jd.data_path AND d.data_type = ?");
+                    "SELECT d.data_path" + " FROM job_data AS jd, Data AS d, Jobs as j" + " WHERE j.file_name = ?"
+                            + " AND j.id = jd.id AND d.data_path = jd.data_path AND d.data_type = ?");
 
             ps.setString(1, invocationFilename);
             ps.setString(2, dataType);
@@ -173,18 +163,15 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
         }
 
         return new Task(rs.getString("id"), rs.getInt("invocation_id"), rs.getTimestamp("creation"), status,
-                rs.getString("command"), rs.getString("file_name"),
-                rs.getInt("exit_code"), rs.getString("node_site"),
-                rs.getString("node_name"), minorStatus,
-                rs.getString("parameters").split(" "));
+                rs.getString("command"), rs.getString("file_name"), rs.getInt("exit_code"), rs.getString("node_site"),
+                rs.getString("node_name"), minorStatus, rs.getString("parameters").split(" "));
     }
 
     @Override
     public void sendTaskSignal(String taskID, TaskStatus status) throws DAOException {
 
         try {
-            PreparedStatement ps = connection.prepareStatement(
-                    "UPDATE Jobs SET status = ? WHERE id = ?");
+            PreparedStatement ps = connection.prepareStatement("UPDATE Jobs SET status = ? WHERE id = ?");
 
             ps.setString(1, status.name());
             ps.setString(2, taskID);
@@ -206,17 +193,13 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
 
         try {
             Statement stat = connection.createStatement();
-            ResultSet rs = stat.executeQuery(
-                    "SELECT j.id, j.invocation_id, creation, status, command, file_name, exit_code, " +
-                            "node_site, node_name, parameters, ms " +
-                            "FROM Jobs AS j " +
-                            "LEFT JOIN ( " +
-                            "  SELECT jm.id, minor_status AS ms FROM JobsMinorStatus AS jm " +
-                            "  RIGHT JOIN ( " +
-                            "    SELECT id, MAX(event_date) AS ed FROM JobsMinorStatus GROUP BY id " +
-                            "  ) AS jm1 ON jm1.id = jm.id AND jm1.ed = jm.event_date " +
-                            ") AS jm2 ON j.id = jm2.id " +
-                            "ORDER BY j.id");
+            ResultSet rs = stat
+                    .executeQuery("SELECT j.id, j.invocation_id, creation, status, command, file_name, exit_code, "
+                            + "node_site, node_name, parameters, ms " + "FROM Jobs AS j " + "LEFT JOIN ( "
+                            + "  SELECT jm.id, minor_status AS ms FROM JobsMinorStatus AS jm " + "  RIGHT JOIN ( "
+                            + "    SELECT id, MAX(event_date) AS ed FROM JobsMinorStatus GROUP BY id "
+                            + "  ) AS jm1 ON jm1.id = jm.id AND jm1.ed = jm.event_date " + ") AS jm2 ON j.id = jm2.id "
+                            + "ORDER BY j.id");
 
             while (rs.next()) {
                 TaskStatus status = TaskStatus.valueOf(rs.getString("status"));
@@ -226,11 +209,9 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
                     minorStatus = parseMinorStatus(rs.getString("ms"));
                 }
 
-                list.add(new Task( rs.getString("id"), rs.getInt("invocation_id"),
-                        rs.getTimestamp("creation"), status,
-                        rs.getString("command"), rs.getString("file_name"),
-                        rs.getInt("exit_code"), rs.getString("node_site"),
-                        rs.getString("node_name"), minorStatus,
+                list.add(new Task(rs.getString("id"), rs.getInt("invocation_id"), rs.getTimestamp("creation"), status,
+                        rs.getString("command"), rs.getString("file_name"), rs.getInt("exit_code"),
+                        rs.getString("node_site"), rs.getString("node_name"), minorStatus,
                         rs.getString("parameters").split(" ")));
             }
             stat.close();
@@ -271,14 +252,13 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
         try {
             List<String> list = new ArrayList<String>();
             Statement stat = connection.createStatement();
-            ResultSet rs = stat.executeQuery("SELECT status, creation AS crea, "
-                    + "TIMESTAMPDIFF('SECOND', creation, queued) AS creation, "
-                    + "TIMESTAMPDIFF('SECOND', queued, download) AS queued, "
-                    + "TIMESTAMPDIFF('SECOND', download, running) AS download, "
-                    + "TIMESTAMPDIFF('SECOND', running, upload) AS running, "
-                    + "TIMESTAMPDIFF('SECOND', upload, end_e) AS upload, "
-                    + "checkpoint_init, checkpoint_upload "
-                    + "FROM Jobs ORDER BY id");
+            ResultSet rs = stat.executeQuery(
+                    "SELECT status, creation AS crea, " + "TIMESTAMPDIFF('SECOND', creation, queued) AS creation, "
+                            + "TIMESTAMPDIFF('SECOND', queued, download) AS queued, "
+                            + "TIMESTAMPDIFF('SECOND', download, running) AS download, "
+                            + "TIMESTAMPDIFF('SECOND', running, upload) AS running, "
+                            + "TIMESTAMPDIFF('SECOND', upload, end_e) AS upload, "
+                            + "checkpoint_init, checkpoint_upload " + "FROM Jobs ORDER BY id");
 
             long start = -1;
 
@@ -289,15 +269,10 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
                     start = creation;
                 }
                 creation -= start;
-                list.add(rs.getString("status")
-                        + "##" + (rs.getInt("creation") + (creation / 1000))
-                        + "##" + rs.getInt("queued")
-                        + "##" + rs.getInt("download")
-                        + "##" + rs.getInt("running")
-                        + "##" + rs.getInt("upload")
-                        + "##" + rs.getInt("checkpoint_init")
-                        + "##" + rs.getInt("checkpoint_upload")
-                        + "##0");
+                list.add(rs.getString("status") + "##" + (rs.getInt("creation") + (creation / 1000)) + "##"
+                        + rs.getInt("queued") + "##" + rs.getInt("download") + "##" + rs.getInt("running") + "##"
+                        + rs.getInt("upload") + "##" + rs.getInt("checkpoint_init") + "##"
+                        + rs.getInt("checkpoint_upload") + "##0");
             }
             stat.close();
             return list;
@@ -315,11 +290,10 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
 
         try {
             List<String> list = new ArrayList<String>();
-            PreparedStatement ps = connection.prepareStatement("SELECT j.id, status, "
-                    + "COALESCE(jm.occ, 0) AS ckpt_occ FROM Jobs AS j LEFT JOIN "
-                    + "(SELECT id, count(minor_status) AS occ FROM JobsMinorStatus "
-                    + "WHERE minor_status = ? GROUP BY id) AS jm "
-                    + "ON j.id = jm.id ORDER BY ckpt_occ");
+            PreparedStatement ps = connection.prepareStatement(
+                    "SELECT j.id, status, " + "COALESCE(jm.occ, 0) AS ckpt_occ FROM Jobs AS j LEFT JOIN "
+                            + "(SELECT id, count(minor_status) AS occ FROM JobsMinorStatus "
+                            + "WHERE minor_status = ? GROUP BY id) AS jm " + "ON j.id = jm.id ORDER BY ckpt_occ");
             ps.setString(1, "CheckPoint_End");
             ResultSet rs = ps.executeQuery();
 
@@ -343,8 +317,7 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
         try {
             Statement stat = connection.createStatement();
             ResultSet rs = stat.executeQuery("SELECT COUNT(id) AS num, "
-                    + "node_site AS site FROM jobs GROUP BY node_site "
-                    + "ORDER BY num DESC");
+                    + "node_site AS site FROM jobs GROUP BY node_site " + "ORDER BY num DESC");
 
             List<String> list = new ArrayList<String>();
             while (rs.next()) {
@@ -365,8 +338,7 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
     public void sendSignal(String jobID, TaskStatus status) throws DAOException {
 
         try {
-            PreparedStatement ps = connection.prepareStatement(
-                    "UPDATE Jobs SET status = ? WHERE id = ?");
+            PreparedStatement ps = connection.prepareStatement("UPDATE Jobs SET status = ? WHERE id = ?");
 
             ps.setString(1, status.name());
             ps.setString(2, jobID);
@@ -385,10 +357,8 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
     public int[] getNumberOfActiveTasks() throws DAOException {
 
         try {
-            PreparedStatement ps = connection.prepareStatement("SELECT "
-                    + "status, count(id) AS num FROM Jobs "
-                    + "WHERE status = ? OR status = ? "
-                    + "GROUP BY status");
+            PreparedStatement ps = connection.prepareStatement("SELECT " + "status, count(id) AS num FROM Jobs "
+                    + "WHERE status = ? OR status = ? " + "GROUP BY status");
             ps.setString(1, TaskStatus.RUNNING.name());
             ps.setString(2, TaskStatus.QUEUED.name());
 
@@ -420,10 +390,9 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
     public Map<String, Integer> getNodeCountriesMap() throws DAOException {
 
         try {
-            PreparedStatement ps = connection.prepareStatement("SELECT "
-                    + "SUBSTR(node_name, -2) AS country, COUNT(id) AS num "
-                    + "FROM Jobs WHERE status = ? "
-                    + "GROUP BY country ORDER BY country");
+            PreparedStatement ps = connection
+                    .prepareStatement("SELECT " + "SUBSTR(node_name, -2) AS country, COUNT(id) AS num "
+                            + "FROM Jobs WHERE status = ? " + "GROUP BY country ORDER BY country");
             ps.setString(1, TaskStatus.COMPLETED.name());
             ResultSet rs = ps.executeQuery();
 
@@ -448,10 +417,9 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
         }
     }
 
-    private List<String> getHistogramTimes(int binSize, String startField, String endField)
-        throws DAOException {
+    private List<String> getHistogramTimes(int binSize, String startField, String endField) throws DAOException {
 
-        //the method :Whitelist;to prevent SQL injection
+        // the method :Whitelist;to prevent SQL injection
         // accepts only the allowed fields, and throws an exception if the fields are not in the allowed list
         List<String> allowedFields = Arrays.asList("running", "upload", "download", "end_e");
 
@@ -463,36 +431,31 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
 
         try {
             List<String> list = new ArrayList<String>();
-            
-            // prepare the query with placeholders for the binsize and the status, and for the fields which are validated by the whitelist
-            String query = "SELECT "
-                    + "TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ")/?*? AS execut, "
-                    + "COUNT(id) AS num, "
-                    + "MIN(TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ")) AS mini, "
-                    + "MAX(TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ")) AS maxi, "
-                    + "SUM(TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ")) AS som "
-                    + "FROM JOBS "
+
+            // prepare the query with placeholders for the binsize and the status, and for the fields which are
+            // validated by the whitelist
+            String query = "SELECT " + "TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ")/?*? AS execut, "
+                    + "COUNT(id) AS num, " + "MIN(TIMESTAMPDIFF('SECOND', " + startField + ", " + endField
+                    + ")) AS mini, " + "MAX(TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ")) AS maxi, "
+                    + "SUM(TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ")) AS som " + "FROM JOBS "
                     + "WHERE STATUS = ? AND TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ") >= 0 "
-                    + "GROUP BY TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ")/?*? "
-                    + "ORDER BY EXECUT";
+                    + "GROUP BY TIMESTAMPDIFF('SECOND', " + startField + ", " + endField + ")/?*? " + "ORDER BY EXECUT";
 
             PreparedStatement ps = connection.prepareStatement(query);
-            
-            // Binding the parameters for the binsize and the status, and for the fields which are validated by the whitelist
+
+            // Binding the parameters for the binsize and the status, and for the fields which are validated by the
+            // whitelist
             ps.setInt(1, binSize);
             ps.setInt(2, binSize);
-            ps.setString(3, TaskStatus.COMPLETED.name()); 
+            ps.setString(3, TaskStatus.COMPLETED.name());
             ps.setInt(4, binSize);
             ps.setInt(5, binSize);
 
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                list.add(rs.getString("execut")
-                        + "##" + rs.getString("num")
-                        + "##" + rs.getString("mini")
-                        + "##" + rs.getString("maxi")
-                        + "##" + rs.getString("som"));
+                list.add(rs.getString("execut") + "##" + rs.getString("num") + "##" + rs.getString("mini") + "##"
+                        + rs.getString("maxi") + "##" + rs.getString("som"));
             }
             ps.close();
             return list;
@@ -504,7 +467,7 @@ public class SimulationData extends AbstractJobData implements SimulationDAO {
             close(logger);
         }
     }
-    
+
     private int parseMinorStatus(String minorStatus) {
 
         if (minorStatus == null || minorStatus.isEmpty()) {

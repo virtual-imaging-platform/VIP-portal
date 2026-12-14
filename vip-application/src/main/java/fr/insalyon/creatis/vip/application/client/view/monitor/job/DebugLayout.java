@@ -1,9 +1,6 @@
 package fr.insalyon.creatis.vip.application.client.view.monitor.job;
 
-import java.util.List;
-
 import com.google.gwt.core.client.GWT;
-import com.google.gwt.user.client.Cookies;
 import com.google.gwt.user.client.Timer;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.Alignment;
@@ -15,7 +12,6 @@ import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.VLayout;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.JobService;
 import fr.insalyon.creatis.vip.application.models.Task;
@@ -23,6 +19,7 @@ import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.client.view.common.LabelButton;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
+import java.util.List;
 
 /**
  *
@@ -79,8 +76,8 @@ public class DebugLayout extends VLayout {
         }));
         this.addMember(titleLayout);
 
-        Label inputsLabel = WidgetUtil.getLabel("<font color=\"#666666\">Job Input and Output Parameters</font>",
-                null, 16);
+        Label inputsLabel = WidgetUtil.getLabel("<font color=\"#666666\">Job Input and Output Parameters</font>", null,
+                16);
         inputsLabel.setBorder("1px solid #E2E2E2");
         inputsLabel.setBackgroundColor("#F2F2F2");
         inputsLabel.setPadding(3);
@@ -249,10 +246,8 @@ public class DebugLayout extends VLayout {
         downloadLabel.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                com.google.gwt.user.client.Window.open(
-                        GWT.getModuleBaseURL()
-                        + "/getfileservice?filepath=" + loadedFile,
-                        "", "");
+                com.google.gwt.user.client.Window
+                        .open(GWT.getModuleBaseURL() + "/getfileservice?filepath=" + loadedFile, "", "");
             }
         });
         downloadLabel.setDisabled(true);
@@ -293,9 +288,12 @@ public class DebugLayout extends VLayout {
     /**
      * Loads a file and displays it in the panel.
      *
-     * @param folder File's folder
-     * @param fileName File's name
-     * @param extension File's extension
+     * @param folder
+     *            File's folder
+     * @param fileName
+     *            File's name
+     * @param extension
+     *            File's extension
      */
     private void loadFile(SimulationFileType fileType) {
 
@@ -311,7 +309,8 @@ public class DebugLayout extends VLayout {
             public void onSuccess(String[] result) {
                 loadedFile = result[0];
                 downloadLabel.setDisabled(false);
-                infoLabel.setContents(result[1].replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\n", "<br />"));
+                infoLabel.setContents(
+                        result[1].replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\n", "<br />"));
                 infoLabel.setIcon(null);
             }
         };
@@ -333,7 +332,8 @@ public class DebugLayout extends VLayout {
                 if (taskLayout.getTaskID().equals(taskID)) {
                     taskLayout.setSelected(true);
                     selectedTaskID = taskID;
-                    if (status == TaskStatus.COMPLETED || status == TaskStatus.ERROR || status == TaskStatus.ERROR_HELD) {
+                    if (status == TaskStatus.COMPLETED || status == TaskStatus.ERROR
+                            || status == TaskStatus.ERROR_HELD) {
                         outputLabel.setDisabled(false);
                         errorLabel.setDisabled(false);
                         appOutputLabel.setDisabled(false);
@@ -379,7 +379,8 @@ public class DebugLayout extends VLayout {
                                     if (taskLayout.getTaskID().equals(task.getId())) {
                                         contains = true;
                                         if (task.getStatus() != taskLayout.getStatus()) {
-                                            taskLayout.setStatus(task.getStatus(), task.getExitCode(), task.getMinorStatus());
+                                            taskLayout.setStatus(task.getStatus(), task.getExitCode(),
+                                                    task.getMinorStatus());
                                         }
                                         break;
                                     }

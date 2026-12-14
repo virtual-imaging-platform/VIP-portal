@@ -1,15 +1,5 @@
 package fr.insalyon.creatis.vip.datamanager.server.business;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.devtools.FileUtils;
 import fr.insalyon.creatis.grida.client.GRIDACacheClient;
 import fr.insalyon.creatis.grida.client.GRIDAClient;
@@ -21,6 +11,14 @@ import fr.insalyon.creatis.vip.core.server.business.Server;
 import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
 import fr.insalyon.creatis.vip.datamanager.client.view.DataManagerException;
 import fr.insalyon.creatis.vip.datamanager.models.DMCachedFile;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -35,8 +33,7 @@ public class DataManagerBusiness {
     private final UserBusiness userBusiness;
 
     @Autowired
-    public DataManagerBusiness(
-            GRIDAClient gridaClient, GRIDACacheClient gridaCacheClient,
+    public DataManagerBusiness(GRIDAClient gridaClient, GRIDACacheClient gridaCacheClient,
             LfcPathsBusiness lfcPathsBusiness, Server server, UserBusiness userBusiness) {
         this.gridaClient = gridaClient;
         this.gridaCacheClient = gridaCacheClient;
@@ -63,9 +60,8 @@ public class DataManagerBusiness {
             List<DMCachedFile> dmCachedFiles = new ArrayList<>();
 
             for (CachedFile cf : cachedFilesList) {
-                dmCachedFiles.add(new DMCachedFile(cf.getPath(),
-                        cf.getName(), FileUtils.parseFileSize((long) cf.getSize()),
-                        cf.getFrequency(), cf.getLastUsage()));
+                dmCachedFiles.add(new DMCachedFile(cf.getPath(), cf.getName(),
+                        FileUtils.parseFileSize((long) cf.getSize()), cf.getFrequency(), cf.getLastUsage()));
             }
 
             return dmCachedFiles;
@@ -88,8 +84,7 @@ public class DataManagerBusiness {
         }
     }
 
-    public String getRemoteFile(User user, String remoteFile)
-            throws VipException {
+    public String getRemoteFile(User user, String remoteFile) throws VipException {
 
         String remotePath;
         String localDir;
@@ -100,12 +95,9 @@ public class DataManagerBusiness {
             throw new VipException(ex);
         }
         try {
-            return gridaClient.getRemoteFile(
-                    remotePath,
-                    localDir);
+            return gridaClient.getRemoteFile(remotePath, localDir);
         } catch (GRIDAClientException ex) {
-            logger.error("Error getting file {} to {} by {}",
-                    remoteFile, localDir, user, ex);
+            logger.error("Error getting file {} to {} by {}", remoteFile, localDir, user, ex);
             throw new VipException(ex);
         }
     }
@@ -120,8 +112,7 @@ public class DataManagerBusiness {
 
     public String getUploadRootDirectory(boolean local) {
 
-        String rootDirectory = server.getDataManagerPath()
-                + "/uploads/";
+        String rootDirectory = server.getDataManagerPath() + "/uploads/";
 
         if (!local) {
             rootDirectory += System.nanoTime() + "/";

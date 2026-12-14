@@ -4,13 +4,7 @@ import com.fasterxml.jackson.annotation.*;
 
 public enum SupportedTransferProtocol {
 
-    HTTP,
-    HTTPS,
-    FTP,
-    SFTP,
-    FTPS,
-    SCP,
-    WEBDAV;
+    HTTP, HTTPS, FTP, SFTP, FTPS, SCP, WEBDAV;
 
     @JsonCreator
     public static SupportedTransferProtocol forValue(String value) {

@@ -59,42 +59,39 @@ public class PersonalLayout extends AbstractFormLayout {
         countryField.setImageURLSuffix(".png");
         countryField.setRequired(true);
         countryField.setWidth("150");
-        saveButton = WidgetUtil.getIButton("Save Changes", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent clickEvent) {
-                        if (institutionField.validate() & countryField.validate()) {
+        saveButton = WidgetUtil.getIButton("Save Changes", CoreConstants.ICON_SAVED, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent clickEvent) {
+                if (institutionField.validate() & countryField.validate()) {
 
-                            User user = new User(
-                                    CoreModule.user.getFirstName(),
-                                    CoreModule.user.getLastName(),
-                                    CoreModule.user.getEmail(),
-                                    institutionField.getValueAsString().trim(),
-                                    UserLevel.valueOf(levelLabel.getContents()),
-                                    CountryCode.valueOf(countryField.getValueAsString()));
-                            user.setId(CoreModule.user.getId());
+                    User user = new User(CoreModule.user.getFirstName(), CoreModule.user.getLastName(),
+                            CoreModule.user.getEmail(), institutionField.getValueAsString().trim(),
+                            UserLevel.valueOf(levelLabel.getContents()),
+                            CountryCode.valueOf(countryField.getValueAsString()));
+                    user.setId(CoreModule.user.getId());
 
-                            ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
-                            final AsyncCallback<User> callback = new AsyncCallback<User>() {
-                                @Override
-                                public void onFailure(Throwable caught) {
-                                    WidgetUtil.resetIButton(saveButton, "Save Changes", CoreConstants.ICON_SAVED);
-                                    Layout.getInstance().setWarningMessage("Unable to save changes:<br />" + caught.getMessage());
-                                }
-
-                                @Override
-                                public void onSuccess(User result) {
-                                    Modules.getInstance().userUpdated(CoreModule.user, result);
-                                    CoreModule.user = result;
-                                    WidgetUtil.resetIButton(saveButton, "Save Changes", CoreConstants.ICON_SAVED);
-                                    Layout.getInstance().setNoticeMessage("User information successfully updated.");
-                                }
-                            };
-                            WidgetUtil.setLoadingIButton(saveButton, "Saving...");
-                            service.updateUser(user, callback);
+                    ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
+                    final AsyncCallback<User> callback = new AsyncCallback<User>() {
+                        @Override
+                        public void onFailure(Throwable caught) {
+                            WidgetUtil.resetIButton(saveButton, "Save Changes", CoreConstants.ICON_SAVED);
+                            Layout.getInstance()
+                                    .setWarningMessage("Unable to save changes:<br />" + caught.getMessage());
                         }
-                    }
-                });
+
+                        @Override
+                        public void onSuccess(User result) {
+                            Modules.getInstance().userUpdated(CoreModule.user, result);
+                            CoreModule.user = result;
+                            WidgetUtil.resetIButton(saveButton, "Save Changes", CoreConstants.ICON_SAVED);
+                            Layout.getInstance().setNoticeMessage("User information successfully updated.");
+                        }
+                    };
+                    WidgetUtil.setLoadingIButton(saveButton, "Saving...");
+                    service.updateUser(user, callback);
+                }
+            }
+        });
         saveButton.setWidth(150);
         this.addMember(WidgetUtil.getLabel("<b>Level</b>", 15));
         this.addMember(levelLabel);
@@ -114,13 +111,13 @@ public class PersonalLayout extends AbstractFormLayout {
 
         levelLabel.setContents(user.getLevel().name());
         if (user.getLevel() == UserLevel.Beginner) {
-            levelLabel.addClickHandler(
-                    new ClickHandler() {
-                        @Override
-                        public void onClick(ClickEvent event) {
-                            com.google.gwt.user.client.Window.open("https://github.com/virtual-imaging-platform/VIP-portal/wiki/User-levels", "_blank", "");
-                        }
-                    });
+            levelLabel.addClickHandler(new ClickHandler() {
+                @Override
+                public void onClick(ClickEvent event) {
+                    com.google.gwt.user.client.Window.open(
+                            "https://github.com/virtual-imaging-platform/VIP-portal/wiki/User-levels", "_blank", "");
+                }
+            });
             levelLabel.setPrompt("Upgrade your Account!");
             levelLabel.setCursor(Cursor.HAND);
         }
@@ -130,8 +127,8 @@ public class PersonalLayout extends AbstractFormLayout {
         institutionField.setValue(user.getInstitution());
         countryField.setValue(user.getCountryCode().name());
 
-        if(institutionField.getDisplayValue().equals("Unknown")){
-            Layout.getInstance().setWarningMessage("Please review your account information (Institution)",0);
+        if (institutionField.getDisplayValue().equals("Unknown")) {
+            Layout.getInstance().setWarningMessage("Please review your account information (Institution)", 0);
         }
     }
 }

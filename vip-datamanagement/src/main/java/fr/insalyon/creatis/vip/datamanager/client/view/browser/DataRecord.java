@@ -17,8 +17,7 @@ public class DataRecord extends ListGridRecord {
         this(type, name, 0, "", "", "");
     }
 
-    public DataRecord(Data.Type type, String name, long length, String date,
-            String replicas, String permissions) {
+    public DataRecord(Data.Type type, String name, long length, String date, String replicas, String permissions) {
         if (name.equals("Trash")) {
             setAttribute("icon", "datamanager/icon-trash");
         } else {

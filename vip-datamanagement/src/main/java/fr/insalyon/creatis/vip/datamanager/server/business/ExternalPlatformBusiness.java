@@ -1,24 +1,19 @@
 package fr.insalyon.creatis.vip.datamanager.server.business;
 
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import fr.insalyon.creatis.vip.datamanager.server.DataManagerUtil;
-import fr.insalyon.creatis.vip.datamanager.server.business.GirderStorageBusiness;
-import fr.insalyon.creatis.vip.datamanager.server.business.ShanoirStorageBusiness;
-
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.datamanager.models.ExternalPlatform;
 import fr.insalyon.creatis.vip.datamanager.server.dao.ExternalPlatformsDAO;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -32,10 +27,8 @@ public class ExternalPlatformBusiness {
     private ExternalPlatformsDAO externalPlatformsDAO;
 
     @Autowired
-    public ExternalPlatformBusiness(
-            GirderStorageBusiness girderStorageBusiness,
-            ShanoirStorageBusiness shanoirStorageBusiness,
-            SrmStorageBusiness srmStorageBusiness,
+    public ExternalPlatformBusiness(GirderStorageBusiness girderStorageBusiness,
+            ShanoirStorageBusiness shanoirStorageBusiness, SrmStorageBusiness srmStorageBusiness,
             ExternalPlatformsDAO externalPlatformsDAO) {
         this.girderStorageBusiness = girderStorageBusiness;
         this.shanoirStorageBusiness = shanoirStorageBusiness;
@@ -61,11 +54,9 @@ public class ExternalPlatformBusiness {
         }
     }
 
-    public ParseResult parseParameter(
-            String parameterName, String parameterValue, User user)
-            throws VipException {
-        if ( ! parameterValue.matches("^\\w+:.*")) {
-             return new ParseResult(false, parameterValue);
+    public ParseResult parseParameter(String parameterName, String parameterValue, User user) throws VipException {
+        if (!parameterValue.matches("^\\w+:.*")) {
+            return new ParseResult(false, parameterValue);
         }
         int indexOfColon = parameterValue.indexOf(':');
         String platformIdentifier = parameterValue.substring(0, indexOfColon);
@@ -85,23 +76,19 @@ public class ExternalPlatformBusiness {
             throw new VipException(error);
         }
         switch (externalPlatform.getType()) {
-            case GIRDER:
-                String girderUri = girderStorageBusiness.generateUri(
-                    externalPlatform, parameterName,
-                    fileIdentifier, user);
+            case GIRDER :
+                String girderUri = girderStorageBusiness.generateUri(externalPlatform, parameterName, fileIdentifier,
+                        user);
                 return new ParseResult(true, girderUri);
-            case SHANOIR:
-                String shanoirUri = shanoirStorageBusiness.generateUri(
-                        externalPlatform, parameterName, parameterValue
-                );
+            case SHANOIR :
+                String shanoirUri = shanoirStorageBusiness.generateUri(externalPlatform, parameterName, parameterValue);
                 return new ParseResult(true, shanoirUri);
-            case SRM:
-	        String srmUri = srmStorageBusiness.generateUri(externalPlatform,
-			fileIdentifier, user);
-	        return new ParseResult(true, srmUri);
-            default:
-                String error = "Only girder, shanoir and srm external storages are supported. "
-                        + " (found : " + externalPlatform.getType() + " )";
+            case SRM :
+                String srmUri = srmStorageBusiness.generateUri(externalPlatform, fileIdentifier, user);
+                return new ParseResult(true, srmUri);
+            default :
+                String error = "Only girder, shanoir and srm external storages are supported. " + " (found : "
+                        + externalPlatform.getType() + " )";
                 logger.error(error);
                 throw new VipException(error);
         }
@@ -121,7 +108,7 @@ public class ExternalPlatformBusiness {
         try {
             URI uri = new URI(uriString);
             String scheme = uri.getScheme();
-            
+
             if (scheme == null) {
                 return uriString;
             }
@@ -129,7 +116,7 @@ public class ExternalPlatformBusiness {
             if ("shanoir".equals(scheme)) {
                 return shanoirStorageBusiness.adaptShanoirUri(uri);
             } else if ("girder".equals(scheme)) {
-                return girderStorageBusiness.adaptGirderUri(uri); 
+                return girderStorageBusiness.adaptGirderUri(uri);
             }
         } catch (URISyntaxException ex) {
             logger.warn("Abnormal URI to satinize : {}", uriString);

@@ -3,18 +3,16 @@ package fr.insalyon.creatis.vip.datamanager.server.business;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
-import java.util.Collections;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.Server;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.GroupDAO;
 import fr.insalyon.creatis.vip.datamanager.client.view.DataManagerException;
+import java.util.Collections;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 public class LfcPathsBusinessTest {
 
@@ -50,11 +48,9 @@ public class LfcPathsBusinessTest {
         String relativePath = "/vip/Home/my_file.txt";
         String absolutePath = "/var/data/users/test_user/my_file.txt";
 
-        assertEquals(absolutePath, 
-            lfcPathsBusiness.parseBaseDir(user, relativePath));
+        assertEquals(absolutePath, lfcPathsBusiness.parseBaseDir(user, relativePath));
 
-        assertEquals(relativePath, 
-            lfcPathsBusiness.parseRealDir(absolutePath, user.getFolder()));
+        assertEquals(relativePath, lfcPathsBusiness.parseRealDir(absolutePath, user.getFolder()));
     }
 
     @Test

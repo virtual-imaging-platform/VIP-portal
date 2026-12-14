@@ -37,10 +37,8 @@ public class CoreDataInitializer extends JdbcDaoSupport {
     private PasswordBusiness passwordBusiness;
 
     @Autowired
-    public CoreDataInitializer(
-            DataSource dataSource, TableInitializer tableInitializer,
-            Server server, UserDAO userDAO, TermsUseDAO termsUseDAO,
-            PasswordBusiness passwordBusiness) {
+    public CoreDataInitializer(DataSource dataSource, TableInitializer tableInitializer, Server server, UserDAO userDAO,
+            TermsUseDAO termsUseDAO, PasswordBusiness passwordBusiness) {
         setDataSource(dataSource);
         this.tableInitializer = tableInitializer;
         this.userDAO = userDAO;
@@ -60,47 +58,23 @@ public class CoreDataInitializer extends JdbcDaoSupport {
 
     private void initializeUserTables() {
         if (tableInitializer.createTable("VIPUsers",
-                          "id VARCHAR(" + CoreConstants.UUID_SIZE + "), "
-                        + "email VARCHAR(255), "
-                        + "next_email VARCHAR(255), "
-                        + "pass VARCHAR(120), "
-                        + "first_name VARCHAR(255), "
-                        + "last_name VARCHAR(255), "
-                        + "institution VARCHAR(255), "
-                        + "code VARCHAR(40), "
-                        + "confirmed BOOLEAN, "
-                        + "folder VARCHAR(100), "
-                        + "session VARCHAR(255), "
-                        + "registration TIMESTAMP, "
-                        + "last_login TIMESTAMP, "
-                        + "level VARCHAR(50), "
-                        + "country_code VARCHAR(2), "
-                        + "max_simulations INT, "
-                        + "termsUse TIMESTAMP, "
-                        + "lastUpdatePublications TIMESTAMP,"
-                        + "failed_authentications INT,"
-                        + "account_locked BOOLEAN,"
-                        + "apikey VARCHAR(255),"
-                        + "PRIMARY KEY(email),"
-                        + "UNIQUE (id),"
-                        + "UNIQUE (first_name,last_name),"
+                "id VARCHAR(" + CoreConstants.UUID_SIZE + "), " + "email VARCHAR(255), " + "next_email VARCHAR(255), "
+                        + "pass VARCHAR(120), " + "first_name VARCHAR(255), " + "last_name VARCHAR(255), "
+                        + "institution VARCHAR(255), " + "code VARCHAR(40), " + "confirmed BOOLEAN, "
+                        + "folder VARCHAR(100), " + "session VARCHAR(255), " + "registration TIMESTAMP, "
+                        + "last_login TIMESTAMP, " + "level VARCHAR(50), " + "country_code VARCHAR(2), "
+                        + "max_simulations INT, " + "termsUse TIMESTAMP, " + "lastUpdatePublications TIMESTAMP,"
+                        + "failed_authentications INT," + "account_locked BOOLEAN," + "apikey VARCHAR(255),"
+                        + "PRIMARY KEY(email)," + "UNIQUE (id)," + "UNIQUE (first_name,last_name),"
                         + "UNIQUE (apikey)")) {
-            String folder = server.getAdminFirstName().toLowerCase() + "_"
-                    + server.getAdminLastName().toLowerCase();
+            String folder = server.getAdminFirstName().toLowerCase() + "_" + server.getAdminLastName().toLowerCase();
 
             try {
                 final Timestamp now = new Timestamp(System.currentTimeMillis());
-                userDAO.add(
-                        new User(CoreUtil.createUUID(),
-                                server.getAdminFirstName(),
-                                server.getAdminLastName(),
-                                server.getAdminEmail(),
-                                null,
-                                server.getAdminInstitution(),
-                                true,
-                                UUID.randomUUID().toString(), folder, "",
-                                now, now, UserLevel.Administrator,
-                                CountryCode.fr, 100, null,null,0,false, null));
+                userDAO.add(new User(CoreUtil.createUUID(), server.getAdminFirstName(), server.getAdminLastName(),
+                        server.getAdminEmail(), null, server.getAdminInstitution(), true, UUID.randomUUID().toString(),
+                        folder, "", now, now, UserLevel.Administrator, CountryCode.fr, 100, null, null, 0, false,
+                        null));
                 userDAO.definePassword(server.getAdminEmail(), passwordBusiness.hash(server.getAdminPassword()));
             } catch (VipException ex) {
                 logger.error("Error creating VIPUsers table", ex);
@@ -109,32 +83,20 @@ public class CoreDataInitializer extends JdbcDaoSupport {
     }
 
     private void initializeGroupTables() {
-        tableInitializer.createTable("VIPGroups",
-                          "name VARCHAR(50), "
-                        + "public BOOLEAN, "
-                        + "type VARCHAR(30), "
-                        + "auto BOOLEAN, "
-                        + "PRIMARY KEY(name)");
-        tableInitializer.createTable("VIPUsersGroups",
-                "email VARCHAR(255), "
-                        + "groupname VARCHAR(50), "
-                        + "role VARCHAR(30), "
-                        + "PRIMARY KEY (email, groupname), "
-                        + "FOREIGN KEY (email) REFERENCES VIPUsers(email) "
-                        + "ON DELETE CASCADE ON UPDATE CASCADE, "
-                        + "FOREIGN KEY (groupname) REFERENCES VIPGroups(name) "
-                        + "ON DELETE CASCADE ON UPDATE CASCADE");
+        tableInitializer.createTable("VIPGroups", "name VARCHAR(50), " + "public BOOLEAN, " + "type VARCHAR(30), "
+                + "auto BOOLEAN, " + "PRIMARY KEY(name)");
+        tableInitializer.createTable("VIPUsersGroups", "email VARCHAR(255), " + "groupname VARCHAR(50), "
+                + "role VARCHAR(30), " + "PRIMARY KEY (email, groupname), "
+                + "FOREIGN KEY (email) REFERENCES VIPUsers(email) " + "ON DELETE CASCADE ON UPDATE CASCADE, "
+                + "FOREIGN KEY (groupname) REFERENCES VIPGroups(name) " + "ON DELETE CASCADE ON UPDATE CASCADE");
     }
 
     private void initializeTermsOfUseTable() {
         if (tableInitializer.createTable("VIPTermsOfUse",
-                "id INT NOT NULL AUTO_INCREMENT, "
-                        + "date TIMESTAMP NULL, "
-                        + "PRIMARY KEY (id)")) {
+                "id INT NOT NULL AUTO_INCREMENT, " + "date TIMESTAMP NULL, " + "PRIMARY KEY (id)")) {
             try {
                 java.util.Date today = new java.util.Date();
-                termsUseDAO.add(
-                        new TermsOfUse(new java.sql.Timestamp(today.getTime())));
+                termsUseDAO.add(new TermsOfUse(new java.sql.Timestamp(today.getTime())));
             } catch (DAOException ex) {
                 logger.error("Error creating VIPTermsOfUse table", ex);
             }

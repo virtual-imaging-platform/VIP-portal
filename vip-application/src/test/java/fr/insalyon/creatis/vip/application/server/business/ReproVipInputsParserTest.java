@@ -3,19 +3,7 @@ package fr.insalyon.creatis.vip.application.server.business;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.Collections;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import fr.insalyon.creatis.vip.application.server.business.simulation.parser.InputFileParser;
 import fr.insalyon.creatis.vip.application.server.business.util.ReproVipInputsParser;
 import fr.insalyon.creatis.vip.core.client.VipException;
@@ -23,11 +11,22 @@ import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.GroupDAO;
 import fr.insalyon.creatis.vip.datamanager.models.ExternalPlatform;
 import fr.insalyon.creatis.vip.datamanager.server.business.ExternalPlatformBusiness;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Collections;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 public class ReproVipInputsParserTest {
 
-    @Mock private ExternalPlatformBusiness externalPlatformBusiness;
-    @Mock private GroupDAO groupDAO;
+    @Mock
+    private ExternalPlatformBusiness externalPlatformBusiness;
+    @Mock
+    private GroupDAO groupDAO;
 
     private InputFileParser parser;
     private ReproVipInputsParser reproVipInputsParser;
@@ -57,10 +56,10 @@ public class ReproVipInputsParserTest {
         ObjectMapper mapper = new ObjectMapper();
         var values = parser.parse(Path.of("src/test/resources/repro_vip/girder.xml"));
         File example = new File("src/test/resources/repro_vip/girder.json");
-        
+
         String inputsExample = mapper.readTree(example).get("inputs").toString();
         String providerExample = mapper.readTree(example).get("provider").toString();
-        
+
         reproVipInputsParser.parse(values);
         assertEquals(inputsExample, mapper.writeValueAsString(reproVipInputsParser.getSimplifiedInputs()));
         assertEquals(providerExample, mapper.writeValueAsString(reproVipInputsParser.getProviderInformations()));

@@ -1,12 +1,16 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
+import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
+import fr.insalyon.creatis.vip.core.server.CarminProperties;
+import fr.insalyon.creatis.vip.core.server.model.Module;
+import fr.insalyon.creatis.vip.core.server.model.SupportedTransferProtocol;
+import jakarta.annotation.PostConstruct;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
-
 import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.configuration.PropertiesConfiguration;
 import org.apache.commons.configuration.reloading.FileChangedReloadingStrategy;
@@ -22,19 +26,11 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
-import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
-import fr.insalyon.creatis.vip.core.server.CarminProperties;
-import fr.insalyon.creatis.vip.core.server.model.Module;
-import fr.insalyon.creatis.vip.core.server.model.SupportedTransferProtocol;
-import jakarta.annotation.PostConstruct;
-
 /**
- * Reads the vip.conf property file from the configured vifConfigFolder
- * (see {@link fr.insalyon.creatis.vip.core.server.SpringCoreConfig})
- * It is readonly.
- * This is based on apache PropertiesConfiguration to allow for automatic
- * reloading.
- * A default vip.conf file is available in vip-portal resources
+ * Reads the vip.conf property file from the configured vifConfigFolder (see
+ * {@link fr.insalyon.creatis.vip.core.server.SpringCoreConfig}) It is readonly. This is based on apache
+ * PropertiesConfiguration to allow for automatic reloading. A default vip.conf file is available in vip-portal
+ * resources
  */
 @Component
 @Profile({"default", "prod", "config-file"})
@@ -43,15 +39,13 @@ public class SpringConfigServer implements Server {
     private final Logger logger = LoggerFactory.getLogger(SamlTokenValidator.class);
 
     /**
-     * using apache config to have a reloadable config file
-     * from https://www.baeldung.com/spring-reloading-properties
+     * using apache config to have a reloadable config file from https://www.baeldung.com/spring-reloading-properties
      */
     public static class ReloadablePropertySource extends PropertySource {
 
         private PropertiesConfiguration propertiesConfiguration;
 
-        public ReloadablePropertySource(String name, File configFile)
-                throws ConfigurationException {
+        public ReloadablePropertySource(String name, File configFile) throws ConfigurationException {
             super(name);
             this.propertiesConfiguration = new PropertiesConfiguration(configFile);
             this.propertiesConfiguration.setReloadingStrategy(new FileChangedReloadingStrategy());
@@ -68,12 +62,11 @@ public class SpringConfigServer implements Server {
     private File proxyFolder;
 
     @Autowired
-    public SpringConfigServer(
-            Resource vipConfigFolder,
-            ConfigurableEnvironment env) throws IOException, ConfigurationException {
+    public SpringConfigServer(Resource vipConfigFolder, ConfigurableEnvironment env)
+            throws IOException, ConfigurationException {
         File configFile = vipConfigFolder.getFile().toPath().resolve(Server.CONF_FILE).toFile();
 
-        if( ! configFile.exists()) {
+        if (!configFile.exists()) {
             throw new FileNotFoundException(configFile.toString());
         }
 
@@ -86,8 +79,7 @@ public class SpringConfigServer implements Server {
     }
 
     private void createFolderIfNeeded(File folder) {
-        if ( ! folder.exists() &&
-                ! folder.mkdir()) {
+        if (!folder.exists() && !folder.mkdir()) {
             logger.error("Cannot create VIP config folder : {}", folder);
             throw new BeanInitializationException("Cannot create VIP config folder");
         }
@@ -175,8 +167,7 @@ public class SpringConfigServer implements Server {
         // due to arrays and generics, this verification aren't easy to factorize
         Assert.notEmpty(getCarminSupportedTransferProtocols(),
                 CarminProperties.SUPPORTED_TRANSFER_PROTOCOLS + " required in api conf file");
-        Assert.notEmpty(getCarminSupportedModules(),
-                CarminProperties.SUPPORTED_MODULES + " required in api conf file");
+        Assert.notEmpty(getCarminSupportedModules(), CarminProperties.SUPPORTED_MODULES + " required in api conf file");
         Assert.isInstanceOf(String[].class, getCarminUnsupportedMethods(),
                 CarminProperties.UNSUPPORTED_METHODS + " required in api conf file");
         Assert.isInstanceOf(String[].class, getCarminApiPipelineWhiteList(),
@@ -184,8 +175,7 @@ public class SpringConfigServer implements Server {
     }
 
     private void verifyPropertyNotNull(String propertyKey, Class<?> targetType) {
-        Assert.notNull(env.getProperty(propertyKey, targetType),
-                propertyKey + " required in api conf file");
+        Assert.notNull(env.getProperty(propertyKey, targetType), propertyKey + " required in api conf file");
     }
 
     private void assertPropertyIsPresent(String property) {
@@ -407,13 +397,13 @@ public class SpringConfigServer implements Server {
     @Override
     public String getSamlTrustedCertificate(String issuer) {
         logger.info("Getting trusted certificate for issuer {}", issuer);
-        return env.getRequiredProperty(CoreConstants.SAML_TRUSTED_CERTIFICATE+"."+issuer);
+        return env.getRequiredProperty(CoreConstants.SAML_TRUSTED_CERTIFICATE + "." + issuer);
     }
 
     @Override
     public String getSAMLDefaultGroup(String issuer) {
-        logger.info("Getting default group for issuer "+issuer);
-        return env.getRequiredProperty(CoreConstants.SAML_DEFAULT_GROUP +"."+issuer);
+        logger.info("Getting default group for issuer " + issuer);
+        return env.getRequiredProperty(CoreConstants.SAML_DEFAULT_GROUP + "." + issuer);
     }
 
     @Override
@@ -475,13 +465,16 @@ public class SpringConfigServer implements Server {
     // don't prefix their getters with "Carmin"
 
     @Override
-    public String getApikeyHeaderName() { return env.getRequiredProperty(CarminProperties.APIKEY_HEADER_NAME); }
+    public String getApikeyHeaderName() {
+        return env.getRequiredProperty(CarminProperties.APIKEY_HEADER_NAME);
+    }
 
     @Override
-    public boolean getKeycloakActivated() { return env.getProperty(CarminProperties.KEYCLOAK_ACTIVATED, Boolean.class, Boolean.FALSE); }
+    public boolean getKeycloakActivated() {
+        return env.getProperty(CarminProperties.KEYCLOAK_ACTIVATED, Boolean.class, Boolean.FALSE);
+    }
 
-    private OidcLoginProviderConfig makeOidcConfig(
-            String clientIdKey, String clientSecretKey, String redirectUriKey,
+    private OidcLoginProviderConfig makeOidcConfig(String clientIdKey, String clientSecretKey, String redirectUriKey,
             String authorizationUriKey, String tokenUriKey, String userInfoUriKey, String jwkSetUriKey) {
         String clientId = env.getProperty(clientIdKey);
         if (clientId == null || clientId.isEmpty()) {
@@ -500,80 +493,103 @@ public class SpringConfigServer implements Server {
 
     @Override
     public OidcLoginProviderConfig getOidcConfigEGI() {
-        return makeOidcConfig(
-                CarminProperties.EGI_CLIENT_ID,
-                CarminProperties.EGI_CLIENT_SECRET,
-                CarminProperties.EGI_REDIRECT_URI,
-                CarminProperties.EGI_AUTHORIZATION_URI,
-                CarminProperties.EGI_TOKEN_URI,
-                CarminProperties.EGI_USER_INFO_URI,
-                CarminProperties.EGI_JWK_SET_URI
-        );
+        return makeOidcConfig(CarminProperties.EGI_CLIENT_ID, CarminProperties.EGI_CLIENT_SECRET,
+                CarminProperties.EGI_REDIRECT_URI, CarminProperties.EGI_AUTHORIZATION_URI,
+                CarminProperties.EGI_TOKEN_URI, CarminProperties.EGI_USER_INFO_URI, CarminProperties.EGI_JWK_SET_URI);
     }
 
     @Override
     public OidcLoginProviderConfig getOidcConfigLSLOGIN() {
-        return makeOidcConfig(
-                CarminProperties.LSLOGIN_CLIENT_ID,
-                CarminProperties.LSLOGIN_CLIENT_SECRET,
-                CarminProperties.LSLOGIN_REDIRECT_URI,
-                CarminProperties.LSLOGIN_AUTHORIZATION_URI,
-                CarminProperties.LSLOGIN_TOKEN_URI,
-                CarminProperties.LSLOGIN_USER_INFO_URI,
-                CarminProperties.LSLOGIN_JWK_SET_URI
-        );
+        return makeOidcConfig(CarminProperties.LSLOGIN_CLIENT_ID, CarminProperties.LSLOGIN_CLIENT_SECRET,
+                CarminProperties.LSLOGIN_REDIRECT_URI, CarminProperties.LSLOGIN_AUTHORIZATION_URI,
+                CarminProperties.LSLOGIN_TOKEN_URI, CarminProperties.LSLOGIN_USER_INFO_URI,
+                CarminProperties.LSLOGIN_JWK_SET_URI);
     }
 
     // vip-api level settings: these only apply to the /rest API, prefix them with "Carmin"
 
     @Override
-    public String[] getCarminCorsAuthorizedDomains() { return env.getRequiredProperty(CarminProperties.CORS_AUTHORIZED_DOMAINS, String[].class); }
+    public String[] getCarminCorsAuthorizedDomains() {
+        return env.getRequiredProperty(CarminProperties.CORS_AUTHORIZED_DOMAINS, String[].class);
+    }
 
     @Override
-    public String getCarminPlatformName() { return env.getRequiredProperty(CarminProperties.PLATFORM_NAME); }
+    public String getCarminPlatformName() {
+        return env.getRequiredProperty(CarminProperties.PLATFORM_NAME);
+    }
 
     @Override
-    public String getCarminPlatformDescription() { return env.getRequiredProperty(CarminProperties.PLATFORM_DESCRIPTION); }
+    public String getCarminPlatformDescription() {
+        return env.getRequiredProperty(CarminProperties.PLATFORM_DESCRIPTION);
+    }
 
     @Override
-    public String getCarminPlatformEmail() { return env.getRequiredProperty(CarminProperties.PLATFORM_EMAIL); }
+    public String getCarminPlatformEmail() {
+        return env.getRequiredProperty(CarminProperties.PLATFORM_EMAIL);
+    }
 
     @Override
-    public long getCarminDefaultLimitListExecution() { return env.getRequiredProperty(CarminProperties.DEFAULT_LIMIT_LIST_EXECUTION, Long.class); }
+    public long getCarminDefaultLimitListExecution() {
+        return env.getRequiredProperty(CarminProperties.DEFAULT_LIMIT_LIST_EXECUTION, Long.class);
+    }
 
     @Override
-    public String getCarminSupportedApiVersion() { return env.getRequiredProperty(CarminProperties.SUPPORTED_API_VERSION); }
+    public String getCarminSupportedApiVersion() {
+        return env.getRequiredProperty(CarminProperties.SUPPORTED_API_VERSION);
+    }
 
     @Override
-    public boolean getCarminApikeyGenerateNewEachTime() { return env.getRequiredProperty(CarminProperties.APIKEY_GENERATE_NEW_EACH_TIME, Boolean.class); }
+    public boolean getCarminApikeyGenerateNewEachTime() {
+        return env.getRequiredProperty(CarminProperties.APIKEY_GENERATE_NEW_EACH_TIME, Boolean.class);
+    }
 
     @Override
-    public String getCarminApiDirectoryMimeType() { return env.getRequiredProperty(CarminProperties.API_DIRECTORY_MIME_TYPE); }
+    public String getCarminApiDirectoryMimeType() {
+        return env.getRequiredProperty(CarminProperties.API_DIRECTORY_MIME_TYPE);
+    }
 
     @Override
-    public String getCarminApiDefaultMimeType() { return env.getRequiredProperty(CarminProperties.API_DEFAULT_MIME_TYPE); }
+    public String getCarminApiDefaultMimeType() {
+        return env.getRequiredProperty(CarminProperties.API_DEFAULT_MIME_TYPE);
+    }
 
     @Override
-    public int getCarminApiDownloadRetryInSeconds() { return env.getRequiredProperty(CarminProperties.API_DOWNLOAD_RETRY_IN_SECONDS, Integer.class); }
+    public int getCarminApiDownloadRetryInSeconds() {
+        return env.getRequiredProperty(CarminProperties.API_DOWNLOAD_RETRY_IN_SECONDS, Integer.class);
+    }
 
     @Override
-    public int getCarminApiDownloadTimeoutInSeconds() { return env.getRequiredProperty(CarminProperties.API_DOWNLOAD_TIMEOUT_IN_SECONDS, Integer.class); }
+    public int getCarminApiDownloadTimeoutInSeconds() {
+        return env.getRequiredProperty(CarminProperties.API_DOWNLOAD_TIMEOUT_IN_SECONDS, Integer.class);
+    }
 
     @Override
-    public long getCarminApiDataTransfertMaxSize() { return env.getRequiredProperty(CarminProperties.API_DATA_TRANSFERT_MAX_SIZE, Long.class); }
+    public long getCarminApiDataTransfertMaxSize() {
+        return env.getRequiredProperty(CarminProperties.API_DATA_TRANSFERT_MAX_SIZE, Long.class);
+    }
 
     @Override
-    public SupportedTransferProtocol[] getCarminSupportedTransferProtocols() { return env.getProperty(CarminProperties.SUPPORTED_TRANSFER_PROTOCOLS, SupportedTransferProtocol[].class); }
+    public SupportedTransferProtocol[] getCarminSupportedTransferProtocols() {
+        return env.getProperty(CarminProperties.SUPPORTED_TRANSFER_PROTOCOLS, SupportedTransferProtocol[].class);
+    }
 
     @Override
-    public Module[] getCarminSupportedModules() { return env.getProperty(CarminProperties.SUPPORTED_MODULES, Module[].class); }
+    public Module[] getCarminSupportedModules() {
+        return env.getProperty(CarminProperties.SUPPORTED_MODULES, Module[].class);
+    }
 
     @Override
-    public String[] getCarminUnsupportedMethods() { return env.getProperty(CarminProperties.UNSUPPORTED_METHODS, String[].class); }
+    public String[] getCarminUnsupportedMethods() {
+        return env.getProperty(CarminProperties.UNSUPPORTED_METHODS, String[].class);
+    }
 
     @Override
-    public String[] getCarminApiPipelineWhiteList() { return env.getProperty(CarminProperties.API_PIPELINE_WHITE_LIST, String[].class); }
+    public String[] getCarminApiPipelineWhiteList() {
+        return env.getProperty(CarminProperties.API_PIPELINE_WHITE_LIST, String[].class);
+    }
 
     @Override
-    public boolean isDevMode() { return env.getProperty(CoreConstants.LAB_DEV_MODE, boolean.class, false); }
+    public boolean isDevMode() {
+        return env.getProperty(CoreConstants.LAB_DEV_MODE, boolean.class, false);
+    }
 }

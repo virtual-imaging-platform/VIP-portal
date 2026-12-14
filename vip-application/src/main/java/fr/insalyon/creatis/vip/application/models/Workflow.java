@@ -28,9 +28,9 @@ public class Workflow implements IsSerializable {
     @NotBlank
     private String applicationVersion;
     private WorkflowStatus status;
-    private Map<String,WorkflowInput> inputs;
+    private Map<String, WorkflowInput> inputs;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    private Map<String,List<String>> outputs;
+    private Map<String, List<String>> outputs;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String userId;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
@@ -54,9 +54,8 @@ public class Workflow implements IsSerializable {
         this.applicationVersion = applicationVersion;
     }
 
-    public Workflow(String id, String workflowName, String applicationName, String applicationVersion,
-                    User user, String status, Date startDate, Date endDate,
-                    String engineEndpoint, String tags) {
+    public Workflow(String id, String workflowName, String applicationName, String applicationVersion, User user,
+            String status, Date startDate, Date endDate, String engineEndpoint, String tags) {
 
         this.id = id;
         this.workflowName = workflowName;
@@ -72,8 +71,7 @@ public class Workflow implements IsSerializable {
     }
 
     public Workflow(String id, String workflowName, String applicationName, String applicationVersion,
-                    String userFullName, String status, Date startDate, Date endDate,
-                    String engineEndpoint, String tags) {
+            String userFullName, String status, Date startDate, Date endDate, String engineEndpoint, String tags) {
 
         this.id = id;
         this.workflowName = workflowName;

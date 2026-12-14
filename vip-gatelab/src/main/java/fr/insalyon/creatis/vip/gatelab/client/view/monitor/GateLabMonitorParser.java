@@ -19,15 +19,11 @@ public class GateLabMonitorParser implements MonitorParserInterface {
     }
 
     @Override
-    public Layout.TabFactoryAndId getTab(
-        final String simulationId,
-        final String simulatioName,
-        final WorkflowStatus status,
-        final Date launchedDate) {
+    public Layout.TabFactoryAndId getTab(final String simulationId, final String simulatioName,
+            final WorkflowStatus status, final Date launchedDate) {
 
         return new Layout.TabFactoryAndId(
-            () -> new GateLabSimulationTab(
-                simulationId, simulatioName, status, launchedDate.toString()),
-            AbstractSimulationTab.tabIdFrom(simulationId));
+                () -> new GateLabSimulationTab(simulationId, simulatioName, status, launchedDate.toString()),
+                AbstractSimulationTab.tabIdFrom(simulationId));
     }
 }

@@ -169,9 +169,12 @@ public class WidgetUtil {
     /**
      * Adds a FormItem to a VIP Layout.
      *
-     * @param layout VIP Layout
-     * @param title Field title
-     * @param item Field object
+     * @param layout
+     *            VIP Layout
+     * @param title
+     *            Field title
+     * @param item
+     *            Field object
      */
     public static void addFieldToVIPLayout(Layout layout, String title, FormItem item) {
 
@@ -180,28 +183,32 @@ public class WidgetUtil {
     }
 
     /**
-     * Gets a ToolStrip configured to display an icon and a prompt, and to
-     * perform an action.
+     * Gets a ToolStrip configured to display an icon and a prompt, and to perform an action.
      *
-     * @param icon Icon to be displayed
-     * @param prompt Prompt message
-     * @param clickHandler Action to be performed
+     * @param icon
+     *            Icon to be displayed
+     * @param prompt
+     *            Prompt message
+     * @param clickHandler
+     *            Action to be performed
      * @return
      */
-    public static ToolStripButton getToolStripButton(String icon, String prompt,
-            ClickHandler clickHandler) {
+    public static ToolStripButton getToolStripButton(String icon, String prompt, ClickHandler clickHandler) {
 
         return getToolStripButton(null, icon, prompt, clickHandler);
     }
 
     /**
-     * Gets a ToolStrip configured to display a title, an icon and a prompt, and
-     * to perform an action.
+     * Gets a ToolStrip configured to display a title, an icon and a prompt, and to perform an action.
      *
-     * @param title Button title
-     * @param icon Button icon
-     * @param prompt Prompt message
-     * @param clickHandler Action to be performed
+     * @param title
+     *            Button title
+     * @param icon
+     *            Button icon
+     * @param prompt
+     *            Prompt message
+     * @param clickHandler
+     *            Action to be performed
      * @return
      */
     public static ToolStripButton getToolStripButton(String title, String icon, String prompt,
@@ -217,8 +224,10 @@ public class WidgetUtil {
     /**
      * Sets a toolstrip button to a loading state.
      *
-     * @param button Button object
-     * @param title Button title
+     * @param button
+     *            Button object
+     * @param title
+     *            Button title
      */
     public static void setLoadingToolStripButton(ToolStripButton button, String title) {
 
@@ -230,9 +239,12 @@ public class WidgetUtil {
     /**
      * Resets a toolstrip button to its initial state.
      *
-     * @param button Button object
-     * @param title Button title
-     * @param icon Button icon
+     * @param button
+     *            Button object
+     * @param title
+     *            Button title
+     * @param icon
+     *            Button icon
      */
     public static void resetToolStripButton(ToolStripButton button, String title, String icon) {
 
@@ -242,16 +254,17 @@ public class WidgetUtil {
     }
 
     /**
-     * Gets an IButton configured to display a title, an icon and perform an
-     * action.
+     * Gets an IButton configured to display a title, an icon and perform an action.
      *
-     * @param title Button title
-     * @param icon Button icon
-     * @param clickHandler Action to be performed
+     * @param title
+     *            Button title
+     * @param icon
+     *            Button icon
+     * @param clickHandler
+     *            Action to be performed
      * @return
      */
-    public static IButton getIButton(String title, String icon,
-            ClickHandler clickHandler) {
+    public static IButton getIButton(String title, String icon, ClickHandler clickHandler) {
 
         IButton button = new IButton(title);
         button.setIcon(icon);
@@ -263,8 +276,10 @@ public class WidgetUtil {
     /**
      * Sets a button to a loading state.
      *
-     * @param button Button object
-     * @param title Button title
+     * @param button
+     *            Button object
+     * @param title
+     *            Button title
      */
     public static void setLoadingIButton(IButton button, String title) {
 
@@ -276,9 +291,12 @@ public class WidgetUtil {
     /**
      * Resets a button to its initial state.
      *
-     * @param button Button object
-     * @param title Button title
-     * @param icon Button icon
+     * @param button
+     *            Button object
+     * @param title
+     *            Button title
+     * @param icon
+     *            Button icon
      */
     public static void resetIButton(IButton button, String title, String icon) {
 
@@ -289,11 +307,11 @@ public class WidgetUtil {
 
     /**
      * Gets a blank layout.
-     * 
-     * @return 
+     *
+     * @return
      */
     public static VLayout getBlankLayout() {
-        
+
         VLayout blankLayout = new VLayout();
         blankLayout.setWidth100();
         blankLayout.setHeight100();
@@ -310,7 +328,7 @@ public class WidgetUtil {
         button.setPrompt(prompt);
         button.setHeight(16);
         button.setWidth(16);
-    
+
         return button;
     }
 }

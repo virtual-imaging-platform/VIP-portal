@@ -1,7 +1,5 @@
 package fr.insalyon.creatis.vip.application.client.view.system.applications.app;
 
-import java.util.Map;
-
 import com.smartgwt.client.types.Overflow;
 import com.smartgwt.client.widgets.Label;
 import com.smartgwt.client.widgets.layout.HLayout;
@@ -12,6 +10,7 @@ import fr.insalyon.creatis.vip.application.client.view.system.applications.versi
 import fr.insalyon.creatis.vip.application.client.view.system.applications.version.VersionsLayout;
 import fr.insalyon.creatis.vip.core.client.view.common.AbstractManageTab;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
+import java.util.Map;
 
 public class ManageApplicationsTab extends AbstractManageTab {
 
@@ -24,7 +23,8 @@ public class ManageApplicationsTab extends AbstractManageTab {
 
     public ManageApplicationsTab(boolean onlyPublicApps) {
 
-        super(ApplicationConstants.ICON_APPLICATION, ApplicationConstants.APP_APPLICATION, ApplicationConstants.TAB_MANAGE_APPLICATION);
+        super(ApplicationConstants.ICON_APPLICATION, ApplicationConstants.APP_APPLICATION,
+                ApplicationConstants.TAB_MANAGE_APPLICATION);
 
         appsLayout = new ApplicationsLayout(onlyPublicApps);
 
@@ -37,7 +37,7 @@ public class ManageApplicationsTab extends AbstractManageTab {
         vLayout.addMember(infoAppText);
         vLayout.addMember(appLayout);
 
-        if( ! onlyPublicApps ) {
+        if (!onlyPublicApps) {
             editLayout = new EditApplicationLayout();
             versionsLayout = new VersionsLayout();
             editVersionLayout = new EditVersionLayout();
@@ -71,14 +71,14 @@ public class ManageApplicationsTab extends AbstractManageTab {
         editLayout.setApplication(name, owner, citation, note, groups);
     }
 
-    public void setVersion(String version, String descriptor, String doi, Map<String, String> settings, 
+    public void setVersion(String version, String descriptor, String doi, Map<String, String> settings,
             boolean isVisible, String source, String note, String[] resources) {
         editVersionLayout.setVersion(version, descriptor, isVisible, source, note, settings, resources);
         manageVersionLayout.setVersion(version, descriptor, doi);
     }
 
-    private void titleInfoApp(){
-        infoAppText = WidgetUtil.getLabel("<font size=\"3\"><b> This is a table containing " +
-                "all the applications that are publicly available on VIP.</b></font>", 20);
+    private void titleInfoApp() {
+        infoAppText = WidgetUtil.getLabel("<font size=\"3\"><b> This is a table containing "
+                + "all the applications that are publicly available on VIP.</b></font>", 20);
     }
 }

@@ -1,25 +1,16 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Lookup;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Lookup;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.vip.application.models.SimulationInput;
 import fr.insalyon.creatis.vip.application.server.business.simulation.parser.InputParser;
 import fr.insalyon.creatis.vip.application.server.dao.ApplicationInputDAO;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.datamanager.server.business.DataManagerBusiness;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Lookup;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -40,8 +31,7 @@ public class InputBusiness {
         return null;
     }
 
-    public SimulationInput getInputByUserAndName(
-            String email, String name, String appName) throws VipException {
+    public SimulationInput getInputByUserAndName(String email, String name, String appName) throws VipException {
         try {
             return applicationInputDAO.getInputByNameUserApp(email, name, appName);
         } catch (DAOException ex) {
@@ -49,18 +39,15 @@ public class InputBusiness {
         }
     }
 
-    public void addSimulationInput(String email, SimulationInput simulationInput)
-            throws VipException {
+    public void addSimulationInput(String email, SimulationInput simulationInput) throws VipException {
         try {
             applicationInputDAO.addSimulationInput(email, simulationInput);
         } catch (DAOException ex) {
             throw new VipException(ex);
         }
-    } 
+    }
 
-    public void updateSimulationInput(
-            String email, SimulationInput simulationInput)
-            throws VipException {
+    public void updateSimulationInput(String email, SimulationInput simulationInput) throws VipException {
         try {
             applicationInputDAO.updateSimulationInput(email, simulationInput);
         } catch (DAOException ex) {
@@ -68,8 +55,7 @@ public class InputBusiness {
         }
     }
 
-    public void saveSimulationInputAsExample(SimulationInput simulationInput)
-            throws VipException {
+    public void saveSimulationInputAsExample(SimulationInput simulationInput) throws VipException {
         try {
             applicationInputDAO.saveSimulationInputAsExample(simulationInput);
         } catch (DAOException ex) {
@@ -77,9 +63,7 @@ public class InputBusiness {
         }
     }
 
-    public void removeSimulationInput(
-            String email, String inputName, String applicationName)
-            throws VipException {
+    public void removeSimulationInput(String email, String inputName, String applicationName) throws VipException {
         try {
             applicationInputDAO.removeSimulationInput(email, inputName, applicationName);
         } catch (DAOException ex) {
@@ -87,8 +71,7 @@ public class InputBusiness {
         }
     }
 
-    public void removeSimulationInputExample(
-            String inputName, String applicationName) throws VipException {
+    public void removeSimulationInputExample(String inputName, String applicationName) throws VipException {
         try {
             applicationInputDAO.removeSimulationInputExample(inputName, applicationName);
         } catch (DAOException ex) {
@@ -96,8 +79,7 @@ public class InputBusiness {
         }
     }
 
-    public List<SimulationInput> getSimulationInputByUser(String email)
-            throws VipException {
+    public List<SimulationInput> getSimulationInputByUser(String email) throws VipException {
         try {
             return applicationInputDAO.getSimulationInputByUser(email);
         } catch (DAOException ex) {
@@ -105,8 +87,7 @@ public class InputBusiness {
         }
     }
 
-    public List<SimulationInput> getSimulationInputExamples(
-            String applicationName) throws VipException {
+    public List<SimulationInput> getSimulationInputExamples(String applicationName) throws VipException {
         try {
             return applicationInputDAO.getSimulationInputExamples(applicationName);
         } catch (DAOException ex) {

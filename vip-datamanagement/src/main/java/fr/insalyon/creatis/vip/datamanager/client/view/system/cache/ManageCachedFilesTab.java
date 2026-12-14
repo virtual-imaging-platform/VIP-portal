@@ -71,8 +71,7 @@ public class ManageCachedFilesTab extends AbstractManageTab {
                 event.cancel();
                 if (event.getColNum() != 0) {
                     ListGridRecord record = event.getRecord();
-                    new ManageCachedFilesContextMenu(modal,
-                            (CachedFileRecord) record).showContextMenu();
+                    new ManageCachedFilesContextMenu(modal, (CachedFileRecord) record).showContextMenu();
                 }
             }
         });
@@ -92,8 +91,7 @@ public class ManageCachedFilesTab extends AbstractManageTab {
             public void onSuccess(List<DMCachedFile> result) {
                 List<CachedFileRecord> dataList = new ArrayList<CachedFileRecord>();
                 for (DMCachedFile cf : result) {
-                    dataList.add(new CachedFileRecord(cf.getPath(),
-                            cf.getName(), cf.getSize(), cf.getFrequency(),
+                    dataList.add(new CachedFileRecord(cf.getPath(), cf.getName(), cf.getSize(), cf.getFrequency(),
                             cf.getLastUsage()));
                 }
                 grid.setData(dataList.toArray(new CachedFileRecord[]{}));

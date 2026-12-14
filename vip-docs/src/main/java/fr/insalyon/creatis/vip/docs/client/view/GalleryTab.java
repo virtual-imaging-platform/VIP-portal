@@ -13,18 +13,17 @@ import com.smartgwt.client.widgets.tab.Tab;
 public class GalleryTab extends Tab {
 
     public GalleryTab() {
-        
-        this.setTitle(Canvas.imgHTML(DocsConstants.ICON_GALLERY) + " " + 
-                DocsConstants.APP_GALLERY);
+
+        this.setTitle(Canvas.imgHTML(DocsConstants.ICON_GALLERY) + " " + DocsConstants.APP_GALLERY);
         this.setID(DocsConstants.TAB_GALLERY);
         this.setCanClose(true);
-        
+
         HTMLPane pane = new HTMLPane();
         pane.setOverflow(Overflow.AUTO);
         pane.setStyleName("defaultBorder");
         pane.setContentsURL("gallery/index.html");
         pane.setContentsType(ContentsType.PAGE);
-        
+
         this.setPane(pane);
     }
 }

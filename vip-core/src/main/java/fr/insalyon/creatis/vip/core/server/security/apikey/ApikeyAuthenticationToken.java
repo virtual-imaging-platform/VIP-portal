@@ -8,8 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 /**
  *
- * Used to store the apikey
- * Does not contain user info, because we dont know it at first
+ * Used to store the apikey Does not contain user info, because we dont know it at first
  */
 public class ApikeyAuthenticationToken extends AbstractAuthenticationToken {
 

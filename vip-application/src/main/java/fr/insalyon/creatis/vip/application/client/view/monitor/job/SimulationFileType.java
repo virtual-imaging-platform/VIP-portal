@@ -6,9 +6,5 @@ package fr.insalyon.creatis.vip.application.client.view.monitor.job;
  */
 public enum SimulationFileType {
 
-    OutputFile,
-    ErrorFile,
-    ApplicationOutputFile,
-    ApplicationErrorFile,
-    ScriptFile
+    OutputFile, ErrorFile, ApplicationOutputFile, ApplicationErrorFile, ScriptFile
 }

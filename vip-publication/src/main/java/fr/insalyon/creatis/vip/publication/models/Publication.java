@@ -3,10 +3,9 @@ package fr.insalyon.creatis.vip.publication.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.google.gwt.user.client.rpc.IsSerializable;
+import fr.insalyon.creatis.vip.core.server.inter.DataViews;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
-import fr.insalyon.creatis.vip.core.server.inter.DataViews;
 
 /**
  *
@@ -14,7 +13,6 @@ import fr.insalyon.creatis.vip.core.server.inter.DataViews;
  */
 @JsonView(DataViews.User.class)
 public class Publication implements IsSerializable {
-    
 
     private Long id;
     @NotBlank
@@ -35,9 +33,9 @@ public class Publication implements IsSerializable {
 
     public Publication() {
     }
-    
 
-    public Publication(Long id, String title, String date, String doi, String authors, PublicationType type, String typeName, String vipAuthor, String vipApplication) {
+    public Publication(Long id, String title, String date, String doi, String authors, PublicationType type,
+            String typeName, String vipAuthor, String vipApplication) {
         this.id = id;
         this.title = title;
         this.date = date;
@@ -48,30 +46,33 @@ public class Publication implements IsSerializable {
         this.vipAuthor = vipAuthor;
         this.vipApplication = vipApplication;
     }
-    
-    public Publication( Long id,String title, String date, String doi, String authors, String type, String typeName, String vipApplication) {
-        this.id=id;
+
+    public Publication(Long id, String title, String date, String doi, String authors, String type, String typeName,
+            String vipApplication) {
+        this.id = id;
         this.title = title;
         this.date = date;
         this.doi = doi;
         this.authors = authors;
         this.type = PublicationType.fromValue(type);
         this.typeName = typeName;
-        this.vipApplication = vipApplication;
-    }
-    
-    public Publication(String title, String date, String doi, String authors, String type, String typeName,String vipAuthor, String vipApplication) {
-        this.title = title;
-        this.date = date;
-        this.doi = doi;
-        this.authors = authors;
-        this.type = PublicationType.fromValue(type);
-        this.typeName = typeName;
-        this.vipAuthor=vipAuthor;
         this.vipApplication = vipApplication;
     }
 
-    public Publication(Long id, String title, String date, String doi, String authors, PublicationType type, String typeName, String vipApplication) {
+    public Publication(String title, String date, String doi, String authors, String type, String typeName,
+            String vipAuthor, String vipApplication) {
+        this.title = title;
+        this.date = date;
+        this.doi = doi;
+        this.authors = authors;
+        this.type = PublicationType.fromValue(type);
+        this.typeName = typeName;
+        this.vipAuthor = vipAuthor;
+        this.vipApplication = vipApplication;
+    }
+
+    public Publication(Long id, String title, String date, String doi, String authors, PublicationType type,
+            String typeName, String vipApplication) {
         this.id = id;
         this.title = title;
         this.date = date;
@@ -82,7 +83,8 @@ public class Publication implements IsSerializable {
         this.vipApplication = vipApplication;
     }
 
-    public Publication(String title, String date, String doi, String authors, PublicationType type, String typeName, String vipAuthor, String vipApplication) {
+    public Publication(String title, String date, String doi, String authors, PublicationType type, String typeName,
+            String vipAuthor, String vipApplication) {
         this.title = title;
         this.date = date;
         this.doi = doi;
@@ -172,7 +174,5 @@ public class Publication implements IsSerializable {
     public void setVipApplication(String vipApplication) {
         this.vipApplication = vipApplication;
     }
-
-
 
 }

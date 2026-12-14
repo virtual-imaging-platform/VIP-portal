@@ -1,15 +1,15 @@
 package fr.insalyon.creatis.vip.core.models;
 
+import com.google.gwt.user.client.rpc.IsSerializable;
 import java.util.Objects;
 
-import com.google.gwt.user.client.rpc.IsSerializable;
-
-public class Pair<A,B> implements IsSerializable {
+public class Pair<A, B> implements IsSerializable {
 
     private A first;
     private B second;
 
-    public Pair() {}
+    public Pair() {
+    }
 
     public Pair(final A first, final B second) {
         this.first = first;
@@ -26,13 +26,14 @@ public class Pair<A,B> implements IsSerializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
 
-        Pair<?,?> that = (Pair<?,?>) o;
+        Pair<?, ?> that = (Pair<?, ?>) o;
 
-        return Objects.equals(first, that.first) &&
-               Objects.equals(second, that.second);
+        return Objects.equals(first, that.first) && Objects.equals(second, that.second);
     }
 
     @Override

@@ -8,7 +8,8 @@ public class StorageDownloadRequest {
 
     private String path;
 
-    public StorageDownloadRequest() {}
+    public StorageDownloadRequest() {
+    }
 
     public StorageDownloadRequest(String path) {
         this.path = path;

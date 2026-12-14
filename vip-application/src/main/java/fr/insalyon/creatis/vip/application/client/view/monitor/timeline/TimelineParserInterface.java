@@ -11,7 +11,6 @@ public interface TimelineParserInterface {
 
     public boolean parse(String applicationName);
 
-    public SimulationBoxLayout getLayout(String id, String name, String applicationName,
-                                         String applicationVersion, String applicationClass, String user,
-                                         WorkflowStatus status, Date launchedDate);
+    public SimulationBoxLayout getLayout(String id, String name, String applicationName, String applicationVersion,
+            String applicationClass, String user, WorkflowStatus status, Date launchedDate);
 }

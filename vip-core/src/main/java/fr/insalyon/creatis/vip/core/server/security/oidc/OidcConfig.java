@@ -1,5 +1,9 @@
 package fr.insalyon.creatis.vip.core.server.security.oidc;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.server.business.Server;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
@@ -7,18 +11,11 @@ import java.net.URISyntaxException;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.server.business.Server;
 
 /* OidcConfig : defines the list of OIDC bearer token providers,
  * i.e. things that provide a way to generate and validate bearer tokens for authentication on VIP API.
@@ -55,7 +52,8 @@ public class OidcConfig {
             // IOException in getFile() (can't read file), JsonProcessingException in readTree() (bad JSON),
             // URISyntaxException in URI() (bad URL syntax), NullPointerException in get().asText() (missing JSON key),
             // and probably more...
-            // As long as isOIDCActive(), we do not try to handle them: just let them bubble up, causing a boot-time error.
+            // As long as isOIDCActive(), we do not try to handle them: just let them bubble up, causing a boot-time
+            // error.
             final String basename = "vip-oidc.json";
 
             // Read and parse vip-oidc.json file into a list of OIDC servers.
@@ -65,12 +63,16 @@ public class OidcConfig {
             // A note on Keycloak vs OIDC: Keycloak is a specific server software, providing an implementation of OIDC.
             // In order to favor future compatibility with other OIDC implementations, things that are Keycloak-specific
             // should be explicitly documented as such:
-            // - A Keycloak URL is typically https://hostname/realms/<realmName>. The concept of "realm" is Keycloak-specific.
-            // - Spring OIDC does an HTTP GET on <url>/.well-known/openid-configuration to get the various OIDC endpoints.
-            //   Since our base url can be anything and does not explicitly involve realms, this is generic OIDC.
+            // - A Keycloak URL is typically https://hostname/realms/<realmName>. The concept of "realm" is
+            // Keycloak-specific.
+            // - Spring OIDC does an HTTP GET on <url>/.well-known/openid-configuration to get the various OIDC
+            // endpoints.
+            // Since our base url can be anything and does not explicitly involve realms, this is generic OIDC.
             // - How roles are encoded in the JWT, and the concept of "resource", is Keycloak-specific.
-            // So, currently, our only Keycloak-specific behaviour is how roles are mapped in OIDCResolver.parseAuthorities().
-            // Adding a new "type" field in the OidcServer object, which defaults to type=keycloak and conditions how roles are mapped,
+            // So, currently, our only Keycloak-specific behaviour is how roles are mapped in
+            // OIDCResolver.parseAuthorities().
+            // Adding a new "type" field in the OidcServer object, which defaults to type=keycloak and conditions how
+            // roles are mapped,
             // would allow to extend compatibility with other OIDC servers.
             File file = vipConfigFolder.getFile().toPath().resolve(basename).toFile();
             ObjectMapper mapper = new ObjectMapper();

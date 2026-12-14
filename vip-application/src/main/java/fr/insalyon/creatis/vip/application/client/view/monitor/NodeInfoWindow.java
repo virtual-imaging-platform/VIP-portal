@@ -40,27 +40,20 @@ public class NodeInfoWindow extends AbstractPropertyWindow {
             public void onSuccess(Node result) {
                 PropertyRecord[] data;
                 if (result != null) {
-                    data = new PropertyRecord[]{
-                        new PropertyRecord("Site Name", result.getSite()),
-                        new PropertyRecord("Node Name", result.getNode_name()),
-                        new PropertyRecord("Numbers of CPUs", result.getNcpus() + ""),
-                        new PropertyRecord("CPU Model Name", result.getCpu_model_name()),
-                        new PropertyRecord("CPU Mhz", result.getCpu_mhz() + ""),
-                        new PropertyRecord("CPU Cache Size", (result.getCpu_cache_size() / 1024) + " MB"),
-                        new PropertyRecord("CPU Bogomips", result.getCpu_bogomips() + ""),
-                        new PropertyRecord("Total Memory", (result.getMem_total() / 1024 / 1024) + " GB")
-                    };
+                    data = new PropertyRecord[]{new PropertyRecord("Site Name", result.getSite()),
+                            new PropertyRecord("Node Name", result.getNode_name()),
+                            new PropertyRecord("Numbers of CPUs", result.getNcpus() + ""),
+                            new PropertyRecord("CPU Model Name", result.getCpu_model_name()),
+                            new PropertyRecord("CPU Mhz", result.getCpu_mhz() + ""),
+                            new PropertyRecord("CPU Cache Size", (result.getCpu_cache_size() / 1024) + " MB"),
+                            new PropertyRecord("CPU Bogomips", result.getCpu_bogomips() + ""),
+                            new PropertyRecord("Total Memory", (result.getMem_total() / 1024 / 1024) + " GB")};
                 } else {
-                    data = new PropertyRecord[]{
-                        new PropertyRecord("Site Name", ""),
-                        new PropertyRecord("Node Name", ""),
-                        new PropertyRecord("Numbers of CPUs", ""),
-                        new PropertyRecord("CPU Model Name", ""),
-                        new PropertyRecord("CPU Mhz", ""),
-                        new PropertyRecord("CPU Cache Size", ""),
-                        new PropertyRecord("CPU Bogomips", ""),
-                        new PropertyRecord("Total Memory", "")
-                    };
+                    data = new PropertyRecord[]{new PropertyRecord("Site Name", ""),
+                            new PropertyRecord("Node Name", ""), new PropertyRecord("Numbers of CPUs", ""),
+                            new PropertyRecord("CPU Model Name", ""), new PropertyRecord("CPU Mhz", ""),
+                            new PropertyRecord("CPU Cache Size", ""), new PropertyRecord("CPU Bogomips", ""),
+                            new PropertyRecord("Total Memory", "")};
                 }
                 grid.setData(data);
             }

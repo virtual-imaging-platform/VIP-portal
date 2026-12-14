@@ -28,23 +28,23 @@ public abstract class AbstractChart {
         this.grid = grid;
         this.rowData = new StringBuilder();
     }
-    
+
     /**
-     * 
-     * @param values 
+     *
+     * @param values
      */
     protected void addRowData(String values) {
-        
+
         rowData.append(values.replaceAll("##", ","));
         rowData.append("\n");
     }
-    
+
     /**
-     * 
-     * @return 
+     *
+     * @return
      */
     protected Img getRowDataImg() {
-        
+
         Img img = new Img(ApplicationConstants.APP_IMG_SIMULATION_OUT);
         img.setWidth(48);
         img.setHeight(48);
@@ -54,11 +54,11 @@ public abstract class AbstractChart {
 
             @Override
             public void onClick(ClickEvent event) {
-                
+
                 new ViewerWindow("Row Data", "", rowData.toString()).show();
             }
         });
-        
+
         return img;
     }
 }

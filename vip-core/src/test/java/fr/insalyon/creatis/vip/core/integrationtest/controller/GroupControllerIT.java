@@ -8,12 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
-
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
@@ -21,6 +15,11 @@ import fr.insalyon.creatis.vip.core.integrationtest.BaseInternalApiSpringIT;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.dao.UsersGroupsDAO;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 
 public class GroupControllerIT extends BaseInternalApiSpringIT {
 
@@ -46,30 +45,21 @@ public class GroupControllerIT extends BaseInternalApiSpringIT {
         Group group = new Group("test");
 
         // basic user (=forbidden);
-        mockMvc.perform(post("/internal/groups")
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(group)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(post("/internal/groups").with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(group))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // developer (=forbidden)
-        mockMvc.perform(post("/internal/groups")
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(group)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(post("/internal/groups").with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(group))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // admin (=ok)
-        mockMvc.perform(post("/internal/groups")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(group)))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/internal/groups").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(group))).andExpect(status().isOk());
     }
 
     @Test
@@ -77,44 +67,31 @@ public class GroupControllerIT extends BaseInternalApiSpringIT {
         Group group = new Group("test");
 
         // create first
-        mockMvc.perform(post("/internal/groups")
-                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(group)))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/internal/groups").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(group))).andExpect(status().isOk());
 
         // basic user (=forbidden);
-        mockMvc.perform(put("/internal/groups/" + group.getName())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(group)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(put("/internal/groups/" + group.getName()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(group))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // developer (=forbidden)
-        mockMvc.perform(put("/internal/groups/" + group.getName())
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(group)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(put("/internal/groups/" + group.getName()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(group))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // admin (=ok)
-        mockMvc.perform(put("/internal/groups/" + group.getName())
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(group)))
-                .andExpect(status().isOk());
+        mockMvc.perform(put("/internal/groups/" + group.getName()).with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(group))).andExpect(status().isOk());
 
         // admin but not matching
-        mockMvc.perform(put("/internal/groups/random")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(group)))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(put("/internal/groups/random").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(group))).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.BAD_INPUT_FIELD.getCode()));
     }
 
@@ -123,35 +100,27 @@ public class GroupControllerIT extends BaseInternalApiSpringIT {
         Group group = new Group("test");
 
         // create first
-        mockMvc.perform(post("/internal/groups")
-                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(group)))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/internal/groups").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(group))).andExpect(status().isOk());
 
         // basic user (=forbidden);
-        mockMvc.perform(delete("/internal/groups/" + group.getName())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(delete("/internal/groups/" + group.getName()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // developer (=forbidden)
-        mockMvc.perform(delete("/internal/groups/" + group.getName())
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(delete("/internal/groups/" + group.getName()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // admin (=ok)
-        mockMvc.perform(delete("/internal/groups/" + group.getName())
-                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk());
+        mockMvc.perform(delete("/internal/groups/" + group.getName()).with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk());
 
         // admin but not existing existing
-        mockMvc.perform(delete("/internal/groups/" + group.getName())
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is4xxClientError())
+        mockMvc.perform(delete("/internal/groups/" + group.getName()).with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.NOT_FOUND.getCode()));
     }
 
@@ -177,30 +146,21 @@ public class GroupControllerIT extends BaseInternalApiSpringIT {
         usersGroupsDAO.add(developperUser.getEmail(), group2.getName(), GROUP_ROLE.User);
 
         // basic user
-        mockMvc.perform(get("/internal/groups")
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(3))
-                .andExpect(jsonPath("$.data[*].name")
+        mockMvc.perform(get("/internal/groups").with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(3)).andExpect(jsonPath("$.data[*].name")
                         .value(containsInAnyOrder(group.getName(), group2.getName(), auto.getName())));
 
         // developer
-        mockMvc.perform(get("/internal/groups")
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(3))
-                .andExpect(jsonPath("$.data[*].name")
+        mockMvc.perform(get("/internal/groups").with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(3)).andExpect(jsonPath("$.data[*].name")
                         .value(containsInAnyOrder(group.getName(), group2.getName(), auto.getName())));
 
         // admin
-        mockMvc.perform(get("/internal/groups")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(3))
-                .andExpect(jsonPath("$.data[*].name")
+        mockMvc.perform(get("/internal/groups").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(3)).andExpect(jsonPath("$.data[*].name")
                         .value(containsInAnyOrder(group.getName(), group2.getName(), auto.getName())));
     }
 }

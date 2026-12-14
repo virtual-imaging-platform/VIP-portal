@@ -1,11 +1,17 @@
 package fr.insalyon.creatis.vip.datamanager.server.controller;
 
+import com.fasterxml.jackson.annotation.JsonView;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.server.inter.DataViews;
+import fr.insalyon.creatis.vip.datamanager.models.Data;
+import fr.insalyon.creatis.vip.datamanager.models.DataManagementError;
+import fr.insalyon.creatis.vip.datamanager.models.PoolOperation;
+import fr.insalyon.creatis.vip.datamanager.models.StorageDownloadRequest;
+import fr.insalyon.creatis.vip.datamanager.server.business.StorageBusiness;
+import jakarta.validation.constraints.NotNull;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.List;
-
-import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,16 +24,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import com.fasterxml.jackson.annotation.JsonView;
-
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.server.inter.DataViews;
-import fr.insalyon.creatis.vip.datamanager.models.Data;
-import fr.insalyon.creatis.vip.datamanager.models.DataManagementError;
-import fr.insalyon.creatis.vip.datamanager.models.PoolOperation;
-import fr.insalyon.creatis.vip.datamanager.models.StorageDownloadRequest;
-import fr.insalyon.creatis.vip.datamanager.server.business.StorageBusiness;
 
 @RestController
 @RequestMapping("/storage")
@@ -42,8 +38,7 @@ public class StorageController {
     }
 
     @GetMapping(value = {"/directories", "/directories/{*path}"})
-    public List<Data> listDirectory(
-            @PathVariable(required = false) String path,
+    public List<Data> listDirectory(@PathVariable(required = false) String path,
             @RequestParam(defaultValue = "false") boolean refresh) throws VipException {
         // TODO : handle refresh
         String resolvedPath = resolveStoragePath(path);
@@ -67,8 +62,7 @@ public class StorageController {
     @JsonView(DataViews.User.class)
     @PostMapping(value = "/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public PoolOperation uploadFile(
-            @RequestPart("file") MultipartFile file,
+    public PoolOperation uploadFile(@RequestPart("file") MultipartFile file,
             @RequestPart("destination") String destination) throws VipException {
         String resolvedPath = resolveStoragePath(destination);
         if (file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()) {
@@ -76,9 +70,7 @@ public class StorageController {
         }
 
         try {
-            String operationId = storageBusiness.submitUploadFromInputStream(
-                    destination,
-                    file.getOriginalFilename(),
+            String operationId = storageBusiness.submitUploadFromInputStream(destination, file.getOriginalFilename(),
                     file.getInputStream());
             return new PoolOperation(operationId, PoolOperation.Status.Queued);
         } catch (IOException e) {
@@ -96,12 +88,10 @@ public class StorageController {
     @JsonView(DataViews.User.class)
     @PostMapping(value = "/downloads")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public PoolOperation submitDownload(
-            @RequestBody @NotNull StorageDownloadRequest request) throws VipException {
+    public PoolOperation submitDownload(@RequestBody @NotNull StorageDownloadRequest request) throws VipException {
         if (request == null || request.getPath() == null || request.getPath().isBlank()) {
             logger.info("null or empty path provided in StorageController");
-            throw new VipException(DataManagementError.INVALID_STORAGE_PATH,
-                    request == null ? null : request.getPath(),
+            throw new VipException(DataManagementError.INVALID_STORAGE_PATH, request == null ? null : request.getPath(),
                     "must start with '/vip");
         }
 
@@ -120,13 +110,9 @@ public class StorageController {
         File file = storageBusiness.getDownloadFileIfReady(operationId);
 
         Resource resource = new FileSystemResource(file);
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                        ContentDisposition.attachment()
-                                .filename(file.getName())
-                                .build()
-                                .toString())
+                        ContentDisposition.attachment().filename(file.getName()).build().toString())
                 .body(resource);
     }
 

@@ -30,30 +30,31 @@ public interface SocialService extends RemoteService {
             return instance;
         }
     }
-    
+
     public List<Message> getMessagesByUser(Date startDate) throws SocialException;
-    
+
     public List<Message> getSentMessagesByUser(Date startDate) throws SocialException;
-    
+
     public List<GroupMessage> getGroupMessages(String groupName, Date startDate) throws SocialException;
-    
+
     public void markMessageAsRead(long id) throws SocialException;
-    
+
     public void removeMessage(long id) throws SocialException;
-    
+
     public void removeMessageByReceiver(long id) throws SocialException;
-    
+
     public void removeGroupMessage(long id) throws SocialException;
-    
+
     public List<User> getUsers() throws SocialException;
-    
+
     public void sendMessage(String[] recipients, String subject, String message) throws SocialException;
 
     public void sendMessageWithSupportCopy(String[] recipients, String subject, String message) throws SocialException;
 
-    public void sendMessageToVipSupport( String subject, String message,List<String> workflowID,List<String> simulationNames)throws SocialException;
-    
+    public void sendMessageToVipSupport(String subject, String message, List<String> workflowID,
+            List<String> simulationNames) throws SocialException;
+
     public void sendGroupMessage(String groupName, String subject, String message) throws SocialException;
-    
+
     public int verifyMessages() throws SocialException;
 }

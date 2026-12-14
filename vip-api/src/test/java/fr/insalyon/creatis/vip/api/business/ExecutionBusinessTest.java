@@ -3,20 +3,17 @@ package fr.insalyon.creatis.vip.api.business;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.function.Supplier;
-
-import fr.insalyon.creatis.vip.application.models.Workflow;
-import fr.insalyon.creatis.vip.application.server.business.ListWorkflowsBusiness;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-
 import fr.insalyon.creatis.vip.api.exception.ApiError;
 import fr.insalyon.creatis.vip.application.client.view.monitor.WorkflowStatus;
+import fr.insalyon.creatis.vip.application.models.Workflow;
+import fr.insalyon.creatis.vip.application.server.business.ListWorkflowsBusiness;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 public class ExecutionBusinessTest {
 
@@ -39,9 +36,7 @@ public class ExecutionBusinessTest {
         Workflow workflow = prepareRunningSimulation(EXEC_ID, 1); // choose a different user
         ListWorkflowsBusiness mockedWb = prepareMockedWorkflowBusiness(EXEC_ID, workflow);
         ExecutionBusiness sut = new ExecutionBusiness(userSupplier, null, null, null, mockedWb, null, null, null);
-        VipException vipException = assertThrows(VipException.class,
-            () -> sut.checkIfUserCanAccessExecution(EXEC_ID)
-        );
+        VipException vipException = assertThrows(VipException.class, () -> sut.checkIfUserCanAccessExecution(EXEC_ID));
         assertEquals("Error : Permission denied (Error code 9000)", vipException.getMessage());
     }
 
@@ -57,13 +52,13 @@ public class ExecutionBusinessTest {
     @Test
     public void checkErrorWhenAccessingACleanedExecution() throws Exception {
         Supplier<User> userSupplier = () -> prepareTestUser(0, false);
-        Workflow workflow = prepareSimulation(EXEC_ID, WorkflowStatus.Cleaned, 0); // the creator of the execution is the same user
+        Workflow workflow = prepareSimulation(EXEC_ID, WorkflowStatus.Cleaned, 0); // the creator of the execution is
+                                                                                   // the same user
         ListWorkflowsBusiness mockedWb = prepareMockedWorkflowBusiness(EXEC_ID, workflow);
         ExecutionBusiness sut = new ExecutionBusiness(userSupplier, null, null, null, mockedWb, null, null, null);
         VipException ex = Assertions.assertThrows(VipException.class, () -> sut.getExecution(EXEC_ID, false));
         Assertions.assertEquals(ApiError.INVALID_EXECUTION_ID.getCode(), ex.getVipErrorCode());
     }
-
 
     // UTILS to be externalized later
 
@@ -78,20 +73,10 @@ public class ExecutionBusinessTest {
 
     private Workflow prepareSimulation(String exedId, WorkflowStatus status, int userIndex) {
         User creator = prepareTestUser(userIndex, false);
-        
-        return new Workflow(
-                exedId,
-                "simuName",
-                "appName",
-                "1.0",
-                creator.getFullName(),
-                status.toString(),
-                new java.util.Date(),
-                null,
-                "engine",
-                null
-            );
-                
+
+        return new Workflow(exedId, "simuName", "appName", "1.0", creator.getFullName(), status.toString(),
+                new java.util.Date(), null, "engine", null);
+
     }
 
     private ListWorkflowsBusiness prepareMockedWorkflowBusiness(String execId, Workflow simu) throws Exception {

@@ -13,8 +13,7 @@ public class BoutiquesOutputFile implements IsSerializable {
     private boolean optional;
     private String commandLineFlag;
     private String pathTemplateStrippedExtensionsString;
-    
-   
+
     public String getId() {
         return id;
     }
@@ -48,8 +47,8 @@ public class BoutiquesOutputFile implements IsSerializable {
     }
 
     public String getPathTemplateStrippedExtensionsString() {
-	    return pathTemplateStrippedExtensionsString;
-	}
+        return pathTemplateStrippedExtensionsString;
+    }
 
     public void setId(String id) {
         this.id = id;
@@ -83,7 +82,7 @@ public class BoutiquesOutputFile implements IsSerializable {
         this.commandLineFlag = commandLineFlag;
     }
 
-        public void setPathTemplateStrippedExtensionsString(String pathTemplateStrippedExtensionsString) {
-	    this.pathTemplateStrippedExtensionsString = pathTemplateStrippedExtensionsString;
-	}
+    public void setPathTemplateStrippedExtensionsString(String pathTemplateStrippedExtensionsString) {
+        this.pathTemplateStrippedExtensionsString = pathTemplateStrippedExtensionsString;
+    }
 }

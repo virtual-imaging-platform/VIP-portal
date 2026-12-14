@@ -1,12 +1,5 @@
 package fr.insalyon.creatis.vip.application.client.view.system.tags;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.ListGridFieldType;
 import com.smartgwt.client.types.Overflow;
@@ -22,7 +15,6 @@ import com.smartgwt.client.widgets.grid.events.CellDoubleClickEvent;
 import com.smartgwt.client.widgets.grid.events.CellDoubleClickHandler;
 import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.VLayout;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationService;
 import fr.insalyon.creatis.vip.application.models.Tag;
@@ -33,7 +25,12 @@ import fr.insalyon.creatis.vip.core.client.view.common.ToolstripLayout;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
 import fr.insalyon.creatis.vip.core.models.Pair;
-
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class TagLayout extends VLayout {
     private ModalWindow modal;
@@ -102,11 +99,8 @@ public class TagLayout extends VLayout {
         grid.setShowEmptyMessage(true);
         grid.setShowRowNumbers(true);
         grid.setEmptyMessage("<br>No data available.");
-        grid.setFields(
-                new ListGridField("key", "Key"),
-                new ListGridField("value", "Value"),
-                new ListGridField("type", "Type"),
-                new ListGridField("appVersions", "AppVersions"),
+        grid.setFields(new ListGridField("key", "Key"), new ListGridField("value", "Value"),
+                new ListGridField("type", "Type"), new ListGridField("appVersions", "AppVersions"),
                 new ListGridField("visible", "Visible").setType(ListGridFieldType.BOOLEAN),
                 new ListGridField("boutiques", "Boutiques").setType(ListGridFieldType.BOOLEAN));
         grid.setSortField("name");
@@ -139,7 +133,7 @@ public class TagLayout extends VLayout {
                     Pair<String, String> keyValue = new Pair<>(tag.getKey(), tag.getValue());
                     String appVersion = tag.getApplication() + " (" + tag.getVersion() + ")";
 
-                    if ( ! tagsAppsVersions.containsKey(keyValue)) {
+                    if (!tagsAppsVersions.containsKey(keyValue)) {
                         tagsAppsVersions.put(keyValue, new Pair<>(tag, new HashSet<>()));
                     }
                     tagsAppsVersions.get(keyValue).getSecond().add(appVersion);
@@ -155,22 +149,17 @@ public class TagLayout extends VLayout {
     }
 
     private void edit(ListGridRecord record) {
-        ManageTagsTab tagsTab = (ManageTagsTab) Layout.getInstance().
-            getTab(ApplicationConstants.TAB_MANAGE_TAG);
+        ManageTagsTab tagsTab = (ManageTagsTab) Layout.getInstance().getTab(ApplicationConstants.TAB_MANAGE_TAG);
         Pair<Tag, String[]> data = tagFromRecord(record);
 
         tagsTab.setTag(data.getFirst(), data.getSecond());
     }
 
     private Pair<Tag, String[]> tagFromRecord(ListGridRecord record) {
-        return new Pair<>(new Tag(
-                record.getAttributeAsString("key"),
-                record.getAttributeAsString("value"),
-                Tag.ValueType.valueOf(record.getAttributeAsString("type").toUpperCase()),
-                null,
-                null,
-                record.getAttributeAsBoolean("visible"),
-                record.getAttributeAsBoolean("boutiques")),
+        return new Pair<>(
+                new Tag(record.getAttributeAsString("key"), record.getAttributeAsString("value"),
+                        Tag.ValueType.valueOf(record.getAttributeAsString("type").toUpperCase()), null, null,
+                        record.getAttributeAsBoolean("visible"), record.getAttributeAsBoolean("boutiques")),
                 record.getAttributeAsStringArray("appVersions"));
     }
 }

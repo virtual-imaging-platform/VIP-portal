@@ -1,20 +1,5 @@
 package fr.insalyon.creatis.vip.publication.server.business;
 
-import java.io.Reader;
-import java.io.StringReader;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.User;
@@ -24,6 +9,19 @@ import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.publication.models.Publication;
 import fr.insalyon.creatis.vip.publication.models.PublicationType;
 import fr.insalyon.creatis.vip.publication.server.dao.PublicationDAO;
+import java.io.Reader;
+import java.io.StringReader;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -54,15 +52,9 @@ public class PublicationBusiness extends CommonBusiness {
                 String doiv = (doi == null) ? "" : doi.toUserString();
                 // TODO: handle vipApplication from bibtex entry if needed
                 String vipApplication = "";
-                publications.add(new Publication(
-                        title == null ? "" : title.toUserString(),
-                        date == null ? "" : date.toUserString(),
-                        doiv,
-                        authors == null ? "" : authors.toUserString(),
-                        parseTypePublication(type),
-                        getTypeName(entry, type),
-                        vipAuthor,
-                        vipApplication));
+                publications.add(new Publication(title == null ? "" : title.toUserString(),
+                        date == null ? "" : date.toUserString(), doiv, authors == null ? "" : authors.toUserString(),
+                        parseTypePublication(type), getTypeName(entry, type), vipAuthor, vipApplication));
             }
 
         } catch (org.jbibtex.ParseException | org.jbibtex.TokenMgrException ex) {
@@ -86,7 +78,8 @@ public class PublicationBusiness extends CommonBusiness {
     }
 
     private String getTypeName(org.jbibtex.BibTeXEntry entry, String type) {
-        if (type.equalsIgnoreCase("inproceedings") || type.equalsIgnoreCase("conference") || type.equalsIgnoreCase("incollection")) {
+        if (type.equalsIgnoreCase("inproceedings") || type.equalsIgnoreCase("conference")
+                || type.equalsIgnoreCase("incollection")) {
             org.jbibtex.Value v = entry.getField(org.jbibtex.BibTeXEntry.KEY_BOOKTITLE);
             return v == null ? "" : v.toUserString();
         } else if (type.equalsIgnoreCase("article")) {
@@ -98,13 +91,11 @@ public class PublicationBusiness extends CommonBusiness {
 
     }
 
-
     /**
      *
      * @return @throws VipException
      */
-    public List<Publication> getPublications()
-            throws VipException {
+    public List<Publication> getPublications() throws VipException {
         logger.debug("*******************PublicationBusiness getPublications*******************");
         try {
             return publicationDAO.getList();
@@ -116,15 +107,15 @@ public class PublicationBusiness extends CommonBusiness {
     public List<Publication> getPublicPublications() throws VipException {
         try {
             return publicationDAO.getList().stream()
-                    .sorted(Comparator.comparing((Publication p) -> parseDate(p.getDate())).reversed())
-                    .toList();
+                    .sorted(Comparator.comparing((Publication p) -> parseDate(p.getDate())).reversed()).toList();
         } catch (DAOException ex) {
             throw new VipException(ex);
         }
     }
 
     private Date parseDate(String dateStr) {
-        if (dateStr == null || dateStr.isBlank()) return new Date(0);
+        if (dateStr == null || dateStr.isBlank())
+            return new Date(0);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         sdf.setLenient(false);
         try {
@@ -138,8 +129,7 @@ public class PublicationBusiness extends CommonBusiness {
         }
     }
 
-    public void removePublication(Long id)
-            throws VipException {
+    public void removePublication(Long id) throws VipException {
         try {
             Publication existing = publicationDAO.getPublication(id);
             if (existing == null) {
@@ -153,16 +143,15 @@ public class PublicationBusiness extends CommonBusiness {
         }
     }
 
-    public void addPublication(Publication pub)
-            throws VipException {
+    public void addPublication(Publication pub) throws VipException {
         try {
             pub.setVipAuthor(getUser().getEmail());
-            logger.info("Create publication request: title='{}', vipAuthor='{}', vipApplication='{}'",
-                pub.getTitle(), pub.getVipAuthor(), pub.getVipApplication());
+            logger.info("Create publication request: title='{}', vipAuthor='{}', vipApplication='{}'", pub.getTitle(),
+                    pub.getVipAuthor(), pub.getVipApplication());
             assertDataIsOK(pub);
             publicationDAO.add(pub);
-            logger.debug("Publication created: title='{}', vipAuthor='{}', vipApplication='{}'",
-                    pub.getTitle(), pub.getVipAuthor(), pub.getVipApplication());
+            logger.debug("Publication created: title='{}', vipAuthor='{}', vipApplication='{}'", pub.getTitle(),
+                    pub.getVipAuthor(), pub.getVipApplication());
         } catch (DAOException ex) {
             throw new VipException(ex);
         } catch (VipException ex) {
@@ -170,12 +159,12 @@ public class PublicationBusiness extends CommonBusiness {
         }
     }
 
-    public void updatePublication(Publication pub)
-            throws VipException {
+    public void updatePublication(Publication pub) throws VipException {
         try {
             Publication existing = publicationDAO.getPublication(pub.getId());
             if (existing == null) {
-                throw new VipException(DefaultError.NOT_FOUND, Publication.class.getSimpleName(), pub.getId().toString());
+                throw new VipException(DefaultError.NOT_FOUND, Publication.class.getSimpleName(),
+                        pub.getId().toString());
             }
 
             ensureAdminOrAuthor(existing);
@@ -189,15 +178,11 @@ public class PublicationBusiness extends CommonBusiness {
     }
 
     private void assertDataIsOK(Publication publication) throws VipException {
-        logger.debug("Publication payload values before validation: title='{}' (len={}), authors='{}' (len={}), date='{}', doi='{}', type='{}', typeName='{}', vipApplication='{}'",
-                publication.getTitle(),
-                publication.getTitle() == null ? -1 : publication.getTitle().length(),
-                publication.getAuthors(),
-                publication.getAuthors() == null ? -1 : publication.getAuthors().length(),
-                publication.getDate(),
-                publication.getDoi(),
-                publication.getType(),
-                publication.getTypeName(),
+        logger.debug(
+                "Publication payload values before validation: title='{}' (len={}), authors='{}' (len={}), date='{}', doi='{}', type='{}', typeName='{}', vipApplication='{}'",
+                publication.getTitle(), publication.getTitle() == null ? -1 : publication.getTitle().length(),
+                publication.getAuthors(), publication.getAuthors() == null ? -1 : publication.getAuthors().length(),
+                publication.getDate(), publication.getDoi(), publication.getType(), publication.getTypeName(),
                 publication.getVipApplication());
 
         CoreUtil.assertOnlyLatin1Characters(publication.getTitle());
@@ -210,12 +195,10 @@ public class PublicationBusiness extends CommonBusiness {
         if (publication.getVipApplication() == null || publication.getVipApplication().isBlank()) {
             throw new VipException(DefaultError.BAD_INPUT_FIELD, "vipApplication", "VIP application is required!");
         }
-        
-    }
-    
 
-    public Publication getPublication(Long id)
-            throws VipException {
+    }
+
+    public Publication getPublication(Long id) throws VipException {
         try {
             return publicationDAO.getPublication(id);
         } catch (DAOException ex) {
@@ -235,10 +218,8 @@ public class PublicationBusiness extends CommonBusiness {
     }
 
     private boolean isAuthor(User currentUser, Publication publication) {
-        return currentUser.getEmail() != null
-                && publication.getVipAuthor() != null
+        return currentUser.getEmail() != null && publication.getVipAuthor() != null
                 && currentUser.getEmail().equalsIgnoreCase(publication.getVipAuthor());
     }
-
 
 }

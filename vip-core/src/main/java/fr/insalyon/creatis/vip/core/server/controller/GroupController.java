@@ -1,7 +1,15 @@
 package fr.insalyon.creatis.vip.core.server.controller;
 
+import fr.insalyon.creatis.vip.core.client.DefaultError;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.server.business.GroupBusiness;
+import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,21 +21,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.insalyon.creatis.vip.core.client.DefaultError;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.server.business.GroupBusiness;
-import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
-
 /**
- * Permissions:
- * - Users can see the public groups (even the one the do not belong to) + the private groups they belong to
- * - Admins can see all the groups
- * - Only admins can create/edit/delete groups
+ * Permissions: - Users can see the public groups (even the one the do not belong to) + the private groups they belong
+ * to - Admins can see all the groups - Only admins can create/edit/delete groups
  */
 @RestController
 @RequestMapping("/groups")
@@ -44,8 +40,7 @@ public class GroupController {
     public PrecisePage<Group> list(@RequestParam(defaultValue = "false") boolean onlyApplications,
             @RequestParam(defaultValue = "false") boolean onlyResources,
             @RequestParam(defaultValue = "0") @PositiveOrZero int offset,
-            @RequestParam(defaultValue = "10") @Positive @Max(value = 50) int quantity)
-            throws VipException {
+            @RequestParam(defaultValue = "10") @Positive @Max(value = 50) int quantity) throws VipException {
         return groupBusiness.get(onlyApplications, onlyResources, offset, quantity);
     }
 
@@ -60,7 +55,7 @@ public class GroupController {
         Group group = groupBusiness.get(id);
 
         if (group == null) {
-        throw new VipException(DefaultError.NOT_FOUND, Group.class.getSimpleName(), id);
+            throw new VipException(DefaultError.NOT_FOUND, Group.class.getSimpleName(), id);
         } else {
             return group;
         }
@@ -78,9 +73,8 @@ public class GroupController {
     }
 
     @PutMapping(value = "{id}")
-    public Group createOrUpdate(@PathVariable String id, @RequestBody @Valid Group group)
-            throws VipException {
-        if ( ! id.equals(group.getName())) {
+    public Group createOrUpdate(@PathVariable String id, @RequestBody @Valid Group group) throws VipException {
+        if (!id.equals(group.getName())) {
             throw new VipException(DefaultError.BAD_INPUT_FIELD, id, "Group name do not match!");
         } else {
             Group existingGroup = groupBusiness.get(id);

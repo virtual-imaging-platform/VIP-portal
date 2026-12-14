@@ -1,17 +1,15 @@
 package fr.insalyon.creatis.vip.core.client.rpc;
 
-import java.sql.Timestamp;
-import java.util.List;
-import java.util.Map;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
-
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.UsageStats;
 import fr.insalyon.creatis.vip.core.models.User;
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Map;
 
 public interface ConfigurationServiceAsync {
 
@@ -47,7 +45,8 @@ public interface ConfigurationServiceAsync {
 
     void getUserGroups(AsyncCallback<List<Group>> asyncCallback);
 
-    void updateUser(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations, Map<String, CoreConstants.GROUP_ROLE> groups, boolean locked, AsyncCallback<Void> asyncCallback);
+    void updateUser(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations,
+            Map<String, CoreConstants.GROUP_ROLE> groups, boolean locked, AsyncCallback<Void> asyncCallback);
 
     void getUsers(AsyncCallback<List<User>> asyncCallback);
 
@@ -85,7 +84,7 @@ public interface ConfigurationServiceAsync {
 
     // public void getPostParameters(AsyncCallback<Void> asyncCallback);
 
-    //TermsOfUse
+    // TermsOfUse
     void addTermsUse(AsyncCallback<Void> asyncCallback);
 
     void getLastUpdateTermsOfUse(AsyncCallback<Timestamp> asyncCallback);

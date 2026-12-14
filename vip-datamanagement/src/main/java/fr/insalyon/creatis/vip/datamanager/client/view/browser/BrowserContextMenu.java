@@ -19,7 +19,6 @@ import fr.insalyon.creatis.vip.datamanager.client.view.operation.OperationLayout
 import fr.insalyon.creatis.vip.datamanager.models.Data;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -27,8 +26,7 @@ import java.util.function.Consumer;
 /** @author Rafael Ferreira da Silva */
 public class BrowserContextMenu extends Menu {
 
-    public BrowserContextMenu(final ModalWindow modal, final String baseDir,
-            final DataRecord data) {
+    public BrowserContextMenu(final ModalWindow modal, final String baseDir, final DataRecord data) {
 
         this.setShowShadow(true);
         this.setShadowDepth(10);
@@ -87,10 +85,9 @@ public class BrowserContextMenu extends Menu {
             }
         });
 
-
         ArrayList<MenuItem> menuItems = new ArrayList<MenuItem>();
         String fileName = baseDir + "/" + data.getName();
-        addVizualisers(menuItems,fileName);
+        addVizualisers(menuItems, fileName);
         MenuItemSeparator separator = new MenuItemSeparator();
         menuItems.add(uploadItem);
         menuItems.add(downloadItem);
@@ -123,13 +120,15 @@ public class BrowserContextMenu extends Menu {
                             @Override
                             public void onFailure(Throwable caught) {
                                 modal.hide();
-                                Layout.getInstance().setWarningMessage("Unable to delete file/folder:<br />" + caught.getMessage());
+                                Layout.getInstance()
+                                        .setWarningMessage("Unable to delete file/folder:<br />" + caught.getMessage());
                             }
 
                             @Override
                             public void onSuccess(Void result) {
                                 modal.hide();
-                                Layout.getInstance().setNoticeMessage("The file/folder was successfully scheduled to be permanentely deleted.");
+                                Layout.getInstance().setNoticeMessage(
+                                        "The file/folder was successfully scheduled to be permanentely deleted.");
                                 BrowserLayout.getInstance().loadData(baseDir, true);
                             }
                         };
@@ -150,13 +149,15 @@ public class BrowserContextMenu extends Menu {
                             @Override
                             public void onFailure(Throwable caught) {
                                 modal.hide();
-                                Layout.getInstance().setWarningMessage("Unable to delete file/folder:<br />" + caught.getMessage());
+                                Layout.getInstance()
+                                        .setWarningMessage("Unable to delete file/folder:<br />" + caught.getMessage());
                             }
 
                             @Override
                             public void onSuccess(Void result) {
                                 modal.hide();
-                                Layout.getInstance().setNoticeMessage("The file/folder was successfully scheduled to be permanentely deleted.");
+                                Layout.getInstance().setNoticeMessage(
+                                        "The file/folder was successfully scheduled to be permanentely deleted.");
                                 BrowserLayout.getInstance().loadData(baseDir, true);
                             }
                         };
@@ -174,8 +175,7 @@ public class BrowserContextMenu extends Menu {
      * @param baseDir
      * @param data
      */
-    private void download(final ModalWindow modal, final String baseDir,
-            final DataRecord data) {
+    private void download(final ModalWindow modal, final String baseDir, final DataRecord data) {
 
         if (data.getType() == Data.Type.file) {
             DataManagerServiceAsync service = DataManagerService.Util.getInstance();
@@ -186,7 +186,8 @@ public class BrowserContextMenu extends Menu {
                     modal.hide();
                     if (caught.getMessage().contains("No such file or directory")
                             || caught.getMessage().contains("Error while performing:LINKSTAT")) {
-                        Layout.getInstance().setWarningMessage("The file " + baseDir + "/" + data.getName() + " is unavailable.");
+                        Layout.getInstance()
+                                .setWarningMessage("The file " + baseDir + "/" + data.getName() + " is unavailable.");
                         BrowserLayout.getInstance().loadData(baseDir, true);
                     } else {
                         Layout.getInstance().setWarningMessage("Unable to download file:<br />" + caught.getMessage());
@@ -211,10 +212,12 @@ public class BrowserContextMenu extends Menu {
                     modal.hide();
                     if (caught.getMessage().contains("No such file or directory")
                             || caught.getMessage().contains("Error while performing:LINKSTAT")) {
-                        Layout.getInstance().setWarningMessage("The folder " + baseDir + "/" + data.getName() + " is unavailable.");
+                        Layout.getInstance()
+                                .setWarningMessage("The folder " + baseDir + "/" + data.getName() + " is unavailable.");
                         BrowserLayout.getInstance().loadData(baseDir, true);
                     } else {
-                        Layout.getInstance().setWarningMessage("Unable to download folder:<br />" + caught.getMessage());
+                        Layout.getInstance()
+                                .setWarningMessage("Unable to download folder:<br />" + caught.getMessage());
                     }
                 }
 
@@ -229,31 +232,24 @@ public class BrowserContextMenu extends Menu {
         }
     }
 
-    public static void addVizualisers(
-        final ArrayList<MenuItem> menuItems,
-        final String fileName) {
+    public static void addVizualisers(final ArrayList<MenuItem> menuItems, final String fileName) {
 
-        boolean hasVisualizers = visualizers.stream()
-            .filter(v -> v.isFileSupported(fileName))
-            .mapToInt(
+        boolean hasVisualizers = visualizers.stream().filter(v -> v.isFileSupported(fileName)).mapToInt(
                 // Creating the menu item as a side-effect.
                 v -> {
-                    MenuItem viewItem = menuItemFor(
-                        fileName, v.fileTypeName(), v.viewStarter());
+                    MenuItem viewItem = menuItemFor(fileName, v.fileTypeName(), v.viewStarter());
                     menuItems.add(viewItem);
                     return 1;
                 })
-            // Using sum to be sure to consume the whole stream.
-            .sum() > 0;
+                // Using sum to be sure to consume the whole stream.
+                .sum() > 0;
 
         if (hasVisualizers)
             menuItems.add(new MenuItemSeparator());
     }
 
-    private static MenuItem menuItemFor(
-        final String fileName,
-        final String fileTypeName,
-        final Consumer<String> viewStarter) {
+    private static MenuItem menuItemFor(final String fileName, final String fileTypeName,
+            final Consumer<String> viewStarter) {
 
         MenuItem viewItem = new MenuItem("View " + fileTypeName);
         viewItem.setIcon(DataManagerConstants.ICON_VIEW);

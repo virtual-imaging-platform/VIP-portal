@@ -1,10 +1,8 @@
 package fr.insalyon.creatis.vip.application.client.view.system.tags;
 
-import java.util.Set;
-
 import com.smartgwt.client.widgets.grid.ListGridRecord;
-
 import fr.insalyon.creatis.vip.application.models.Tag;
+import java.util.Set;
 
 public class TagRecord extends ListGridRecord {
 
@@ -12,7 +10,8 @@ public class TagRecord extends ListGridRecord {
         this(tag.getKey(), tag.getValue(), tag.getType().toString(), appVersions, tag.isVisible(), tag.isBoutiques());
     }
 
-    public TagRecord(String key, String value, String type, Set<String> appVersions, boolean visible, boolean boutiques) {
+    public TagRecord(String key, String value, String type, Set<String> appVersions, boolean visible,
+            boolean boutiques) {
         setAttribute("key", key);
         setAttribute("value", value);
         setAttribute("type", type);

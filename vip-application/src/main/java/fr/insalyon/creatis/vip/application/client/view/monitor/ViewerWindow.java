@@ -1,7 +1,6 @@
 package fr.insalyon.creatis.vip.application.client.view.monitor;
 
 import com.google.gwt.core.client.GWT;
-import com.google.gwt.user.client.Cookies;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.Overflow;
 import com.smartgwt.client.util.SC;
@@ -60,6 +59,7 @@ public class ViewerWindow extends Window {
 
     /**
      * Views string content
+     *
      * @param title
      * @param simulationID
      * @param content
@@ -73,14 +73,14 @@ public class ViewerWindow extends Window {
 
     /**
      * Views file content
+     *
      * @param title
      * @param simulationID
      * @param folder
      * @param fileName
      * @param extension
      */
-    public ViewerWindow(String title, String simulationID, String folder,
-            String fileName, String extension) {
+    public ViewerWindow(String title, String simulationID, String folder, String fileName, String extension) {
         this.file = true;
         this.folder = folder;
         this.fileName = fileName;
@@ -143,11 +143,8 @@ public class ViewerWindow extends Window {
 
             @Override
             public void onClick(ClickEvent event) {
-                com.google.gwt.user.client.Window.open(
-                        GWT.getModuleBaseURL()
-                        + "/getfileservice?filepath=" + "/" + simulationID
-                        + "/" + folder + "/" + fileName + extension,
-                        "", "");
+                com.google.gwt.user.client.Window.open(GWT.getModuleBaseURL() + "/getfileservice?filepath=" + "/"
+                        + simulationID + "/" + folder + "/" + fileName + extension, "", "");
             }
         });
         toolStrip.addButton(downloadButton);

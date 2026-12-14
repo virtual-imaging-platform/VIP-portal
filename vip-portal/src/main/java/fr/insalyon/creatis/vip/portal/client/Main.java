@@ -85,7 +85,9 @@ public class Main implements EntryPoint {
 
             @Override
             public void onSuccess(UsageStats result) {
-                final String message = "<center>Today <font color=\"red\" size=\"4\"><b>" + result.getnUsers() + "</b></font> users from <font color=\"red\" size=\"4\"><b>" + result.getnCountries() + "</b></font> countries can access VIP.</center>";
+                final String message = "<center>Today <font color=\"red\" size=\"4\"><b>" + result.getnUsers()
+                        + "</b></font> users from <font color=\"red\" size=\"4\"><b>" + result.getnCountries()
+                        + "</b></font> countries can access VIP.</center>";
 
                 final Label label = new Label(message);
                 label.setWidth100();

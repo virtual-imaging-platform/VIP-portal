@@ -13,9 +13,8 @@ public class SimulationRecord extends ListGridRecord {
     public SimulationRecord() {
     }
 
-    public SimulationRecord(String simulationName, String application,
-                            String applicationVersion, String applicationClass,
-                            WorkflowStatus status, String simulationId, String user, Date date) {
+    public SimulationRecord(String simulationName, String application, String applicationVersion,
+            String applicationClass, WorkflowStatus status, String simulationId, String user, Date date) {
 
         setAttribute("statusIco", "ico_" + status.name().toLowerCase());
         setAttribute("application", application);

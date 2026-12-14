@@ -43,9 +43,8 @@ public class ApplicationModule extends Module {
         CoreModule.getHomePageActions().put(CoreConstants.HOME_ACTION_SHOW_APPLICATIONS, new Runnable() {
             @Override
             public void run() {
-                Layout.getInstance().addTab(
-                    ApplicationConstants.TAB_MANAGE_APPLICATION,
-                    () -> new ManageApplicationsTab(true));
+                Layout.getInstance().addTab(ApplicationConstants.TAB_MANAGE_APPLICATION,
+                        () -> new ManageApplicationsTab(true));
             }
         });
     }
@@ -62,11 +61,8 @@ public class ApplicationModule extends Module {
             public void onSuccess(Map<Application, List<AppVersion>> apps) {
                 apps.forEach((app, versions) -> {
                     versions.forEach((version) -> {
-                        String classTag = version.getTags().stream()
-                            .filter(t -> t.getKey().equalsIgnoreCase("class"))
-                            .findFirst()
-                            .map(Tag::getValue)
-                            .orElse("Others");
+                        String classTag = version.getTags().stream().filter(t -> t.getKey().equalsIgnoreCase("class"))
+                                .findFirst().map(Tag::getValue).orElse("Others");
 
                         if (version.isVisible()) {
                             userTagApps.computeIfAbsent(classTag, k -> new ArrayList<>()).add(version);
@@ -81,13 +77,13 @@ public class ApplicationModule extends Module {
 
     private void render() {
         Layout.getInstance().removeTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
-        
+
         CoreModule.addGeneralApplicationParser(new ApplicationHomeParser());
         CoreModule.addSystemApplicationParser(new ApplicationSystemParser());
         CoreModule.addLayoutToHomeTab(TimelineLayout.getInstance());
 
-        userTagApps.keySet().stream().sorted().forEach(name ->
-                CoreModule.addApplicationsTileGrid(new ApplicationTileGrid(name, userTagApps.get(name))));
+        userTagApps.keySet().stream().sorted().forEach(
+                name -> CoreModule.addApplicationsTileGrid(new ApplicationTileGrid(name, userTagApps.get(name))));
 
         // Simulation close tab
         CenterTabSet.getInstance().addCloseClickHandler(new CloseClickHandler() {
@@ -104,7 +100,8 @@ public class ApplicationModule extends Module {
     }
 
     @Override
-    public void postLoading() { }
+    public void postLoading() {
+    }
 
     @Override
     public void terminate(Set<Tab> removedTabs) {
@@ -133,11 +130,12 @@ public class ApplicationModule extends Module {
 
     @Override
     public void userUpdated(User oldUser, User updatedUser) {
-        if ( ! oldUser.getFullName().equals(updatedUser.getFullName())) {
+        if (!oldUser.getFullName().equals(updatedUser.getFullName())) {
             final AsyncCallback<Void> callback = new AsyncCallback<>() {
                 @Override
                 public void onFailure(Throwable caught) {
-                    Layout.getInstance().setWarningMessage("Unable to anonymize user data:<br />" + caught.getMessage());
+                    Layout.getInstance()
+                            .setWarningMessage("Unable to anonymize user data:<br />" + caught.getMessage());
                 }
 
                 @Override

@@ -1,19 +1,22 @@
 package fr.insalyon.creatis.vip.integrationtest;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 import fr.insalyon.creatis.grida.client.GRIDAClient;
+import fr.insalyon.creatis.vip.api.SpringRestApiConfig;
+import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.SpringCoreConfig;
+import fr.insalyon.creatis.vip.core.server.business.AuthenticationBusiness;
+import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
 import fr.insalyon.creatis.vip.core.server.business.Server;
 import fr.insalyon.creatis.vip.core.server.model.Module;
 import fr.insalyon.creatis.vip.core.server.model.SupportedTransferProtocol;
 import fr.insalyon.creatis.vip.core.server.security.common.SpringPrincipalUser;
-import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.SpringCoreConfig;
-import fr.insalyon.creatis.vip.api.SpringRestApiConfig;
-import fr.insalyon.creatis.vip.core.server.business.AuthenticationBusiness;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
-import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
-
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,21 +34,14 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 /*
 Functional test with the vip-portal configuration, so very close from
 the production one. Do tests on the api.
  */
-@SpringJUnitWebConfig(value = { SpringRestApiConfig.class, SpringCoreConfig.class })
+@SpringJUnitWebConfig(value = {SpringRestApiConfig.class, SpringCoreConfig.class})
 @ActiveProfiles({"test-db", "test"}) // to take random h2 database and not the test h2 jndi one
-@TestPropertySource(properties = {
-        "db.tableEngine=",             // to disable the default mysql/innodb engine on database init
-        "db.jsonType=TEXT",            // to workaround h2/mysql differences on JSON type
+@TestPropertySource(properties = {"db.tableEngine=", // to disable the default mysql/innodb engine on database init
+        "db.jsonType=TEXT", // to workaround h2/mysql differences on JSON type
         "vipConfigFolder=classpath:"}) // also configure the vip conf files to be searched in classpath
 @Transactional
 public class VipWebConfigurationIT {
@@ -54,47 +50,44 @@ public class VipWebConfigurationIT {
     protected WebApplicationContext wac;
     private MockMvc mockMvc;
 
-    @Autowired private Server server;
-    @Autowired private GRIDAClient gridaClient;
-    @Autowired private EmailBusiness emailBusiness;
-    @Autowired private AuthenticationBusiness authenticationBusiness;
+    @Autowired
+    private Server server;
+    @Autowired
+    private GRIDAClient gridaClient;
+    @Autowired
+    private EmailBusiness emailBusiness;
+    @Autowired
+    private AuthenticationBusiness authenticationBusiness;
 
     @BeforeEach
     public final void setup() {
-        mockMvc = MockMvcBuilders
-                .webAppContextSetup(wac)
+        mockMvc = MockMvcBuilders.webAppContextSetup(wac)
                 .defaultRequest(MockMvcRequestBuilders.get("/").servletPath("/rest"))
-                .apply(SecurityMockMvcConfigurers.springSecurity())
-                .build();
+                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
     }
 
     @Test
     public void testGetPipelines() throws Exception {
         Mockito.doReturn(new String[]{"test@admin.test"}).when(emailBusiness).getAdministratorsEmails();
-        User newUser = new User("firstName",
-                "LastName", "testEmail@test.tst", "Test institution",
-                CountryCode.fr);
+        User newUser = new User("firstName", "LastName", "testEmail@test.tst", "Test institution", CountryCode.fr);
         newUser.setPassword("testPassword");
         Mockito.when(gridaClient.exist(anyString())).thenReturn(true, false);
         newUser = authenticationBusiness.signup(newUser, "");
         mockMvc.perform(get("/rest/pipelines")
-            .with(SecurityMockMvcRequestPostProcessors.user(new SpringPrincipalUser(newUser))))
-            .andDo(print())
-            .andExpect(status().isOk())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(jsonPath("$[*]", Matchers.hasSize(0)));
+                .with(SecurityMockMvcRequestPostProcessors.user(new SpringPrincipalUser(newUser)))).andDo(print())
+                .andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(jsonPath("$[*]", Matchers.hasSize(0)));
     }
 
     @Test
     public void testGetPlatformProperties() throws Exception {
         when(server.getCarminPlatformName()).thenReturn("VIP_TEST");
-        when(server.getCarminSupportedTransferProtocols()).thenReturn(new SupportedTransferProtocol[]{SupportedTransferProtocol.HTTPS});
+        when(server.getCarminSupportedTransferProtocols())
+                .thenReturn(new SupportedTransferProtocol[]{SupportedTransferProtocol.HTTPS});
         when(server.getCarminSupportedModules()).thenReturn(new Module[]{Module.PROCESSING});
-        when(server.getCarminDefaultLimitListExecution()).thenReturn((long)500);
+        when(server.getCarminDefaultLimitListExecution()).thenReturn((long) 500);
         when(server.getCarminUnsupportedMethods()).thenReturn(new String[]{"playExecution"});
-        mockMvc.perform(get("/rest/platform"))
-                .andDo(print())
-                .andExpect(status().isOk())
+        mockMvc.perform(get("/rest/platform")).andDo(print()).andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.platformName").value("VIP_TEST"));
     }

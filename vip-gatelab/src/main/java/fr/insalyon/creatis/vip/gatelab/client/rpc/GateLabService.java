@@ -30,6 +30,6 @@ public interface GateLabService extends RemoteService {
     public long getNumberParticles(String workflowID) throws GateLabException;
 
     public void StopWorkflowSimulation(String workflowID) throws GateLabException;
-    
+
     public void reportProblem(String message) throws GateLabException;
 }

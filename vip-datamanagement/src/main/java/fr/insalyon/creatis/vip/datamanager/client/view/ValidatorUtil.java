@@ -25,7 +25,7 @@ public class ValidatorUtil {
         }
         return true;
     }
-    
+
     /**
      *
      * @param baseDir
@@ -34,11 +34,9 @@ public class ValidatorUtil {
      */
     public static boolean validateUserLevel(String baseDir, String errorMessage) {
 
-        if (baseDir.contains(DataManagerConstants.GROUP_APPEND)
-                && CoreModule.user.getLevel() == UserLevel.Beginner) {
-            Layout.getInstance().setWarningMessage("You cannot " + errorMessage
-                    + " a group folder<br />"
-                    + "since you have 'Beginner' level.");
+        if (baseDir.contains(DataManagerConstants.GROUP_APPEND) && CoreModule.user.getLevel() == UserLevel.Beginner) {
+            Layout.getInstance().setWarningMessage(
+                    "You cannot " + errorMessage + " a group folder<br />" + "since you have 'Beginner' level.");
             return false;
         }
         return true;

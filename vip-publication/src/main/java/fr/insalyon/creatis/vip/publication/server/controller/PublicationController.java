@@ -1,11 +1,17 @@
 package fr.insalyon.creatis.vip.publication.server.controller;
 
+import fr.insalyon.creatis.vip.core.client.DefaultError;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.publication.models.Publication;
+import fr.insalyon.creatis.vip.publication.models.PublicationType;
+import fr.insalyon.creatis.vip.publication.server.business.PublicationBusiness;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.function.Supplier;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,14 +20,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import jakarta.validation.Valid;
-
-import fr.insalyon.creatis.vip.core.client.DefaultError;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.publication.models.Publication;
-import fr.insalyon.creatis.vip.publication.models.PublicationType;
-import fr.insalyon.creatis.vip.publication.server.business.PublicationBusiness;
 
 @RestController
 @RequestMapping("/publications")
@@ -74,8 +72,8 @@ public class PublicationController {
             throw new VipException(DefaultError.BAD_INPUT_FIELD, "id", "Publication id do not match!");
         }
 
-        logger.info("Update publication request: id='{}', title='{}', vipApplication='{}'",
-            id, publication.getTitle(), publication.getVipApplication());
+        logger.info("Update publication request: id='{}', title='{}', vipApplication='{}'", id, publication.getTitle(),
+                publication.getVipApplication());
 
         publicationBusiness.updatePublication(publication);
     }

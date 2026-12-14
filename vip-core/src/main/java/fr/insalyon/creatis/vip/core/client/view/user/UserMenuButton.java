@@ -5,7 +5,6 @@ import com.smartgwt.client.widgets.menu.Menu;
 import com.smartgwt.client.widgets.menu.MenuItem;
 import com.smartgwt.client.widgets.menu.events.ClickHandler;
 import com.smartgwt.client.widgets.menu.events.MenuItemClickEvent;
-import com.smartgwt.client.widgets.tab.Tab;
 import com.smartgwt.client.widgets.toolbar.ToolStripMenuButton;
 
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
@@ -20,8 +19,8 @@ public class UserMenuButton extends ToolStripMenuButton {
 
     public UserMenuButton(User user) {
 
-        this.setTitle(Canvas.imgHTML(CoreConstants.ICON_USER) + " "
-                + user.getFullName() + " (" + user.getLevel().name() + ")");
+        this.setTitle(Canvas.imgHTML(CoreConstants.ICON_USER) + " " + user.getFullName() + " (" + user.getLevel().name()
+                + ")");
 
         Menu menu = new Menu();
         menu.setWidth(150);
@@ -35,7 +34,8 @@ public class UserMenuButton extends ToolStripMenuButton {
 
             @Override
             public void onClick(MenuItemClickEvent event) {
-                com.google.gwt.user.client.Window.open("https://github.com/virtual-imaging-platform/VIP-portal/wiki/User-levels", "_blank", "");
+                com.google.gwt.user.client.Window
+                        .open("https://github.com/virtual-imaging-platform/VIP-portal/wiki/User-levels", "_blank", "");
             }
         });
 
@@ -46,8 +46,7 @@ public class UserMenuButton extends ToolStripMenuButton {
 
             @Override
             public void onClick(MenuItemClickEvent event) {
-                Layout.getInstance().addTab(
-                    CoreConstants.TAB_ACCOUNT, AccountTab::new);
+                Layout.getInstance().addTab(CoreConstants.TAB_ACCOUNT, AccountTab::new);
             }
         });
 

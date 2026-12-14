@@ -1,16 +1,16 @@
 package fr.insalyon.creatis.vip.core.server.business.base;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.server.inter.CheckedRunnable;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PermissionChain {
 
-    public record Scope(UserLevel level, CheckedRunnable<VipException> runnable) {}
+    public record Scope(UserLevel level, CheckedRunnable<VipException> runnable) {
+    }
 
     private final UserLevel userLevel;
     private final List<PermissionChain.Scope> items;
@@ -46,7 +46,7 @@ public class PermissionChain {
     public PermissionChain user(CheckedRunnable<VipException> action) {
         chain(action, UserLevel.Beginner);
         chain(action, UserLevel.Advanced);
-        return this; 
+        return this;
     }
 
     public PermissionChain developer() {

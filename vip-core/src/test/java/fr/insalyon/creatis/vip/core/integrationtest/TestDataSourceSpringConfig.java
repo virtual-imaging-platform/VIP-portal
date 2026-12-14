@@ -11,9 +11,8 @@ import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 
 /**
- * h2 memory embedded database for tests, which is erased at the end of a
- * test run.
- * the datasource is also wrapped by a mockito spy to verify how it is used
+ * h2 memory embedded database for tests, which is erased at the end of a test run. the datasource is also wrapped by a
+ * mockito spy to verify how it is used
  *
  * only activated when there is the "test-db" profile
  */
@@ -24,11 +23,7 @@ public class TestDataSourceSpringConfig {
     @Bean
     @Qualifier("db-datasource")
     public DataSource testDataSource() {
-        return Mockito.spy(new EmbeddedDatabaseBuilder()
-                .generateUniqueName(true)
-                .setType(EmbeddedDatabaseType.H2)
-                .setScriptEncoding("UTF-8")
-                .ignoreFailedDrops(true)
-                .build());
+        return Mockito.spy(new EmbeddedDatabaseBuilder().generateUniqueName(true).setType(EmbeddedDatabaseType.H2)
+                .setScriptEncoding("UTF-8").ignoreFailedDrops(true).build());
     }
 }

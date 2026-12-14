@@ -25,7 +25,7 @@ public class Constants {
     public static final String ICON_FILE = IMG_FOLDER + "icon-file.png";
     public static final String ICON_FILES = IMG_FOLDER + "icon-files.png";
 
-    //Icons confirm
+    // Icons confirm
     public static final String ICON_ADD = IMG_FOLDER + "add.png";
     public static final String ICON_CANCEL = IMG_FOLDER + "cancel.png";
     public static final String ICON_OVERWRITE = IMG_FOLDER + "overwrite.png";
@@ -37,7 +37,7 @@ public class Constants {
     public static final String APP_APPLICATION_IMPORTER = "Application Importer";
     // Application Images
     public static final String APP_IMG_IMPORTER = IMG_FOLDER + "importer.png";
-    //Group
+    // Group
     public static final String APPLICATION_IMPORTER_GROUP = "Application Importer";
 
 }

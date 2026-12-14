@@ -10,26 +10,22 @@ import fr.insalyon.creatis.vip.core.client.VipError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.integrationtest.WithMockAdmin;
 import fr.insalyon.creatis.vip.core.models.User;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.function.Executable;
-import org.mockito.Mockito;
-
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.mockito.Mockito;
 
 public class WorkflowLaunchIT extends BaseApplicationSpringIT {
 
     private Workflow getBasicGoodWorkflow() {
-        return new Workflow(
-                "Test-workflow-name",
-                "test-app-name",
-                "test-app-version");
+        return new Workflow("Test-workflow-name", "test-app-name", "test-app-version");
     }
 
     @Test
@@ -37,8 +33,10 @@ public class WorkflowLaunchIT extends BaseApplicationSpringIT {
     public void launchOk() throws Exception {
         AtomicReference<User> user = new AtomicReference<>();
         asAdminContext(() -> {
-            String boutiques = getResourceFromClasspath("FreeSurfer-Recon-all_v731.json").getContentAsString(StandardCharsets.UTF_8);
-            applicationTestConfigurer.configureAnAppVersion("test-app-name", "test-app-version", boutiques, "test-group");
+            String boutiques = getResourceFromClasspath("FreeSurfer-Recon-all_v731.json")
+                    .getContentAsString(StandardCharsets.UTF_8);
+            applicationTestConfigurer.configureAnAppVersion("test-app-name", "test-app-version", boutiques,
+                    "test-group");
             user.set(createUserInGroup(emailUser1, "test-group"));
         });
         Workflow workflow = getBasicGoodWorkflow();
@@ -71,7 +69,8 @@ public class WorkflowLaunchIT extends BaseApplicationSpringIT {
         assertVipException(ApplicationError.USER_MAX_EXECS, () -> workflowLaunchBusiness.launch(workflow));
 
         // with carmin workflows
-        CarminWorkflow carminWorkflow = new CarminWorkflow(workflow.getWorkflowName(), workflow.getApplicationName(), workflow.getApplicationVersion());
+        CarminWorkflow carminWorkflow = new CarminWorkflow(workflow.getWorkflowName(), workflow.getApplicationName(),
+                workflow.getApplicationVersion());
         // missing inputs
         assertVipException(DefaultError.BAD_INPUT_FIELD, () -> workflowLaunchBusiness.launch(carminWorkflow));
         // then empty
@@ -82,11 +81,11 @@ public class WorkflowLaunchIT extends BaseApplicationSpringIT {
         inputsList.add(new HashMap<>());
         inputsList.add(new HashMap<>());
         inputsList.getFirst().put("results-directory", WorkflowInput.ofValue("/some/where"));
-        assertVipException(ApplicationError.INVALID_WORKFLOW_INPUT, () -> workflowLaunchBusiness.launch(carminWorkflow));
+        assertVipException(ApplicationError.INVALID_WORKFLOW_INPUT,
+                () -> workflowLaunchBusiness.launch(carminWorkflow));
         // ok if results-directory
         inputsList.getLast().put("results-directory", WorkflowInput.ofValue("/some/where"));
         assertVipException(ApplicationError.USER_MAX_EXECS, () -> workflowLaunchBusiness.launch(carminWorkflow));
-
 
         // id / userId / status / wk fame / app / app version
     }

@@ -12,8 +12,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 /**
- * Each ExecutionNodeData is specific to a single database, and so to a single simulation.
- * So a new instance is needed at each call and this needs the prototype scope
+ * Each ExecutionNodeData is specific to a single database, and so to a single simulation. So a new instance is needed
+ * at each call and this needs the prototype scope
  *
  * The h2 connection is configured in AbstractJobData
  */
@@ -39,8 +39,7 @@ public class ExecutionNodeData extends AbstractJobData implements ExecutionNodeD
 
         try {
             PreparedStatement ps = connection.prepareStatement("SELECT "
-                    + "site, node_name, ncpus, cpu_model_name, cpu_mhz, "
-                    + "cpu_cache_size, cpu_bogomips, mem_total "
+                    + "site, node_name, ncpus, cpu_model_name, cpu_mhz, " + "cpu_cache_size, cpu_bogomips, mem_total "
                     + "FROM nodes WHERE site = ? AND node_name = ?");
             ps.setString(1, siteID);
             ps.setString(2, nodeName);
@@ -49,9 +48,8 @@ public class ExecutionNodeData extends AbstractJobData implements ExecutionNodeD
 
             rs.next();
 
-            Node node = new Node(rs.getString("site"), rs.getString("node_name"),
-                    rs.getInt("ncpus"), rs.getString("cpu_model_name"),
-                    rs.getDouble("cpu_mhz"), rs.getInt("cpu_cache_size"),
+            Node node = new Node(rs.getString("site"), rs.getString("node_name"), rs.getInt("ncpus"),
+                    rs.getString("cpu_model_name"), rs.getDouble("cpu_mhz"), rs.getInt("cpu_cache_size"),
                     rs.getDouble("cpu_bogomips"), rs.getInt("mem_total"));
 
             ps.close();

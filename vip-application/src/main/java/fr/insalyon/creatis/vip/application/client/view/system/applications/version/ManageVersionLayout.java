@@ -38,8 +38,7 @@ public class ManageVersionLayout extends AbstractFormLayout {
         doiLabel = WidgetUtil.getLabel("", 15);
         doiLabel.setVisible(false);
 
-        publishButton = WidgetUtil.getIButton("Publish", CoreConstants.ICON_SAVE,
-                new ClickHandler() {
+        publishButton = WidgetUtil.getIButton("Publish", CoreConstants.ICON_SAVE, new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
                 publishVersion();
@@ -59,7 +58,9 @@ public class ManageVersionLayout extends AbstractFormLayout {
             @Override
             public void onFailure(Throwable caught) {
                 WidgetUtil.resetIButton(publishButton, "Publish", CoreConstants.ICON_SAVE);
-                Layout.getInstance().setWarningMessage("Unable to publish this version.<br />Please verify it has an author configured.<br />" + caught.getMessage());
+                Layout.getInstance().setWarningMessage(
+                        "Unable to publish this version.<br />Please verify it has an author configured.<br />"
+                                + caught.getMessage());
             }
 
             @Override
@@ -67,9 +68,9 @@ public class ManageVersionLayout extends AbstractFormLayout {
                 WidgetUtil.resetIButton(publishButton, "Publish", CoreConstants.ICON_SAVE);
                 Layout.getInstance().setNoticeMessage("Version published with success. DOI : " + doi);
                 // reload all version to avoid cache issues
-                setVersion(null,null,null);
-                ManageApplicationsTab tab = (ManageApplicationsTab) Layout.getInstance().
-                        getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
+                setVersion(null, null, null);
+                ManageApplicationsTab tab = (ManageApplicationsTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
                 tab.loadVersions(applicationName);
             }
         };
@@ -78,7 +79,7 @@ public class ManageVersionLayout extends AbstractFormLayout {
     }
 
     public void setApplication(String applicationName) {
-        setVersion(null,null,null);
+        setVersion(null, null, null);
         this.applicationName = applicationName;
     }
 
@@ -94,7 +95,7 @@ public class ManageVersionLayout extends AbstractFormLayout {
         } else {
             statusLabel.setContents("<b>Status:</b> Not published");
         }
-        publishButton.setDisabled( ! canBePublished);
+        publishButton.setDisabled(!canBePublished);
         if (!isPublished && !canBePublished) {
             publishButton.setTooltip("This version must have a json configured to be be published");
         } else {

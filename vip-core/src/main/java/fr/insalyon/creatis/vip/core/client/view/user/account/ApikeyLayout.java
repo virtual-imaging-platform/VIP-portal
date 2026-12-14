@@ -35,29 +35,21 @@ public class ApikeyLayout extends AbstractFormLayout {
         this.addMember(apikeyText = WidgetUtil.getLabel("", 15));
         apikeyText.setCanSelectText(true);
 
-        showApikey = WidgetUtil.getIButton(
-                SHOW_KEY_LABEL,
-                CoreConstants.ICON_INFO,
-                new ShowApikeyClickHandler());
+        showApikey = WidgetUtil.getIButton(SHOW_KEY_LABEL, CoreConstants.ICON_INFO, new ShowApikeyClickHandler());
         showApikey.setWidth(150);
         showApikey.disable();
         addButtons(showApikey);
 
-        deleteApikey = WidgetUtil.getIButton(
-                "Delete key",
-                CoreConstants.ICON_DELETE,
-                new DeleteApikeyClickHandler());
+        deleteApikey = WidgetUtil.getIButton("Delete key", CoreConstants.ICON_DELETE, new DeleteApikeyClickHandler());
         deleteApikey.setWidth(150);
         deleteApikey.disable();
-        generateNewApikey = WidgetUtil.getIButton(
-                "Generate new key",
-                CoreConstants.ICON_EDIT,
+        generateNewApikey = WidgetUtil.getIButton("Generate new key", CoreConstants.ICON_EDIT,
                 new GenerateNewKeyClickHandler());
         generateNewApikey.setWidth(150);
         generateNewApikey.disable();
         addButtons(deleteApikey, generateNewApikey);
         ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
-        service.getUserApikey(null, new ApikeyReceivedCallback() );
+        service.getUserApikey(null, new ApikeyReceivedCallback());
     }
 
     private void clearApiKey() {
@@ -114,7 +106,7 @@ public class ApikeyLayout extends AbstractFormLayout {
         public void onClick(ClickEvent clickEvent) {
             disableButtons();
             ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
-            service.deleteUserApikey(null, new DeleteApikeyCallback() );
+            service.deleteUserApikey(null, new DeleteApikeyCallback());
         }
     }
 
@@ -149,7 +141,7 @@ public class ApikeyLayout extends AbstractFormLayout {
         public void onClick(ClickEvent clickEvent) {
             disableButtons();
             ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
-            service.generateNewUserApikey(null, new NewApikeyGeneratedCallback() );
+            service.generateNewUserApikey(null, new NewApikeyGeneratedCallback());
         }
     }
 

@@ -1,6 +1,7 @@
 package fr.insalyon.creatis.vip.publication.server.dao;
 
 import fr.insalyon.creatis.vip.core.server.dao.mysql.TableInitializer;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,8 +12,6 @@ import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.sql.DataSource;
-
 @Component
 @Transactional
 public class PublicationDataInitializer extends JdbcDaoSupport {
@@ -22,8 +21,7 @@ public class PublicationDataInitializer extends JdbcDaoSupport {
     private TableInitializer tableInitializer;
 
     @Autowired
-    public PublicationDataInitializer(
-            DataSource dataSource, TableInitializer tableInitializer) {
+    public PublicationDataInitializer(DataSource dataSource, TableInitializer tableInitializer) {
         setDataSource(dataSource);
         this.tableInitializer = tableInitializer;
     }
@@ -33,18 +31,10 @@ public class PublicationDataInitializer extends JdbcDaoSupport {
     public void onStartup() {
         logger.info("Configuring VIP Publication database.");
 
-        tableInitializer.createTable(
-                "VIPPublications",
-                "id INT NOT NULL AUTO_INCREMENT, "
-                        + "title text, "
-                        + "date VARCHAR(45), "
-                        + "doi VARCHAR(255), "
-                        + "authors text, "
-                        + "type VARCHAR(255), "
-                        + "typeName VARCHAR(255), "
-                        + "vipAuthor VARCHAR(255), "
-                        + "vipApplication VARCHAR(255), "
-                        + "PRIMARY KEY (id), "
+        tableInitializer.createTable("VIPPublications",
+                "id INT NOT NULL AUTO_INCREMENT, " + "title text, " + "date VARCHAR(45), " + "doi VARCHAR(255), "
+                        + "authors text, " + "type VARCHAR(255), " + "typeName VARCHAR(255), "
+                        + "vipAuthor VARCHAR(255), " + "vipApplication VARCHAR(255), " + "PRIMARY KEY (id), "
                         + "FOREIGN KEY (vipAuthor) REFERENCES VIPUsers(email) "
                         + "ON DELETE SET NULL ON UPDATE CASCADE, "
                         + "FOREIGN KEY (vipApplication) REFERENCES VIPApplications(name) "

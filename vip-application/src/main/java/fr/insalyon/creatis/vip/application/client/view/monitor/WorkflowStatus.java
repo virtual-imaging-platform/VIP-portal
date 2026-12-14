@@ -6,11 +6,5 @@ package fr.insalyon.creatis.vip.application.client.view.monitor;
  */
 public enum WorkflowStatus {
 
-    Running,
-    Completed,
-    Failed,
-    Killed,
-    Cleaned,
-    Queued,
-    Unknown
+    Running, Completed, Failed, Killed, Cleaned, Queued, Unknown
 }

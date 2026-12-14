@@ -10,14 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Set;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
-import org.springframework.test.web.servlet.MvcResult;
-
 import fr.insalyon.creatis.vip.application.models.Resource;
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
@@ -25,6 +17,12 @@ import fr.insalyon.creatis.vip.core.integrationtest.BaseInternalApiSpringIT;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
 import fr.insalyon.creatis.vip.core.models.User;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.web.servlet.MvcResult;
 
 public class ResourceControllerIT extends BaseInternalApiSpringIT {
 
@@ -49,31 +47,23 @@ public class ResourceControllerIT extends BaseInternalApiSpringIT {
         Resource resource = new Resource("test");
 
         // forbidden for classic User
-        mockMvc.perform(post("/internal/resources")
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post("/internal/resources").with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(resource)))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()))
                 .andExpect(status().is4xxClientError());
 
         // forbidden for developer User
-        mockMvc.perform(post("/internal/resources")
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post("/internal/resources").with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(resource)))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()))
                 .andExpect(status().is4xxClientError());
 
         // ok for admin
-        MvcResult result = mockMvc.perform(post("/internal/resources")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(resource)))
-                .andExpect(status().isOk())
-                .andReturn();
+        MvcResult result = mockMvc.perform(post("/internal/resources").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(resource))).andExpect(status().isOk()).andReturn();
         assertEquals(result.getResponse().getContentAsString(), mapper.writeValueAsString(resource));
     }
 
@@ -82,49 +72,35 @@ public class ResourceControllerIT extends BaseInternalApiSpringIT {
         Resource resource = new Resource("test");
 
         // create first
-        mockMvc.perform(post("/internal/resources")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(resource)))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/internal/resources").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(resource))).andExpect(status().isOk());
 
         resource.setConfiguration("ma super configuration");
 
         // forbidden for users and developers
-        mockMvc.perform(put("/internal/resources/" + resource.getName())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(put("/internal/resources/" + resource.getName()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(resource)))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()))
                 .andExpect(status().is4xxClientError());
-        mockMvc.perform(put("/internal/resources/" + resource.getName())
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(put("/internal/resources/" + resource.getName()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(resource)))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()))
                 .andExpect(status().is4xxClientError());
 
         // update resource wrong ids
-        mockMvc.perform(put("/internal/resources/bad_id")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(resource)))
-                .andDo(print())
-                .andExpect(status().isBadRequest())
+        mockMvc.perform(put("/internal/resources/bad_id").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(resource))).andDo(print()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.BAD_INPUT_FIELD.getCode()));
 
         // update & check
         MvcResult result = mockMvc.perform(put("/internal/resources/" + resource.getName())
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(resource)))
-                .andExpect(status().isOk())
-                .andReturn();
+                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(resource)))
+                .andExpect(status().isOk()).andReturn();
         assertEquals(result.getResponse().getContentAsString(), mapper.writeValueAsString(resource));
     }
 
@@ -133,38 +109,28 @@ public class ResourceControllerIT extends BaseInternalApiSpringIT {
         Resource resource = new Resource("test");
 
         // create first
-        mockMvc.perform(post("/internal/resources")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(resource)))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/internal/resources").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(resource))).andExpect(status().isOk());
 
         resource.setConfiguration("ma super configuration");
 
         // wrong permissions (= NotFound) for users and devs
-        mockMvc.perform(delete("/internal/resources/" + resource.getName())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(delete("/internal/resources/" + resource.getName()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(resource)))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.NOT_FOUND.getCode()))
                 .andExpect(status().is4xxClientError());
-        mockMvc.perform(delete("/internal/resources/" + resource.getName())
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(delete("/internal/resources/" + resource.getName()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(resource)))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.NOT_FOUND.getCode()))
                 .andExpect(status().is4xxClientError());
 
         // delete
-        mockMvc.perform(put("/internal/resources/" + resource.getName())
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(resource)))
-                .andExpect(status().isOk());
+        mockMvc.perform(put("/internal/resources/" + resource.getName()).with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(resource))).andExpect(status().isOk());
     }
 
     @Test
@@ -183,46 +149,33 @@ public class ResourceControllerIT extends BaseInternalApiSpringIT {
         developperUser = userBusiness.getUserWithGroups(emailUser2);
 
         // create first
-        mockMvc.perform(post("/internal/resources")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(resource)))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/internal/resources").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(resource))).andExpect(status().isOk());
 
         // wrong
-        mockMvc.perform(get("/internal/resources/wrong")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get("/internal/resources/wrong").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.NOT_FOUND.getCode()))
                 .andExpect(status().is4xxClientError());
 
         // not access (basic user)
-        mockMvc.perform(get("/internal/resources/" + resource.getName())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get("/internal/resources/" + resource.getName()).with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.NOT_FOUND.getCode()))
                 .andExpect(status().is4xxClientError());
 
         // access because private group of developer
-        mockMvc.perform(get("/internal/resources/" + resource.getName())
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get("/internal/resources/" + resource.getName()).with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.name").value(resource.getName()))
                 // should only see the private group and not the public group!
-                .andExpect(jsonPath("$.groups", hasSize(1)))
-                .andExpect(status().isOk());
+                .andExpect(jsonPath("$.groups", hasSize(1))).andExpect(status().isOk());
 
         // ok admin
-        mockMvc.perform(get("/internal/resources/" + resource.getName())
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.name").value(resource.getName()))
-                .andExpect(jsonPath("$.groups", hasSize(2)))
+        mockMvc.perform(get("/internal/resources/" + resource.getName()).with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.name").value(resource.getName())).andExpect(jsonPath("$.groups", hasSize(2)))
                 .andExpect(status().isOk());
     }
 
@@ -239,35 +192,24 @@ public class ResourceControllerIT extends BaseInternalApiSpringIT {
         resource1.setGroups(Set.of(groupPublic));
 
         // create resources
-        mockMvc.perform(post("/internal/resources")
-                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(resource1)))
-                .andExpect(status().isOk());
-        mockMvc.perform(post("/internal/resources")
-                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(resource2)))
-                .andExpect(status().isOk());
-        mockMvc.perform(post("/internal/resources")
-                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(resource3)))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/internal/resources").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(resource1))).andExpect(status().isOk());
+        mockMvc.perform(post("/internal/resources").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(resource2))).andExpect(status().isOk());
+        mockMvc.perform(post("/internal/resources").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(resource3))).andExpect(status().isOk());
 
         // all
-        mockMvc.perform(get("/internal/resources")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(jsonPath("$.total").value(3))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/internal/resources").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
+                .andDo(print()).andExpect(jsonPath("$.total").value(3)).andExpect(status().isOk());
 
         // filter by group
-        mockMvc.perform(get("/internal/resources?group=test")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(jsonPath("$.total").value(1))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/internal/resources?group=test").with(getUserSecurityMock(adminUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
+                .andDo(print()).andExpect(jsonPath("$.total").value(1)).andExpect(status().isOk());
     }
 }

@@ -98,9 +98,11 @@ public class ActivationTab extends Tab {
                 public void onFailure(Throwable caught) {
                     WidgetUtil.resetIButton(validateButton, "Activate", null);
                     if (caught.getMessage().contains("Activation failed")) {
-                        Layout.getInstance().setWarningMessage("Unable to activate account.<br />The code you entered is incorrect.", 10);
+                        Layout.getInstance().setWarningMessage(
+                                "Unable to activate account.<br />The code you entered is incorrect.", 10);
                     } else {
-                        Layout.getInstance().setWarningMessage("Unable to activate account:<br />" + caught.getMessage(), 10);
+                        Layout.getInstance()
+                                .setWarningMessage("Unable to activate account:<br />" + caught.getMessage(), 10);
                     }
                 }
 
@@ -128,13 +130,15 @@ public class ActivationTab extends Tab {
                             @Override
                             public void onFailure(Throwable caught) {
                                 modal.hide();
-                                Layout.getInstance().setWarningMessage("Unable to resend activation code:<br />" + caught.getMessage(), 10);
+                                Layout.getInstance().setWarningMessage(
+                                        "Unable to resend activation code:<br />" + caught.getMessage(), 10);
                             }
 
                             @Override
                             public void onSuccess(String result) {
                                 modal.hide();
-                                Layout.getInstance().setNoticeMessage("An activation code was sent to:<br /><b>" + result + "</b>", 10);
+                                Layout.getInstance().setNoticeMessage(
+                                        "An activation code was sent to:<br /><b>" + result + "</b>", 10);
                             }
                         };
                         modal.show("Resending activation code...", true);

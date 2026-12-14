@@ -1,17 +1,15 @@
 package fr.insalyon.creatis.vip.application.client.view.system.tags;
 
-import java.util.Arrays;
-
 import com.smartgwt.client.types.MultipleAppearance;
 import com.smartgwt.client.widgets.form.fields.BooleanItem;
 import com.smartgwt.client.widgets.form.fields.CheckboxItem;
 import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.form.fields.TextItem;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.core.client.view.common.AbstractFormLayout;
 import fr.insalyon.creatis.vip.core.client.view.util.FieldUtil;
+import java.util.Arrays;
 
 public class EditTagLayout extends AbstractFormLayout {
     private TextItem keyField;
@@ -37,9 +35,7 @@ public class EditTagLayout extends AbstractFormLayout {
         typeField = new SelectItem();
         typeField.setShowTitle(false);
         typeField.setMultipleAppearance(MultipleAppearance.PICKLIST);
-        typeField.setValueMap(Arrays.stream(Tag.ValueType.values())
-            .map(v -> v.toString())
-            .toArray(String[]::new));
+        typeField.setValueMap(Arrays.stream(Tag.ValueType.values()).map(v -> v.toString()).toArray(String[]::new));
         typeField.setWidth(350);
 
         appVersionField = new SelectItem();

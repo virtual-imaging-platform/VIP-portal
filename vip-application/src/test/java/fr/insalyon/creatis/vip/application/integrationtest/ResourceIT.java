@@ -4,14 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import fr.insalyon.creatis.grida.client.GRIDAClientException;
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
@@ -27,13 +19,23 @@ import fr.insalyon.creatis.vip.core.integrationtest.database.BaseSpringIT;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
 import fr.insalyon.creatis.vip.core.models.User;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class ResourceIT extends BaseSpringIT {
-    
-    @Autowired private ResourceBusiness resourceBusiness;
-    @Autowired private ApplicationBusiness appBusiness;
-    @Autowired private EngineBusiness engineBusiness;
-    @Autowired private AppVersionBusiness appVersionBusiness;
+
+    @Autowired
+    private ResourceBusiness resourceBusiness;
+    @Autowired
+    private ApplicationBusiness appBusiness;
+    @Autowired
+    private EngineBusiness engineBusiness;
+    @Autowired
+    private AppVersionBusiness appVersionBusiness;
 
     private Resource resource;
 
@@ -42,14 +44,9 @@ public class ResourceIT extends BaseSpringIT {
     public void setUp() throws Exception {
         setAdminContext();
         super.setUp();
-        resource = new Resource(
-            "resourceA", 
-            false, 
-            ResourceType.BATCH, 
-            "conf.file",
-            new ArrayList<>(),
-            new HashSet<>());
-    
+        resource = new Resource("resourceA", false, ResourceType.BATCH, "conf.file", new ArrayList<>(),
+                new HashSet<>());
+
         createGroup("test_resource", GroupType.RESOURCE);
         resourceBusiness.add(resource);
     }
@@ -131,7 +128,8 @@ public class ResourceIT extends BaseSpringIT {
 
         assertEquals(resource.getName(), resourceBusiness.getByAppVersion(appVersion).get(0).getName());
         assertEquals(resource.getType(), resourceBusiness.getByAppVersion(appVersion).get(0).getType());
-        assertEquals(resource.getConfiguration(), resourceBusiness.getByAppVersion(appVersion).get(0).getConfiguration());
+        assertEquals(resource.getConfiguration(),
+                resourceBusiness.getByAppVersion(appVersion).get(0).getConfiguration());
         assertEquals(1, resourceBusiness.getByAppVersion(appVersion).size());
     }
 
@@ -147,7 +145,8 @@ public class ResourceIT extends BaseSpringIT {
 
         assertEquals(resource.getName(), resourceBusiness.getByAppVersion(appVersion).get(0).getName());
         assertEquals(resource.getType(), resourceBusiness.getByAppVersion(appVersion).get(0).getType());
-        assertEquals(resource.getConfiguration(), resourceBusiness.getByAppVersion(appVersion).get(0).getConfiguration());
+        assertEquals(resource.getConfiguration(),
+                resourceBusiness.getByAppVersion(appVersion).get(0).getConfiguration());
         assertEquals(1, resourceBusiness.getByAppVersion(appVersion).size());
 
         resourceBusiness.dissociate(resource, appVersion);

@@ -1,24 +1,8 @@
 package fr.insalyon.creatis.vip.application.server.dao.mysql;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.*;
-import java.util.stream.Collectors;
-
-import javax.sql.DataSource;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.support.JdbcDaoSupport;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.server.dao.ApplicationDAO;
@@ -26,6 +10,18 @@ import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.*;
+import java.util.stream.Collectors;
+import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.support.JdbcDaoSupport;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional
@@ -53,7 +49,8 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
             ps.execute();
 
         } catch (SQLException ex) {
-            if (ex.getMessage().contains("Unique index or primary key violation") || ex.getMessage().contains("Duplicate entry ")) {
+            if (ex.getMessage().contains("Unique index or primary key violation")
+                    || ex.getMessage().contains("Duplicate entry ")) {
                 logger.error("An application named \"{}\" already exists.", application.getName());
                 throw new DAOException("An application named \"" + application.getName() + "\" already exists.", ex);
             } else {
@@ -144,12 +141,9 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
                 String appOwner = rs.getString("owner");
                 User user = userDAO.get(appOwner);
 
-                applications.add(new Application(
-                    rs.getString("name"), 
-                    rs.getString("owner"), 
-                    user.getFirstName() + " " + user.getLastName(), 
-                    rs.getString("note"),
-                    rs.getString("citation")));
+                applications.add(new Application(rs.getString("name"), rs.getString("owner"),
+                        user.getFirstName() + " " + user.getLastName(), rs.getString("note"),
+                        rs.getString("citation")));
             }
             return applications;
 
@@ -164,11 +158,9 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
         if (groups == null || groups.isEmpty()) {
             return new ArrayList<>();
         }
-        String query =  "SELECT * FROM VIPApplications a "
-                +       "JOIN VIPGroupsApplications ga ON ga.applicationname = a.name "
-                +       "WHERE ga.groupname IN ("
-                +       groups.stream().map(g -> "?").collect(Collectors.joining(", "))
-                +       ")";
+        String query = "SELECT * FROM VIPApplications a "
+                + "JOIN VIPGroupsApplications ga ON ga.applicationname = a.name " + "WHERE ga.groupname IN ("
+                + groups.stream().map(g -> "?").collect(Collectors.joining(", ")) + ")";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             int index = 1;
@@ -254,8 +246,8 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
 
     @Override
     public void addVersion(AppVersion version) throws DAOException {
-        String query =  "INSERT INTO VIPAppVersions(application, version, descriptor, visible, settings, source, note) "
-        +               "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String query = "INSERT INTO VIPAppVersions(application, version, descriptor, visible, settings, source, note) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, version.getApplicationName());
@@ -268,12 +260,12 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
             ps.executeUpdate();
 
         } catch (SQLException ex) {
-            if (ex.getMessage().contains("Unique index or primary key violation") || ex.getMessage().contains("Duplicate entry ")) {
+            if (ex.getMessage().contains("Unique index or primary key violation")
+                    || ex.getMessage().contains("Duplicate entry ")) {
                 logger.error("A version named \"" + version.getApplicationName() + "\" already exists.");
                 throw new DAOException("A version named \"" + version.getApplicationName() + "\" already exists.", ex);
             } else {
-                logger.error("Error adding version {} for {}",
-                        version.getVersion(), version.getApplicationName(), ex);
+                logger.error("Error adding version {} for {}", version.getVersion(), version.getApplicationName(), ex);
                 throw new DAOException(ex);
             }
         }
@@ -281,8 +273,8 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
 
     @Override
     public void updateVersion(AppVersion version) throws DAOException {
-        String query =  "UPDATE VIPAppVersions SET descriptor=?, visible=?, settings=?, source=?, note=? "
-        +               "WHERE application=? AND version=?";
+        String query = "UPDATE VIPAppVersions SET descriptor=?, visible=?, settings=?, source=?, note=? "
+                + "WHERE application=? AND version=?";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, version.getDescriptor());
@@ -295,8 +287,7 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
             ps.executeUpdate();
 
         } catch (SQLException ex) {
-            logger.error("Error adding version {} for {}",
-                    version.getVersion(), version.getApplicationName(), ex);
+            logger.error("Error adding version {} for {}", version.getVersion(), version.getApplicationName(), ex);
             throw new DAOException(ex);
         }
     }
@@ -312,8 +303,7 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
             ps.executeUpdate();
 
         } catch (SQLException ex) {
-            logger.error("Error updating doi {} for {}/{}",
-                    doi, applicationName, version, ex);
+            logger.error("Error updating doi {} for {}/{}", doi, applicationName, version, ex);
             throw new DAOException(ex);
         }
     }
@@ -348,17 +338,15 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
 
             return null;
         } catch (SQLException ex) {
-            logger.error("Error getting versions for {}/{}",
-                    applicationName, applicationVersion, ex);
+            logger.error("Error getting versions for {}/{}", applicationName, applicationVersion, ex);
             throw new DAOException(ex);
         }
     }
 
     @Override
     public void associate(Application app, Group group) throws DAOException {
-        String query = "INSERT INTO VIPGroupsApplications (applicationname, groupname) "
-        +              "VALUES (?,?)";
-        
+        String query = "INSERT INTO VIPGroupsApplications (applicationname, groupname) " + "VALUES (?,?)";
+
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, app.getName());
             ps.setString(2, group.getName());
@@ -366,7 +354,8 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
 
         } catch (SQLException e) {
             if (e.getMessage().contains("Unique index or primary key violation")) {
-                logger.error("A application name \"{}\" already exists in this group \"{}\"", app.getName(), group.getName());
+                logger.error("A application name \"{}\" already exists in this group \"{}\"", app.getName(),
+                        group.getName());
             } else {
                 logger.error("Error adding application " + app.getName() + " to group " + group.getName(), e);
                 throw new DAOException(e);
@@ -390,25 +379,14 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
     }
 
     private Application applicationFromResultset(ResultSet rs) throws SQLException {
-        return new Application(
-            rs.getString("name"),
-            rs.getString("owner"),
-            rs.getString("citation"),
-            rs.getString("note")
-        );
+        return new Application(rs.getString("name"), rs.getString("owner"), rs.getString("citation"),
+                rs.getString("note"));
     }
 
     private AppVersion appVersionFromResultset(ResultSet rs) throws SQLException, DAOException {
-        return new AppVersion(
-            rs.getString("application"),
-            rs.getString("version"),
-            rs.getString("descriptor"),
-            rs.getString("doi"),
-            settingsJsonToMap(rs.getString("settings")),
-            rs.getBoolean("visible"),
-            rs.getString("source"),
-            rs.getString("note")
-        );
+        return new AppVersion(rs.getString("application"), rs.getString("version"), rs.getString("descriptor"),
+                rs.getString("doi"), settingsJsonToMap(rs.getString("settings")), rs.getBoolean("visible"),
+                rs.getString("source"), rs.getString("note"));
     }
 
     private Map<String, String> settingsJsonToMap(String json) throws DAOException {
@@ -418,7 +396,8 @@ public class ApplicationData extends JdbcDaoSupport implements ApplicationDAO {
             if (json == null) {
                 return new HashMap<>();
             } else {
-                return mapper.readValue(json, new TypeReference<Map<String, String>>() {});
+                return mapper.readValue(json, new TypeReference<Map<String, String>>() {
+                });
             }
 
         } catch (JsonProcessingException e) {

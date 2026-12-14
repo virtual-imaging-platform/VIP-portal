@@ -2,14 +2,13 @@ package fr.insalyon.creatis.vip.application.integrationtest;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import fr.insalyon.creatis.vip.application.models.Engine;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import org.apache.commons.lang.StringUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import fr.insalyon.creatis.vip.application.models.Engine;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 
 public class EngineIT extends BaseApplicationSpringIT {
 
@@ -34,9 +33,18 @@ public class EngineIT extends BaseApplicationSpringIT {
         Assertions.assertEquals("enabled", engine.getStatus());
     }
 
-    /* ********************************************************************************************************************************************** */
-    /* ************************************************************* create and add engine *********************************************************** */
-    /* ********************************************************************************************************************************************** */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
+    /*
+     * ************************************************************* create and add engine
+     * ***********************************************************
+     */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
 
     @Test
     public void testAdd() throws VipException {
@@ -56,18 +64,25 @@ public class EngineIT extends BaseApplicationSpringIT {
     public void testCatchAddExistingEngine() {
         Engine engine = new Engine("test engine", "test endpoint 2", "enabled");
 
-        Exception exception = assertThrows(
-                VipException.class, () ->
-                        engineBusiness.add(engine)
-        );
+        Exception exception = assertThrows(VipException.class, () -> engineBusiness.add(engine));
 
         // the exception was created before the beginning of the internship
-        Assertions.assertTrue(StringUtils.contains(exception.getMessage(), "n engine named \"test engine\" already exists"));
+        Assertions.assertTrue(
+                StringUtils.contains(exception.getMessage(), "n engine named \"test engine\" already exists"));
     }
 
-    /* ********************************************************************************************************************************************** */
-    /* ************************************************************* update engine *********************************************************** */
-    /* ********************************************************************************************************************************************** */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
+    /*
+     * ************************************************************* update engine
+     * ***********************************************************
+     */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
 
     @Test
     public void testUpdate() throws VipException {
@@ -88,7 +103,8 @@ public class EngineIT extends BaseApplicationSpringIT {
         Engine engine = new Engine("nonExistent engine", "test endpoint 2", "enabled");
 
         // UPDATE + nonExistent primary key engine name => no exception
-        // We decided not to add an exception because if this occurs, it will not create problem, just no row will be updated
+        // We decided not to add an exception because if this occurs, it will not create problem, just no row will be
+        // updated
         engineBusiness.update(engine);
     }
 
@@ -99,9 +115,18 @@ public class EngineIT extends BaseApplicationSpringIT {
         Assertions.assertTrue(StringUtils.contains(engine.getStatus(), "status updated"));
     }
 
-    /* ********************************************************************************************************************************************** */
-    /* ************************************************************* remove engine *********************************************************** */
-    /* ********************************************************************************************************************************************** */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
+    /*
+     * ************************************************************* remove engine
+     * ***********************************************************
+     */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
 
     @Test
     public void testRemove() throws VipException, DAOException {
@@ -113,7 +138,8 @@ public class EngineIT extends BaseApplicationSpringIT {
     public void testCatchRemoveNonExistentEngine() throws VipException {
 
         // DELETE + nonExistent primary key engine name => no exception
-        // We decided not to add an exception because if this occurs, it will not create problem, just no row will be deleted
+        // We decided not to add an exception because if this occurs, it will not create problem, just no row will be
+        // deleted
         engineBusiness.remove("nonExistent engine");
         Assertions.assertEquals("test engine", engineBusiness.get().get(0).getName());
 
@@ -122,9 +148,18 @@ public class EngineIT extends BaseApplicationSpringIT {
 
     }
 
-    /* ********************************************************************************************************************************************** */
-    /* ************************************************************* get engine *********************************************************** */
-    /* ********************************************************************************************************************************************** */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
+    /*
+     * ************************************************************* get engine
+     * ***********************************************************
+     */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
 
     @Test
     public void testGetEngine() throws VipException {

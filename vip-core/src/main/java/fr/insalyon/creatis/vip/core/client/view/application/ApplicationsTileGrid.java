@@ -35,7 +35,7 @@ public abstract class ApplicationsTileGrid extends TileGrid {
         this.setAnimateTileChange(true);
         this.setShowEdges(false);
         // The message can be seen even if there are tiles, maybe because tiles
-        // are addes later, after the grid is created.  So we remove it
+        // are addes later, after the grid is created. So we remove it
         // completely.
         this.setEmptyMessage("");
 
@@ -50,7 +50,6 @@ public abstract class ApplicationsTileGrid extends TileGrid {
         DetailViewerField commonNameField = new DetailViewerField("applicationName");
         commonNameField.setCellStyle("normal");
         commonNameField.setCanHilite(false);
-
 
         DetailViewerField applicationVersion = new DetailViewerField("applicationVersion");
         applicationVersion.setCellStyle("normal");
@@ -80,8 +79,7 @@ public abstract class ApplicationsTileGrid extends TileGrid {
                     }
 
                     if (currentLine.length() > 0) {
-                        finalName.append(lineNumber > 0 ? "<br/>" : "")
-                                .append(buildLine(currentLine));
+                        finalName.append(lineNumber > 0 ? "<br/>" : "").append(buildLine(currentLine));
                         lineNumber++;
                     }
 
@@ -90,8 +88,7 @@ public abstract class ApplicationsTileGrid extends TileGrid {
                 }
 
                 if (lineNumber < MAX_LINES) {
-                    finalName.append(lineNumber > 0 ? "<br/>" : "")
-                            .append(buildLine(currentLine));
+                    finalName.append(lineNumber > 0 ? "<br/>" : "").append(buildLine(currentLine));
                 }
 
                 return finalName.toString();
@@ -105,7 +102,6 @@ public abstract class ApplicationsTileGrid extends TileGrid {
                 return stringBuilder.toString();
             }
         });
-
 
         this.setFields(imageField, commonNameField, applicationVersion);
         this.setData(new ApplicationTileRecord[]{});

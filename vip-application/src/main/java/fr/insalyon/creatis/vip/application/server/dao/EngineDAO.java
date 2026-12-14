@@ -12,8 +12,8 @@ public interface EngineDAO {
     public void update(Engine engine) throws DAOException;
 
     public void remove(String name) throws DAOException;
-    
+
     public List<Engine> get() throws DAOException;
-    
+
     public List<Engine> getByResource(Resource resource) throws DAOException;
 }

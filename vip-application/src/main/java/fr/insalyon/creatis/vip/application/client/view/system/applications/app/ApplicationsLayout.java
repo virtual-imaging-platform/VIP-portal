@@ -64,14 +64,14 @@ public class ApplicationsLayout extends VLayout {
 
         toolstrip.addMember(WidgetUtil.getSpaceLabel(15));
 
-        if( ! onlyPublicApps) {
+        if (!onlyPublicApps) {
             LabelButton addButton = new LabelButton("Add Application", CoreConstants.ICON_ADD);
             addButton.setWidth(150);
             addButton.addClickHandler(new ClickHandler() {
                 @Override
                 public void onClick(ClickEvent event) {
-                    ManageApplicationsTab appsTab = (ManageApplicationsTab) Layout.getInstance().
-                            getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
+                    ManageApplicationsTab appsTab = (ManageApplicationsTab) Layout.getInstance()
+                            .getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
                     appsTab.setApplication(null, null, null, null, null);
                 }
             });
@@ -101,7 +101,7 @@ public class ApplicationsLayout extends VLayout {
             protected Canvas getRollOverCanvas(Integer rowNum, Integer colNum) {
                 rollOverRecord = this.getRecord(rowNum);
 
-                if ( ! onlyPublicApps && rollOverCanvas == null) {
+                if (!onlyPublicApps && rollOverCanvas == null) {
                     rollOverCanvas = new HLayout(3);
                     rollOverCanvas.setSnapTo("TR");
                     rollOverCanvas.setWidth(50);
@@ -119,19 +119,19 @@ public class ApplicationsLayout extends VLayout {
                         @Override
                         public void onClick(ClickEvent event) {
                             final String name = rollOverRecord.getAttribute("name");
-                            SC.ask("Do you really want to remove the application \""
-                                    + name + "\"?", new BooleanCallback() {
-                                @Override
-                                public void execute(Boolean value) {
-                                    if (value) {
-                                        remove(name);
-                                    }
-                                }
-                            });
+                            SC.ask("Do you really want to remove the application \"" + name + "\"?",
+                                    new BooleanCallback() {
+                                        @Override
+                                        public void execute(Boolean value) {
+                                            if (value) {
+                                                remove(name);
+                                            }
+                                        }
+                                    });
                         }
                     });
                     rollOverCanvas.addMember(loadImg);
-                    if (! CoreModule.user.isDeveloper()) {
+                    if (!CoreModule.user.isDeveloper()) {
                         rollOverCanvas.addMember(deleteImg);
                     }
                 }
@@ -145,14 +145,10 @@ public class ApplicationsLayout extends VLayout {
         grid.setShowEmptyMessage(true);
         grid.setShowRowNumbers(true);
         grid.setEmptyMessage("<br>No data available.");
-        if (onlyPublicApps){
+        if (onlyPublicApps) {
             grid.setFields(nameField);
         } else {
-            grid.setFields(
-                nameField,
-                groupsField,
-                resourceField,
-                noteField);
+            grid.setFields(nameField, groupsField, resourceField, noteField);
         }
         grid.setSortField("name");
         grid.setSortDirection(SortDirection.ASCENDING);
@@ -170,7 +166,8 @@ public class ApplicationsLayout extends VLayout {
             @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
-                Layout.getInstance().setWarningMessage("Unable to get list of applications:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to get list of applications:<br />" + caught.getMessage());
             }
 
             @Override
@@ -197,7 +194,8 @@ public class ApplicationsLayout extends VLayout {
             @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
-                Layout.getInstance().setWarningMessage("Unable to get list of applications:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to get list of applications:<br />" + caught.getMessage());
             }
 
             @Override
@@ -206,10 +204,8 @@ public class ApplicationsLayout extends VLayout {
                 List<ApplicationRecord> dataList = new ArrayList<>();
 
                 result.forEach((app, resources) -> {
-                    dataList.add(new ApplicationRecord(
-                        app,
-                        resources.stream().map(Resource::getName).collect(Collectors.toList())
-                    ));
+                    dataList.add(new ApplicationRecord(app,
+                            resources.stream().map(Resource::getName).collect(Collectors.toList())));
                 });
                 grid.setData(dataList.toArray(new ApplicationRecord[]{}));
             }
@@ -239,21 +235,16 @@ public class ApplicationsLayout extends VLayout {
     }
 
     private void edit(ListGridRecord record) {
-        ManageApplicationsTab appsTab = (ManageApplicationsTab) Layout.getInstance().getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
+        ManageApplicationsTab appsTab = (ManageApplicationsTab) Layout.getInstance()
+                .getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
         List<String> keys = Arrays.asList(record.getAttributeAsStringArray("groupsLabel"));
         List<String> values = Arrays.asList(record.getAttributeAsStringArray("groups"));
 
-        Map<String, String> groups = IntStream.range(0, Math.min(keys.size(), values.size()))
-            .boxed()
-            .collect(Collectors.toMap(keys::get, values::get));
+        Map<String, String> groups = IntStream.range(0, Math.min(keys.size(), values.size())).boxed()
+                .collect(Collectors.toMap(keys::get, values::get));
 
         appsTab.loadVersions(record.getAttribute("name"));
-        appsTab.setApplication(
-            record.getAttribute("name"), 
-            record.getAttribute("owner"), 
-            record.getAttribute("citation"), 
-            record.getAttribute("note"),
-            groups
-        );
+        appsTab.setApplication(record.getAttribute("name"), record.getAttribute("owner"),
+                record.getAttribute("citation"), record.getAttribute("note"), groups);
     }
 }

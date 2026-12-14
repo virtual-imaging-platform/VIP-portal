@@ -1,6 +1,5 @@
 package fr.insalyon.creatis.vip.core.client.view.user.account;
 
-import com.google.gwt.user.client.Cookies;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.widgets.*;
 import com.smartgwt.client.widgets.events.*;
@@ -38,38 +37,36 @@ public class RequestNewEmailLayout extends AbstractFormLayout {
 
         emailField.setValidators(ValidatorUtil.getEmailValidator());
 
-        saveButton = WidgetUtil.getIButton("Change email", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent clickEvent) {
-                        if (emailField.validate()) {
+        saveButton = WidgetUtil.getIButton("Change email", CoreConstants.ICON_SAVED, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent clickEvent) {
+                if (emailField.validate()) {
 
-                            ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
-                            final AsyncCallback<User> callback = new AsyncCallback<User>() {
-                                @Override
-                                public void onFailure(Throwable caught) {
-                                    WidgetUtil.resetIButton(saveButton, "Change email", CoreConstants.ICON_SAVED);
-                                    Layout.getInstance().setWarningMessage("Unable to change email:<br />" + caught.getMessage());
-                                }
-
-                                @Override
-                                public void onSuccess(User result) {
-                                    Modules.getInstance().userUpdated(CoreModule.user, result);
-                                    CoreModule.user = result;
-
-                                    WidgetUtil.resetIButton(saveButton, "Change email", CoreConstants.ICON_SAVED);
-                                    Layout.getInstance().setNoticeMessage(
-                                            "Your email change has been taken into account. "
-                                                    +" Please use the validation code sent to your new email address in order to validate it. <br />"
-                                                    + "Note that your login email will not change until you validate the new address");
-                                }
-                            };
-                            WidgetUtil.setLoadingIButton(saveButton, "Saving...");
-                            service.requestNewEmail(
-                                    emailField.getValueAsString().trim(), callback);
+                    ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
+                    final AsyncCallback<User> callback = new AsyncCallback<User>() {
+                        @Override
+                        public void onFailure(Throwable caught) {
+                            WidgetUtil.resetIButton(saveButton, "Change email", CoreConstants.ICON_SAVED);
+                            Layout.getInstance()
+                                    .setWarningMessage("Unable to change email:<br />" + caught.getMessage());
                         }
-                    }
-                });
+
+                        @Override
+                        public void onSuccess(User result) {
+                            Modules.getInstance().userUpdated(CoreModule.user, result);
+                            CoreModule.user = result;
+
+                            WidgetUtil.resetIButton(saveButton, "Change email", CoreConstants.ICON_SAVED);
+                            Layout.getInstance().setNoticeMessage("Your email change has been taken into account. "
+                                    + " Please use the validation code sent to your new email address in order to validate it. <br />"
+                                    + "Note that your login email will not change until you validate the new address");
+                        }
+                    };
+                    WidgetUtil.setLoadingIButton(saveButton, "Saving...");
+                    service.requestNewEmail(emailField.getValueAsString().trim(), callback);
+                }
+            }
+        });
         saveButton.setWidth(150);
         this.addMember(emailLabel);
         addField("New email", emailField);

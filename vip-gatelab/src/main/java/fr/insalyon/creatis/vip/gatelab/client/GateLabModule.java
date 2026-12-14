@@ -25,7 +25,8 @@ import java.util.Set;
  */
 public class GateLabModule extends Module implements CustomApplicationModule {
 
-    public GateLabModule() { }
+    public GateLabModule() {
+    }
 
     @Override
     public void load() {
@@ -34,13 +35,11 @@ public class GateLabModule extends Module implements CustomApplicationModule {
         MonitorParser.getInstance().addParser(new GateLabMonitorParser());
         RelaunchService.getInstance().addApplicationRelauncher(new RelaunchService.ApplicationRelauncher() {
             @Override
-            public boolean relaunchIfSupported(
-                    String applicationName, String applicationVersion, String applicationClass,
-                    String simulationName, Map<String, String> inputs, String tabId) {
+            public boolean relaunchIfSupported(String applicationName, String applicationVersion,
+                    String applicationClass, String simulationName, Map<String, String> inputs, String tabId) {
                 if (applicationName.toLowerCase().contains(GateLabConstants.TAG_GATELAB.toLowerCase())) {
-                    Layout.getInstance().addTab(
-                            tabId,
-                            () -> new GateLabLaunchTab(applicationName, applicationVersion, applicationClass, simulationName, inputs));
+                    Layout.getInstance().addTab(tabId, () -> new GateLabLaunchTab(applicationName, applicationVersion,
+                            applicationClass, simulationName, inputs));
                     return true;
                 }
                 return false;
@@ -49,15 +48,18 @@ public class GateLabModule extends Module implements CustomApplicationModule {
     }
 
     @Override
-    public void postLoading() { }
+    public void postLoading() {
+    }
 
     @Override
-    public void terminate(Set<Tab> removedTabs) { }
+    public void terminate(Set<Tab> removedTabs) {
+    }
 
     @Override
     public boolean doOverride(List<Tag> tags) {
         for (Tag tag : tags) {
-            if (tag.getKey().equalsIgnoreCase(GateLabConstants.TAG_GATELAB) && tag.getValue().equalsIgnoreCase("True")) {
+            if (tag.getKey().equalsIgnoreCase(GateLabConstants.TAG_GATELAB)
+                    && tag.getValue().equalsIgnoreCase("True")) {
                 return true;
             }
         }
@@ -66,8 +68,7 @@ public class GateLabModule extends Module implements CustomApplicationModule {
 
     @Override
     public void run(String appName, String appVersion, String tileName) {
-        Layout.getInstance().addTab(
-            ApplicationConstants.getLaunchTabID(appName),
-            () -> new GateLabLaunchTab(appName, appVersion, tileName));
+        Layout.getInstance().addTab(ApplicationConstants.getLaunchTabID(appName),
+                () -> new GateLabLaunchTab(appName, appVersion, tileName));
     }
 }

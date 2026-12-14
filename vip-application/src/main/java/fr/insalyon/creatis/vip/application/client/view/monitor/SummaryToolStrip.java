@@ -36,31 +36,28 @@ public class SummaryToolStrip extends ToolStrip {
         this.simulationID = simulationID;
         this.setWidth100();
 
-        this.addButton(getToolStripButton("Replicate",
-                ApplicationConstants.ICON_TASK_REPLICATE, TaskStatus.REPLICATE));
-        this.addButton(getToolStripButton("Reschedule",
-                ApplicationConstants.ICON_TASK_RESCHEDULE, TaskStatus.RESCHEDULE));
-        this.addButton(getToolStripButton("Kill",
-                ApplicationConstants.ICON_TASK_KILL, TaskStatus.KILL));
+        this.addButton(getToolStripButton("Replicate", ApplicationConstants.ICON_TASK_REPLICATE, TaskStatus.REPLICATE));
+        this.addButton(
+                getToolStripButton("Reschedule", ApplicationConstants.ICON_TASK_RESCHEDULE, TaskStatus.RESCHEDULE));
+        this.addButton(getToolStripButton("Kill", ApplicationConstants.ICON_TASK_KILL, TaskStatus.KILL));
     }
 
-    private ToolStripButton getToolStripButton(final String title, String icon,
-            final TaskStatus status) {
+    private ToolStripButton getToolStripButton(final String title, String icon, final TaskStatus status) {
 
         ToolStripButton button = new ToolStripButton(title, icon);
         button.setPrompt(title + " all selected not completed tasks.");
         button.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                SC.ask("Do you really want to " + title.toLowerCase()
-                        + " all selected not completed tasks?", new BooleanCallback() {
-                    @Override
-                    public void execute(Boolean value) {
-                        if (value) {
-                            sendSignal(getSelectedActiveJobs(), status);
-                        }
-                    }
-                });
+                SC.ask("Do you really want to " + title.toLowerCase() + " all selected not completed tasks?",
+                        new BooleanCallback() {
+                            @Override
+                            public void execute(Boolean value) {
+                                if (value) {
+                                    sendSignal(getSelectedActiveJobs(), status);
+                                }
+                            }
+                        });
             }
         });
         return button;
@@ -97,8 +94,8 @@ public class SummaryToolStrip extends ToolStrip {
             @Override
             public void onSuccess(Void result) {
                 modal.hide();
-                Layout.getInstance().setNoticeMessage(status.name() + " signal successfully sent to "
-                        + jobIDs.size() + " jobs.");
+                Layout.getInstance()
+                        .setNoticeMessage(status.name() + " signal successfully sent to " + jobIDs.size() + " jobs.");
             }
         };
         modal.show("Sending signal to selected jobs...", true);

@@ -45,8 +45,8 @@ public class GroupLayout extends VLayout {
         this.setAlign(VerticalAlignment.TOP);
         this.setBackgroundColor("#F2F2F2");
 
-        this.addMember(WidgetUtil.getLabel("<p style=\"font-size: 13pt\">Group: "
-                + "<strong>" + groupName + "</strong></p>", null, 15));
+        this.addMember(WidgetUtil
+                .getLabel("<p style=\"font-size: 13pt\">Group: " + "<strong>" + groupName + "</strong></p>", null, 15));
 
         configureButtons();
 

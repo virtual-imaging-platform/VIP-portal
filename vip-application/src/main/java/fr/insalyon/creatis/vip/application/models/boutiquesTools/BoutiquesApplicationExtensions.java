@@ -1,12 +1,11 @@
 package fr.insalyon.creatis.vip.application.models.boutiquesTools;
 
+import com.google.gwt.user.client.rpc.IsSerializable;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
-import com.google.gwt.user.client.rpc.IsSerializable;
 
 public class BoutiquesApplicationExtensions implements IsSerializable {
 
@@ -26,7 +25,7 @@ public class BoutiquesApplicationExtensions implements IsSerializable {
         valueChoicesLabels.put(inputId, valueChoiceLabels);
     }
 
-    public void addNonListInputs(String... inputIds){
+    public void addNonListInputs(String... inputIds) {
         Collections.addAll(nonListInputs, inputIds);
     }
 

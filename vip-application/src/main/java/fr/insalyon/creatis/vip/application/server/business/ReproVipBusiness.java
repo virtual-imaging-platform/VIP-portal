@@ -1,5 +1,13 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.insalyon.creatis.vip.application.models.*;
+import fr.insalyon.creatis.vip.application.server.business.simulation.parser.InputFileParser;
+import fr.insalyon.creatis.vip.application.server.business.util.ReproVipInputsParser;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.server.business.Server;
+import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import fr.insalyon.creatis.vip.datamanager.server.business.ExternalPlatformBusiness;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -16,8 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import fr.insalyon.creatis.vip.application.models.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,15 +31,6 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import fr.insalyon.creatis.vip.application.server.business.simulation.parser.InputFileParser;
-import fr.insalyon.creatis.vip.application.server.business.util.ReproVipInputsParser;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.server.business.Server;
-import fr.insalyon.creatis.vip.core.server.dao.DAOException;
-import fr.insalyon.creatis.vip.datamanager.server.business.ExternalPlatformBusiness;
 
 @Service
 @Transactional
@@ -50,7 +47,7 @@ public class ReproVipBusiness {
 
     @Autowired
     public ReproVipBusiness(AppVersionBusiness appVersionBusiness, Server server, SimulationBusiness simulationBusiness,
-                            ListWorkflowsBusiness listWorkflowsBusiness, ExternalPlatformBusiness externalPlatformBusiness,
+            ListWorkflowsBusiness listWorkflowsBusiness, ExternalPlatformBusiness externalPlatformBusiness,
             PublicExecutionBusiness publicExecutionBusiness) {
         this.appVersionBusiness = appVersionBusiness;
         this.server = server;
@@ -65,7 +62,7 @@ public class ReproVipBusiness {
             // looking for provenance directory
             Path provenanceDirPath = Paths.get(server.getWorkflowsPath() + "/" + workflow + "/provenance");
 
-            if ( ! Files.exists(provenanceDirPath)) {
+            if (!Files.exists(provenanceDirPath)) {
                 logger.warn("Provenance dir " + provenanceDirPath + " do not exist!");
                 return false;
             }
@@ -77,8 +74,9 @@ public class ReproVipBusiness {
             // verifying the application has a boutiques file
             Workflow simulation = listWorkflowsBusiness.getNotRefreshedWorkflow(workflow);
 
-            if ( ! isBoutiquesDescriptorAvailable(simulation.getApplicationName(), simulation.getApplicationVersion())) {
-                logger.warn("Boutiques descriptor not found for " + simulation.getApplicationName() + ":" + simulation.getApplicationVersion());
+            if (!isBoutiquesDescriptorAvailable(simulation.getApplicationName(), simulation.getApplicationVersion())) {
+                logger.warn("Boutiques descriptor not found for " + simulation.getApplicationName() + ":"
+                        + simulation.getApplicationVersion());
                 return false;
             }
         }
@@ -91,7 +89,7 @@ public class ReproVipBusiness {
 
         logger.info("Creating reprovip dir : {}", reproVipDir);
         try {
-            if ( ! Files.exists(reproVipDir)) {
+            if (!Files.exists(reproVipDir)) {
                 Files.createDirectories(reproVipDir);
             }
         } catch (IOException e) {
@@ -109,14 +107,13 @@ public class ReproVipBusiness {
             Path provenanceDirPath = Paths.get(server.getWorkflowsPath() + "/" + workflowId + "/provenance");
             Path workflowDir = reproVipDir.resolve(workflowId);
 
-            if ( ! Files.exists(provenanceDirPath)) {
+            if (!Files.exists(provenanceDirPath)) {
                 logger.error("Error creating a reprovip directory : no provenance dir for {}", provenanceDirPath);
                 throw new VipException("Error creating a reprovip directory : no provenance dir");
             }
 
             try (Stream<Path> stream = Files.list(provenanceDirPath)) {
-                List<Path> provenanceFiles = stream
-                        .filter(path -> path.toString().endsWith(".sh.provenance.json"))
+                List<Path> provenanceFiles = stream.filter(path -> path.toString().endsWith(".sh.provenance.json"))
                         .collect(Collectors.toList());
 
                 for (Path provenanceFile : provenanceFiles) {
@@ -127,7 +124,7 @@ public class ReproVipBusiness {
 
                     // Create subfolder named with the invocationID
                     Path invocationDir = workflowDir.resolve(invocationID);
-                    if ( ! Files.exists(invocationDir)) {
+                    if (!Files.exists(invocationDir)) {
                         Files.createDirectories(invocationDir);
                     }
 
@@ -147,7 +144,8 @@ public class ReproVipBusiness {
         }
     }
 
-    private Map<String, List<String>> getInvocationsOutputs(String executionID, List<Path> provenanceFiles, List<String> outputIds) throws VipException, DAOException {
+    private Map<String, List<String>> getInvocationsOutputs(String executionID, List<Path> provenanceFiles,
+            List<String> outputIds) throws VipException, DAOException {
         Map<String, List<String>> invocationsOutputs = new HashMap<>();
 
         for (Path provenanceFile : provenanceFiles) {
@@ -155,35 +153,39 @@ public class ReproVipBusiness {
 
             String fileName = provenanceFile.getFileName().toString();
             String invocationFilename = fileName.substring(0, fileName.indexOf(".sh.provenance.json"));
-            List<String> outputDataPaths = simulationBusiness.getSimulationDAO(executionID).getOutputData(invocationFilename);
+            List<String> outputDataPaths = simulationBusiness.getSimulationDAO(executionID)
+                    .getOutputData(invocationFilename);
             Map<String, String> provenanceOutputFilenames = getOutputFilenamesFromProvenanceFile(provenanceFile);
-            List<String> outputDataPathToKeep = getOutputPathToDownload(outputDataPaths, provenanceOutputFilenames, outputIds);
+            List<String> outputDataPathToKeep = getOutputPathToDownload(outputDataPaths, provenanceOutputFilenames,
+                    outputIds);
 
             invocationsOutputs.put(invocationFilename, outputDataPathToKeep);
         }
         return invocationsOutputs;
     }
 
-    private Map<String, Object> formatWorkflowData(Path reproVipDir, WorkflowData workflowData, PublicExecution execution)
-            throws VipException, DAOException {
+    private Map<String, Object> formatWorkflowData(Path reproVipDir, WorkflowData workflowData,
+            PublicExecution execution) throws VipException, DAOException {
         // since boutiques descriptor in now SQL Json field
-        copyBoutiquesDescriptor(workflowData.getAppName(), workflowData.getAppVersion(), reproVipDir, workflowData.getWorkflowId());
+        copyBoutiquesDescriptor(workflowData.getAppName(), workflowData.getAppVersion(), reproVipDir,
+                workflowData.getWorkflowId());
 
         Map<String, Object> data = new HashMap<>();
         List<Path> provenancesFiles = copyProvenanceFiles(reproVipDir, workflowData.getWorkflowId());
-        List<String> outputIds = execution.getMappedOutputIds().getOrDefault(workflowData.getWorkflowId(), Collections.emptyList());
+        List<String> outputIds = execution.getMappedOutputIds().getOrDefault(workflowData.getWorkflowId(),
+                Collections.emptyList());
 
         // we convert path to string because if there are some caracters like " " by default it encodes it
         data.put("workflowId", workflowData.getWorkflowId());
         data.put("directory", reproVipDir.resolve(workflowData.getWorkflowId()).toString());
         data.put("provenances_files", provenancesFiles.stream().map(Path::toString).collect(Collectors.toList()));
-        data.put("invocation_outputs", getInvocationsOutputs(workflowData.getWorkflowId(), provenancesFiles, outputIds));
+        data.put("invocation_outputs",
+                getInvocationsOutputs(workflowData.getWorkflowId(), provenancesFiles, outputIds));
 
         return data;
     }
 
-    public void generateReprovipJson(Path reproVipDir, PublicExecution publicExecution)
-            throws VipException {
+    public void generateReprovipJson(Path reproVipDir, PublicExecution publicExecution) throws VipException {
         Map<String, Object> structuredJson = new LinkedHashMap<>();
         Map<String, Object> metadata = new LinkedHashMap<>();
         List<Map<String, Object>> workflowsData = new ArrayList<>();
@@ -197,7 +199,7 @@ public class ReproVipBusiness {
             for (var data : publicExecution.getWorkflowsData()) {
                 workflowsData.add(formatWorkflowData(reproVipDir, data, publicExecution));
                 generateWorkflowInputJson(data.getWorkflowId(), reproVipDir);
-            } 
+            }
         } catch (DAOException e) {
             throw new VipException(e);
         }
@@ -219,7 +221,8 @@ public class ReproVipBusiness {
         ReproVipInputsParser reproParser = new ReproVipInputsParser(externalPlatformBusiness, server.getHostURL());
         InputFileParser m2Parser = new InputFileParser();
 
-        List<Map<String, String>> inputs = m2Parser.parse(Path.of(server.getWorkflowsPath() + "/" + workflowId + "/inputs"));
+        List<Map<String, String>> inputs = m2Parser
+                .parse(Path.of(server.getWorkflowsPath() + "/" + workflowId + "/inputs"));
         Map<String, Object> json = new HashMap<>();
 
         reproParser.parse(inputs);
@@ -244,44 +247,48 @@ public class ReproVipBusiness {
         }
     }
 
-    private String copyBoutiquesDescriptor(String applicationName, String applicationVersion, Path target, String workflowId) throws VipException {
+    private String copyBoutiquesDescriptor(String applicationName, String applicationVersion, Path target,
+            String workflowId) throws VipException {
         // Write the boutiques descriptor to reprovip path
         AppVersion appVersion = appVersionBusiness.getVersion(applicationName, applicationVersion);
         Path workflowDir = target.resolve(workflowId);
 
         try {
-            if ( ! Files.exists(workflowDir)) {
+            if (!Files.exists(workflowDir)) {
                 Files.createDirectory(workflowDir);
             }
-            return Files.writeString(workflowDir.resolve(applicationName + ".json"), appVersion.getDescriptor()).toString();
+            return Files.writeString(workflowDir.resolve(applicationName + ".json"), appVersion.getDescriptor())
+                    .toString();
         } catch (IOException e) {
             logger.error("Failed to export descriptor to {}!", target.toAbsolutePath());
             throw new VipException("Failed to export descriptor to reprovip dir!", e);
         }
     }
 
-    private boolean isBoutiquesDescriptorAvailable(String applicationName, String applicationVersion) throws VipException {
+    private boolean isBoutiquesDescriptorAvailable(String applicationName, String applicationVersion)
+            throws VipException {
         String descriptor = appVersionBusiness.getVersion(applicationName, applicationVersion).getDescriptor();
 
-        return descriptor != null && ! descriptor.isEmpty();
+        return descriptor != null && !descriptor.isEmpty();
     }
 
     /*
-     * outputDataPaths is the list of all the results path/URIs produced for a job
-     * provenanceOutputFilenames is the mapping between the output id and their filename
+     * outputDataPaths is the list of all the results path/URIs produced for a job provenanceOutputFilenames is the
+     * mapping between the output id and their filename
      */
-    private List<String> getOutputPathToDownload(List<String> outputDataPaths, Map<String, String> provenanceOutputFilenames,
-            List<String> outputIdsToKeep) throws VipException {
+    private List<String> getOutputPathToDownload(List<String> outputDataPaths,
+            Map<String, String> provenanceOutputFilenames, List<String> outputIdsToKeep) throws VipException {
         Map<String, String> outputDataPathsByFilenames = mapOutputDataPathsByFilenames(outputDataPaths);
         List<String> results = new ArrayList<>(); // all the path/URIs to keep
 
         for (String outputIdToKeep : outputIdsToKeep) {
-            if ( ! provenanceOutputFilenames.containsKey(outputIdToKeep)) {
-                logger.error("Error getting a output path from provenance file : {} output id not found", outputIdToKeep);
+            if (!provenanceOutputFilenames.containsKey(outputIdToKeep)) {
+                logger.error("Error getting a output path from provenance file : {} output id not found",
+                        outputIdToKeep);
                 throw new VipException("Error getting output path from provenance");
             }
             String filename = provenanceOutputFilenames.get(outputIdToKeep);
-            if ( ! outputDataPathsByFilenames.containsKey(filename)) {
+            if (!outputDataPathsByFilenames.containsKey(filename)) {
                 logger.error("Error getting a output with filename {}", filename);
                 throw new VipException("Error getting a output with the expected filename");
             }
@@ -295,14 +302,14 @@ public class ReproVipBusiness {
         for (String outputDataPath : outputDataPaths) {
             logger.debug("[ReproVIP] Handling outputDataPath {}", outputDataPath);
             try {
-                    URI uri = new URI(outputDataPath);
-                    String filename = Paths.get(uri.getPath()).getFileName().toString();
-                    if (outputDataMap.containsKey(filename)) {
-                        logger.error("A job contains two results with the same filename [{}]", filename);
-                        throw new VipException("A job contains two results with the same filename");
-                    }
-                    logger.debug("[ReproVIP] got filename for {} : {}", outputDataPath, filename);
-                    outputDataMap.put(filename, outputDataPath);
+                URI uri = new URI(outputDataPath);
+                String filename = Paths.get(uri.getPath()).getFileName().toString();
+                if (outputDataMap.containsKey(filename)) {
+                    logger.error("A job contains two results with the same filename [{}]", filename);
+                    throw new VipException("A job contains two results with the same filename");
+                }
+                logger.debug("[ReproVIP] got filename for {} : {}", outputDataPath, filename);
+                outputDataMap.put(filename, outputDataPath);
             } catch (URISyntaxException e) {
                 logger.error("Cannot convert a job result to URI [{}]", outputDataPath, e);
                 throw new VipException("Error converting a job result to URI", e);
@@ -316,12 +323,14 @@ public class ReproVipBusiness {
         try {
             Map<?, ?> map = new ObjectMapper().readValue(provenanceFilePath.toFile(), Map.class);
             Map<String, ?> publicOutputSection = (Map<String, ?>) map.get("public-output");
-            Map<String, Map<String,String>> outputFiles = (Map<String, Map<String, String>>) publicOutputSection.get("output-files");
+            Map<String, Map<String, String>> outputFiles = (Map<String, Map<String, String>>) publicOutputSection
+                    .get("output-files");
             Map<String, String> outputFilenames = new HashMap<>();
 
             for (String outputId : outputFiles.keySet()) {
                 outputFilenames.put(outputId, outputFiles.get(outputId).get("file-name"));
-                logger.debug("got {} as filename for {} in {}", outputFilenames.get(outputId), outputId, provenanceFilePath);
+                logger.debug("got {} as filename for {} in {}", outputFilenames.get(outputId), outputId,
+                        provenanceFilePath);
             }
             return outputFilenames;
 
@@ -337,17 +346,15 @@ public class ReproVipBusiness {
 
         if (Files.exists(reproVipDir)) {
             try {
-                boolean isDeleteOk = Files.walk(reproVipDir)
-                        .sorted(Comparator.reverseOrder())
-                        .map(Path::toFile)
+                boolean isDeleteOk = Files.walk(reproVipDir).sorted(Comparator.reverseOrder()).map(Path::toFile)
                         .allMatch(f -> {
-                            if ( ! f.delete()) {
+                            if (!f.delete()) {
                                 logger.error("Error deleting file {} for reprovip dir {}", f, reproVipDir);
                                 return false;
                             }
                             return true;
                         }); // this will stop if any delete returns false (and is in error)
-                if ( ! isDeleteOk) {
+                if (!isDeleteOk) {
                     throw new VipException("Error deleting a reprovip dir");
                 }
             } catch (IOException e) {

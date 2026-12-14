@@ -37,8 +37,7 @@ public class SocialModule extends Module {
 
             @Override
             public void onClick(ClickEvent event) {
-                Layout.getInstance().addTab(
-                    SocialConstants.TAB_SOCIAL, SocialTab::new);
+                Layout.getInstance().addTab(SocialConstants.TAB_SOCIAL, SocialTab::new);
             }
         });
 
@@ -80,8 +79,8 @@ public class SocialModule extends Module {
             public void onSuccess(Integer result) {
 
                 if (result > 0) {
-                    socialButton.setTitle(Canvas.imgHTML(SocialConstants.ICON_SOCIAL)
-                            + " " + Canvas.imgHTML(SocialConstants.ICON_MESSAGE_NEW));
+                    socialButton.setTitle(Canvas.imgHTML(SocialConstants.ICON_SOCIAL) + " "
+                            + Canvas.imgHTML(SocialConstants.ICON_MESSAGE_NEW));
                     socialButton.setPrompt(SocialConstants.APP_SOCIAL + " - New Message");
 
                 } else {

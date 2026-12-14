@@ -1,11 +1,11 @@
 package fr.insalyon.creatis.vip.core.integrationtest;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.insalyon.creatis.grida.client.GRIDAClient;
 import fr.insalyon.creatis.vip.core.integrationtest.database.BaseSpringIT;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
 import fr.insalyon.creatis.vip.core.server.security.common.SpringPrincipalUser;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,18 +20,13 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-
 /**
- * This is the base class to extends the BaseSpringIT test class (with only the root application context) with
- * the necessary spring-web tests.
- * Spring web uses a MockMvc that mocks a single Spring MVC Dispatcher servlet, so one MockMvc can only be used on
- * the Rest API or the internal api API, not both.
- * There are 2 separate Base Test class for each API, extending this with a custom @ContextHierarchy and with the
- * appropriate servlet path in the test.servletPath property
- * see {@link BaseInternalApiSpringIT}
- * and {@link fr.insalyon.creatis.vip.api.rest.config.BaseRestApiSpringIT} (in vip-api)
+ * This is the base class to extends the BaseSpringIT test class (with only the root application context) with the
+ * necessary spring-web tests. Spring web uses a MockMvc that mocks a single Spring MVC Dispatcher servlet, so one
+ * MockMvc can only be used on the Rest API or the internal api API, not both. There are 2 separate Base Test class for
+ * each API, extending this with a custom @ContextHierarchy and with the appropriate servlet path in the
+ * test.servletPath property see {@link BaseInternalApiSpringIT} and
+ * {@link fr.insalyon.creatis.vip.api.rest.config.BaseRestApiSpringIT} (in vip-api)
  */
 abstract public class BaseWebSpringIT extends BaseSpringIT {
 
@@ -52,15 +47,12 @@ abstract public class BaseWebSpringIT extends BaseSpringIT {
     }
 
     protected MockMvc buildMockMvc(String servletPath) {
-        return MockMvcBuilders
-                .webAppContextSetup(wac)
+        return MockMvcBuilders.webAppContextSetup(wac)
                 .defaultRequest(MockMvcRequestBuilders.get("/").servletPath("/" + servletPath))
                 .addFilter(((request, response, chain) -> {
                     request.setCharacterEncoding("UTF-8");
                     chain.doFilter(request, response);
-                }))
-                .apply(SecurityMockMvcConfigurers.springSecurity())
-                .build();
+                })).apply(SecurityMockMvcConfigurers.springSecurity()).build();
     }
 
     protected RequestPostProcessor getUserSecurityMock(User user) {

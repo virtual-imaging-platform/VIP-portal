@@ -25,18 +25,18 @@ public class GroupsLayout extends AbstractMainLayout {
     private DynamicForm form;
     private SelectItem groupsItem;
     private VLayout groupLayout;
-    
+
     public GroupsLayout() {
 
         super(SocialConstants.MENU_GROUP, SocialConstants.ICON_GROUP);
 
         configureGroupsList();
-        
+
         groupLayout = new VLayout();
         groupLayout.setWidth100();
         groupLayout.setHeight100();
         this.addMember(groupLayout);
-        
+
         loadData();
     }
 
@@ -64,22 +64,22 @@ public class GroupsLayout extends AbstractMainLayout {
         form.setNumCols(2);
         form.setHeight(20);
         form.setWidth(400);
-        
+
         groupsItem = new SelectItem("groupsItem", "Your Groups");
         groupsItem.setEmptyPickListMessage("You have no groups");
         groupsItem.addChangedHandler(new ChangedHandler() {
 
             @Override
             public void onChanged(ChangedEvent event) {
-                
+
                 groupLayout.removeMembers(groupLayout.getMembers());
                 groupLayout.addMember(new GroupLayout(groupsItem.getValueAsString()));
             }
         });
-        
+
         form.setFields(groupsItem);
-        
-        HLayout groupsLayout = new HLayout(5);       
+
+        HLayout groupsLayout = new HLayout(5);
         groupsLayout.addMember(form);
         this.addMember(groupsLayout);
     }

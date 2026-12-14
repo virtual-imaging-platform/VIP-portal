@@ -1,8 +1,8 @@
 package fr.insalyon.creatis.vip.api.rest.itest.processing;
 
-import static fr.insalyon.creatis.vip.api.data.ExecutionTestUtils.jsonCorrespondsToExecution;
 import static fr.insalyon.creatis.vip.api.data.ExecutionTestUtils.WORKFLOW_1;
 import static fr.insalyon.creatis.vip.api.data.ExecutionTestUtils.WORKFLOW_2;
+import static fr.insalyon.creatis.vip.api.data.ExecutionTestUtils.jsonCorrespondsToExecution;
 import static fr.insalyon.creatis.vip.api.data.UserTestUtils.baseUser1;
 import static fr.insalyon.creatis.vip.api.data.UserTestUtils.baseUser2;
 import static org.hamcrest.Matchers.*;
@@ -16,25 +16,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import fr.insalyon.creatis.vip.core.server.security.oidc.OidcToken;
-import org.hamcrest.MatcherAssert;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 
 import fr.insalyon.creatis.grida.common.bean.GridData;
 import fr.insalyon.creatis.grida.common.bean.GridPathInfo;
@@ -62,6 +43,23 @@ import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.integrationtest.ServerMockConfig;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
+import fr.insalyon.creatis.vip.core.server.security.oidc.OidcToken;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.hamcrest.MatcherAssert;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -74,9 +72,12 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
     private Workflow w1;
     private Workflow w2;
 
-    @Autowired ResourceBusiness resourceBusiness;
-    @Autowired AppVersionBusiness appVersionBusiness;
-    @Autowired SimulationDAO mockSimulationDao;
+    @Autowired
+    ResourceBusiness resourceBusiness;
+    @Autowired
+    AppVersionBusiness appVersionBusiness;
+    @Autowired
+    SimulationDAO mockSimulationDao;
 
     @BeforeEach
     @Override
@@ -85,8 +86,12 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         UserTestUtils.reset();
 
         createUser(baseUser1);
-        w1 = new Workflow(WORKFLOW_1.getID(), baseUser1.getFullName(), fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Completed, new Date(), new Date(), "description", "application", "applicationVersion", "applicationClass", "engine", null);
-        w2 = new Workflow(WORKFLOW_2.getID(), baseUser1.getFullName(), fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Completed, new Date(), new Date(), "description", "application", "applicationVersion", "applicationClass", "engine", null);
+        w1 = new Workflow(WORKFLOW_1.getID(), baseUser1.getFullName(),
+                fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Completed, new Date(), new Date(),
+                "description", "application", "applicationVersion", "applicationClass", "engine", null);
+        w2 = new Workflow(WORKFLOW_2.getID(), baseUser1.getFullName(),
+                fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Completed, new Date(), new Date(),
+                "description", "application", "applicationVersion", "applicationClass", "engine", null);
 
     }
 
@@ -98,14 +103,10 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
     @Test
     @SuppressWarnings("unchecked")
     public void shouldListExecutions() throws Exception {
-        when(workflowDAO.get(baseUser1.getFullName(), null))
-                .thenReturn(Arrays.asList(w1, w2), (List<Workflow>) null);
+        when(workflowDAO.get(baseUser1.getFullName(), null)).thenReturn(Arrays.asList(w1, w2), (List<Workflow>) null);
 
         // perform a getWorkflows()
-        mockMvc.perform(
-                        get("/rest/executions").with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isOk())
+        mockMvc.perform(get("/rest/executions").with(baseUser1())).andDo(print()).andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$[*]", hasSize(2)))
                 // Check that the returned executions are the good ones
@@ -119,14 +120,10 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
     @Test
     @SuppressWarnings("unchecked")
     public void shouldCountExecutions() throws Exception {
-        when(workflowDAO.get(baseUser1.getFullName(), null))
-                .thenReturn(Arrays.asList(w1, w2), (List<Workflow>) null);
+        when(workflowDAO.get(baseUser1.getFullName(), null)).thenReturn(Arrays.asList(w1, w2), (List<Workflow>) null);
 
         // perform a getWorkflows()
-        mockMvc.perform(
-                        get("/rest/executions/count").with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isOk())
+        mockMvc.perform(get("/rest/executions/count").with(baseUser1())).andDo(print()).andExpect(status().isOk())
                 .andExpect(content().contentType(RestTestUtils.TEXT_CONTENT_TYPE_UTF8))
                 .andExpect(content().string("2"));
     }
@@ -136,14 +133,10 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         when(workflowDAO.get(eq(WORKFLOW_1.getID()))).thenReturn(w1, w1, null);
 
         // perform a getWorkflows()
-        mockMvc.perform(
-                        get("/rest/executions/" + WORKFLOW_1.getID()).with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(get("/rest/executions/" + WORKFLOW_1.getID()).with(baseUser1())).andDo(print())
+                .andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 // Check that the returned execution is the good one
-                .andExpect(jsonPath("$.status").value("Finished"))
-                .andExpect(jsonPath("$.identifier").value("execId1"));
+                .andExpect(jsonPath("$.status").value("Finished")).andExpect(jsonPath("$.identifier").value("execId1"));
     }
 
     @Test
@@ -151,14 +144,10 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         when(workflowDAO.get(eq(WORKFLOW_2.getID()))).thenReturn(w2, w2, null);
 
         // perform a getWorkflows()
-        mockMvc.perform(
-                        get("/rest/executions/" + WORKFLOW_2.getID()).with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(get("/rest/executions/" + WORKFLOW_2.getID()).with(baseUser1())).andDo(print())
+                .andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 // Check that the returned execution is the good one
-                .andExpect(jsonPath("$.status").value("Finished"))
-                .andExpect(jsonPath("$.identifier").value("execId2"));
+                .andExpect(jsonPath("$.status").value("Finished")).andExpect(jsonPath("$.identifier").value("execId2"));
     }
 
     @Test
@@ -166,35 +155,26 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         when(workflowDAO.get(eq(WORKFLOW_2.getID()))).thenReturn(w2, w2, null);
 
         createUser(baseUser2);
-        RequestPostProcessor springSecurityUser =
-                SecurityMockMvcRequestPostProcessors.authentication(new OidcToken(baseUser2, null, AuthorityUtils.createAuthorityList("ROLE_SERVICE")));
+        RequestPostProcessor springSecurityUser = SecurityMockMvcRequestPostProcessors
+                .authentication(new OidcToken(baseUser2, null, AuthorityUtils.createAuthorityList("ROLE_SERVICE")));
 
         // perform a getWorkflows()
-        mockMvc.perform(
-                        get("/rest/executions/" + WORKFLOW_2.getID() + "/summary").with(springSecurityUser))
-                .andDo(print())
-                .andExpect(status().isOk())
+        mockMvc.perform(get("/rest/executions/" + WORKFLOW_2.getID() + "/summary").with(springSecurityUser))
+                .andDo(print()).andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 // Check that the returned execution is the good one
-                .andExpect(jsonPath("$.status").value("Finished"))
-                .andExpect(jsonPath("$.identifier").value("execId2"));
+                .andExpect(jsonPath("$.status").value("Finished")).andExpect(jsonPath("$.identifier").value("execId2"));
 
         // forbidden without the service account
 
-        mockMvc.perform(
-                        get("/rest/executions/" + WORKFLOW_2.getID() + "/summary").with(baseUser2()))
-                .andDo(print())
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE));
+        mockMvc.perform(get("/rest/executions/" + WORKFLOW_2.getID() + "/summary").with(baseUser2())).andDo(print())
+                .andExpect(status().isForbidden()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE));
     }
 
     @Test
     public void shouldGetErrorOnUnknownExecution() throws Exception {
-        mockMvc.perform(
-                        get("/rest/executions/WrongExecId").with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(get("/rest/executions/WrongExecId").with(baseUser1())).andDo(print())
+                .andExpect(status().isBadRequest()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.NOT_FOUND.getCode()));
     }
 
@@ -202,11 +182,8 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
     public void shouldGetErrorOnExpectedException() throws Exception {
         when(workflowDAO.get(anyString())).thenThrow(new WorkflowsDBDAOException("test exception"));
 
-        mockMvc.perform(
-                        get("/rest/executions/WrongExecId").with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(get("/rest/executions/WrongExecId").with(baseUser1())).andDo(print())
+                .andExpect(status().isBadRequest()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.GENERIC_ERROR_WITH_MESSAGE.getCode()));
     }
 
@@ -215,9 +192,7 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         when(workflowDAO.get(anyString())).thenThrow(new RuntimeException("TEST RUNTIME EXCEPTION"));
 
         // perform a getWorkflows()
-        mockMvc.perform(
-                        get("/rest/executions/WrongExecId").with(baseUser1()))
-                .andDo(print())
+        mockMvc.perform(get("/rest/executions/WrongExecId").with(baseUser1())).andDo(print())
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.GENERIC_ERROR_WITH_MESSAGE.getCode()));
@@ -232,13 +207,9 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         workflowDAO.get(w1.getId()).setId(newName);
 
         // perform a getWorkflows()
-        mockMvc.perform(
-                put("/rest/executions/" + WORKFLOW_1.getID())
-                        .contentType("application/json")
-                        .content(getResourceAsString("jsonObjects/execution1-name-updated.json"))
-                        .with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isOk())
+        mockMvc.perform(put("/rest/executions/" + WORKFLOW_1.getID()).contentType("application/json")
+                .content(getResourceAsString("jsonObjects/execution1-name-updated.json")).with(baseUser1()))
+                .andDo(print()).andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 // Check that the returned execution is the good one and has been modified correctly
                 .andExpect(jsonPath("$.name").value("Exec test 1 - modified"));
@@ -246,16 +217,10 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
 
     @Test
     public void testNotInitExecutionMissingField() throws Exception {
-        mockMvc.perform(
-                        post("/rest/executions").contentType("application/json")
-                                .content("{}")
-                                .with(baseUser1())
-                ).andDo(print())
-                .andExpect(status().isBadRequest())
+        mockMvc.perform(post("/rest/executions").contentType("application/json").content("{}").with(baseUser1()))
+                .andDo(print()).andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.errorCode")
-                        .value(DefaultError.BAD_INPUT_FIELD.getCode())
-                );
+                .andExpect(jsonPath("$.errorCode").value(DefaultError.BAD_INPUT_FIELD.getCode()));
     }
 
     @Test
@@ -263,25 +228,17 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         when(workflowDAO.get(eq(WORKFLOW_2.getID()))).thenReturn(w2, w2, w2, w2, null);
 
         // perform a getWorkflows() and then delete
-        mockMvc.perform(
-                        put("/rest/executions/" + WORKFLOW_2.getID() + "/delete")
-                                .contentType("application/json")
-                                .content("{\"deleteFiles\":true}")
-                                .with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isNoContent())
+        mockMvc.perform(put("/rest/executions/" + WORKFLOW_2.getID() + "/delete").contentType("application/json")
+                .content("{\"deleteFiles\":true}").with(baseUser1())).andDo(print()).andExpect(status().isNoContent())
                 .andExpect(content().string(""));
     }
 
     @Test
     public void shouldReturn500() throws Exception {
-        when(workflowDAO.get(baseUser1.getFullName(), null))
-            .thenThrow(new RuntimeException("test exception"));
+        when(workflowDAO.get(baseUser1.getFullName(), null)).thenThrow(new RuntimeException("test exception"));
 
         // perform a getWorkflows() with an undetermined error
-        mockMvc.perform(
-                        get("/rest/executions").with(baseUser1()))
-                .andDo(print())
+        mockMvc.perform(get("/rest/executions").with(baseUser1())).andDo(print())
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.GENERIC_ERROR_WITH_MESSAGE.getCode()));
@@ -290,14 +247,10 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
     @Test
     public void shouldReturn400() throws Exception {
         // perform a getWorkflows() with a client error
-        mockMvc.perform(
-                        put("/rest/executions/whynotthisid").with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(put("/rest/executions/whynotthisid").with(baseUser1())).andDo(print())
+                .andExpect(status().isBadRequest()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.BAD_INPUT.getCode()));
     }
-
 
     @Test
     public void shouldGetExecution2Stderr() throws Exception {
@@ -310,10 +263,8 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
 
         String testOutput = "blablablastderr\n";
 
-        mockMvc.perform(get("/rest/executions/" + WORKFLOW_2.getID() + "/stderr").with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(RestTestUtils.TEXT_CONTENT_TYPE_UTF8))
+        mockMvc.perform(get("/rest/executions/" + WORKFLOW_2.getID() + "/stderr").with(baseUser1())).andDo(print())
+                .andExpect(status().isOk()).andExpect(content().contentType(RestTestUtils.TEXT_CONTENT_TYPE_UTF8))
                 .andExpect(content().string(testOutput));
     }
 
@@ -328,11 +279,8 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
 
         String testOutput = "blablablastdout\n";
 
-        mockMvc.perform(
-                        get("/rest/executions/" + WORKFLOW_2.getID() + "/stdout").with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(RestTestUtils.TEXT_CONTENT_TYPE_UTF8))
+        mockMvc.perform(get("/rest/executions/" + WORKFLOW_2.getID() + "/stdout").with(baseUser1())).andDo(print())
+                .andExpect(status().isOk()).andExpect(content().contentType(RestTestUtils.TEXT_CONTENT_TYPE_UTF8))
                 .andExpect(content().string(testOutput));
     }
 
@@ -340,25 +288,15 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
     public void shouldDeleteWithoutExecution2() throws Exception {
         when(workflowDAO.get(eq(WORKFLOW_2.getID()))).thenReturn(w2, w2, w2, w2, null);
 
-        mockMvc.perform(
-                        put("/rest/executions/" + WORKFLOW_2.getID() + "/delete")
-                                .contentType("application/json")
-                                .content("{\"deleteFiles\":false}")
-                                .with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isNoContent())
+        mockMvc.perform(put("/rest/executions/" + WORKFLOW_2.getID() + "/delete").contentType("application/json")
+                .content("{\"deleteFiles\":false}").with(baseUser1())).andDo(print()).andExpect(status().isNoContent())
                 .andExpect(content().string(""));
     }
 
-
     @Test
     public void testPlayExecutionIsNotImplemented() throws Exception {
-        mockMvc.perform(
-                        put("/rest/executions/" + WORKFLOW_1.getID() + "/play")
-                                .with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(put("/rest/executions/" + WORKFLOW_1.getID() + "/play").with(baseUser1())).andDo(print())
+                .andExpect(status().isBadRequest()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.errorCode").value(ApiError.NOT_IMPLEMENTED.getCode()));
     }
 
@@ -369,18 +307,16 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
 
         when(workflowDAO.get(eq(WORKFLOW_2.getID()))).thenReturn(w2, (Workflow) null);
         Output output = new Output(new OutputID("workflowID", resultPath, "processor"), DataType.URI, "port");
-        when(outputDAO.get(eq(WORKFLOW_2.getID()))).thenReturn(Arrays.asList(output), Arrays.asList(output), (List<Output>) null);
+        when(outputDAO.get(eq(WORKFLOW_2.getID()))).thenReturn(Arrays.asList(output), Arrays.asList(output),
+                (List<Output>) null);
 
         Mockito.when(server.getDataManagerUsersHome()).thenReturn("/root/user");
         Mockito.when(gridaClient.getPathInfo(resultPath)).thenReturn(new GridPathInfo(true, GridData.Type.File));
-        Mockito.when(gridaClient.getFolderData(resultPath, true)).thenReturn(Arrays.asList(
-                new GridData("result.res", GridData.Type.File, 42, "modifData", "", "", "")));
+        Mockito.when(gridaClient.getFolderData(resultPath, true))
+                .thenReturn(Arrays.asList(new GridData("result.res", GridData.Type.File, 42, "modifData", "", "", "")));
 
-        mockMvc.perform(
-                        get("/rest/executions/" + WORKFLOW_2.getID() + "/results").with(baseUser1()))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(get("/rest/executions/" + WORKFLOW_2.getID() + "/results").with(baseUser1())).andDo(print())
+                .andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$[*]", hasSize(1)))
                 .andExpect(jsonPath("$[0].path", equalTo("/vip/Home/path/to/result.res")))
                 .andExpect(jsonPath("$[0].size", nullValue()));
@@ -388,15 +324,11 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         Mockito.verify(gridaClient, Mockito.never()).getFolderData(Mockito.anyString(), Mockito.anyBoolean());
     }
 
-
     @Test
-    public void shouldKillExecution2() throws Exception
-    {
+    public void shouldKillExecution2() throws Exception {
         when(workflowDAO.get(eq(WORKFLOW_2.getID()))).thenReturn(w2, w2, null);
 
-        mockMvc.perform(
-                        put("/rest/executions/" + WORKFLOW_2.getID() + "/kill").with(baseUser1()))
-                .andDo(print());
+        mockMvc.perform(put("/rest/executions/" + WORKFLOW_2.getID() + "/kill").with(baseUser1())).andDo(print());
 
         verify(webServiceEngine).kill(w2.getEngine(), WORKFLOW_2.getID());
     }
@@ -404,8 +336,7 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
     // the difference (at the moment) is that with moteurLite the optional/absent/default parameters are not included
     @Test
     @SuppressWarnings("unchecked")
-    public void testInitBoutiquesExecution() throws Exception
-    {
+    public void testInitBoutiquesExecution() throws Exception {
         String appName = "test application", groupName = "testGroup", versionName = "4.2";
         String engineEndpoint = "endpoint", workflowId = "test-workflow-id";
         Date startDate = new Date();
@@ -421,33 +352,35 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
 
         Mockito.when(server.getVoName()).thenReturn("test-vo-name");
         Mockito.when(server.getServerProxy("test-vo-name")).thenReturn("/path/to/proxy");
-        Mockito.when(webServiceEngine.launch(eq(engineEndpoint), workflowContentCaptor.capture(), inputsCaptor.capture(), eq("{\"default.executor\":\"LOCAL\"}"), eq(""), eq("/path/to/proxy"))).thenReturn(workflowId, (String) null);
-        Mockito.when(webServiceEngine.getStatus(engineEndpoint, workflowId)).thenReturn(WorkflowStatus.Running, (WorkflowStatus) null);
+        Mockito.when(webServiceEngine.launch(eq(engineEndpoint), workflowContentCaptor.capture(),
+                inputsCaptor.capture(), eq("{\"default.executor\":\"LOCAL\"}"), eq(""), eq("/path/to/proxy")))
+                .thenReturn(workflowId, (String) null);
+        Mockito.when(webServiceEngine.getStatus(engineEndpoint, workflowId)).thenReturn(WorkflowStatus.Running,
+                (WorkflowStatus) null);
 
-        Workflow w = new Workflow(workflowId, baseUser2.getFullName(), fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Running, startDate, null, "Exec test 1", appName, versionName, "", engineEndpoint, null);
+        Workflow w = new Workflow(workflowId, baseUser2.getFullName(),
+                fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Running, startDate, null,
+                "Exec test 1", appName, versionName, "", engineEndpoint, null);
         when(workflowDAO.get(workflowId)).thenReturn(w, (Workflow) null);
 
-        Execution expectedExecution = new Execution(workflowId, "Exec test 1", appName + "/" + versionName, 0, ExecutionStatus.RUNNING, null, null, startDate.getTime(), null, null);
-        expectedExecution.getJobs().put(0, new HashMap<>() {{
-            put("exitCode", 0);
-            put("exitMessage", "Successfully executed");
-            put("status", "COMPLETED");
-            put("inputs", new ArrayList<>());
-            put("outputs", new ArrayList<>());
-        }});
+        Execution expectedExecution = new Execution(workflowId, "Exec test 1", appName + "/" + versionName, 0,
+                ExecutionStatus.RUNNING, null, null, startDate.getTime(), null, null);
+        expectedExecution.getJobs().put(0, new HashMap<>() {
+            {
+                put("exitCode", 0);
+                put("exitMessage", "Successfully executed");
+                put("status", "COMPLETED");
+                put("inputs", new ArrayList<>());
+                put("outputs", new ArrayList<>());
+            }
+        });
 
         setUpResourceAndEngine(appName, versionName, engineEndpoint);
 
-        mockMvc.perform(
-                        post("/rest/executions").contentType("application/json")
-                                .content(getResourceAsString("jsonObjects/execution1.json"))
-                                .with(baseUser2()))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$",
-                        jsonCorrespondsToExecution(expectedExecution)
-                ));
+        mockMvc.perform(post("/rest/executions").contentType("application/json")
+                .content(getResourceAsString("jsonObjects/execution1.json")).with(baseUser2())).andDo(print())
+                .andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(jsonPath("$", jsonCorrespondsToExecution(expectedExecution)));
 
         // verify workflow path
         Assertions.assertEquals(fileUtil.read(getBoutiquesTestFile()), workflowContentCaptor.getValue());
@@ -455,9 +388,11 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         // verify inputs / same as gwendia without optional and default ones
         String inputs = inputsCaptor.getValue();
         Map<String, List<String>> expectedParams = new HashMap<>();
-        expectedParams.put("testFileInput", List.of("lfn:" + ServerMockConfig.TEST_USERS_ROOT + "/" +  baseUser2.getFolder() + "/path/to/input.in"));
+        expectedParams.put("testFileInput",
+                List.of("lfn:" + ServerMockConfig.TEST_USERS_ROOT + "/" + baseUser2.getFolder() + "/path/to/input.in"));
         expectedParams.put("testTextInput", List.of("best test text value"));
-        expectedParams.put("results-directory", List.of("lfn:" + ServerMockConfig.TEST_USERS_ROOT + "/" +  baseUser2.getFolder()));
+        expectedParams.put("results-directory",
+                List.of("lfn:" + ServerMockConfig.TEST_USERS_ROOT + "/" + baseUser2.getFolder()));
         List<Map<String, List<String>>> paramsList = new ArrayList<>();
         paramsList.add(expectedParams);
         String expectedInputs = workflowExecutionBusiness.getParametersAsJSONInput(paramsList);
@@ -469,7 +404,8 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
         Assertions.assertEquals(appName, workflow.getApplication());
         Assertions.assertEquals(versionName, workflow.getApplicationVersion());
         Assertions.assertEquals(workflowId, workflow.getId());
-        Assertions.assertEquals(fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Running, workflow.getStatus());
+        Assertions.assertEquals(fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Running,
+                workflow.getStatus());
         Assertions.assertEquals("Exec test 1", workflow.getDescription());
         Assertions.assertEquals(engineEndpoint, workflow.getEngine());
         Assertions.assertEquals(baseUser2.getFullName(), workflow.getUsername());
@@ -481,13 +417,8 @@ public class ExecutionControllerIT extends BaseRestApiSpringIT {
 
     public void setUpResourceAndEngine(String appName, String version, String endpoint) throws Exception {
         Engine engine = new Engine("testEngine", endpoint, "enabled");
-        Resource resource = new Resource(
-            "testResource", 
-            true, 
-            ResourceType.LOCAL, 
-            "", 
-            Arrays.asList(engine.getName()),
-            Set.of(new Group("testResources", true, GroupType.APPLICATION)));
+        Resource resource = new Resource("testResource", true, ResourceType.LOCAL, "", Arrays.asList(engine.getName()),
+                Set.of(new Group("testResources", true, GroupType.APPLICATION)));
 
         engineBusiness.add(engine);
         resourceBusiness.add(resource);

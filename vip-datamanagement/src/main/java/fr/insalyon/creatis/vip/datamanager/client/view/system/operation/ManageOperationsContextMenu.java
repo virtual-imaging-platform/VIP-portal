@@ -40,13 +40,15 @@ public class ManageOperationsContextMenu extends Menu {
                                 @Override
                                 public void onFailure(Throwable caught) {
                                     modal.hide();
-                                    Layout.getInstance().setWarningMessage("Unable to remove operation:<br />" + caught.getMessage());
+                                    Layout.getInstance().setWarningMessage(
+                                            "Unable to remove operation:<br />" + caught.getMessage());
                                 }
 
                                 @Override
                                 public void onSuccess(Void result) {
                                     modal.hide();
-                                    ManageOperationsTab tab = (ManageOperationsTab) Layout.getInstance().getTab(DataManagerConstants.TAB_MANAGE_OPERATIONS);
+                                    ManageOperationsTab tab = (ManageOperationsTab) Layout.getInstance()
+                                            .getTab(DataManagerConstants.TAB_MANAGE_OPERATIONS);
                                     tab.loadData();
                                 }
                             };

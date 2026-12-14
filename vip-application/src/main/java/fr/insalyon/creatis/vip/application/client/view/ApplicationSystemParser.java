@@ -30,28 +30,24 @@ public class ApplicationSystemParser extends ApplicationParser {
     @Override
     public boolean parse(String applicationName, String applicationVersion) {
         switch (applicationName) {
-            case ApplicationConstants.APP_APPLICATION:
-                Layout.getInstance().addTab(
-                    ApplicationConstants.TAB_MANAGE_APPLICATION,
-                    () -> new ManageApplicationsTab(false));
+            case ApplicationConstants.APP_APPLICATION :
+                Layout.getInstance().addTab(ApplicationConstants.TAB_MANAGE_APPLICATION,
+                        () -> new ManageApplicationsTab(false));
                 return true;
 
-            case ApplicationConstants.APP_ENGINE:
-                Layout.getInstance().addTab(
-                    ApplicationConstants.TAB_MANAGE_ENGINE, ManageEnginesTab::new);
+            case ApplicationConstants.APP_ENGINE :
+                Layout.getInstance().addTab(ApplicationConstants.TAB_MANAGE_ENGINE, ManageEnginesTab::new);
                 return true;
 
-            case ApplicationConstants.APP_RESOURCE:
-                Layout.getInstance().addTab(
-                    ApplicationConstants.TAB_MANAGE_RESOURCE, ManageResourcesTab::new);
+            case ApplicationConstants.APP_RESOURCE :
+                Layout.getInstance().addTab(ApplicationConstants.TAB_MANAGE_RESOURCE, ManageResourcesTab::new);
                 return true;
 
-            case ApplicationConstants.APP_TAG:
-                Layout.getInstance().addTab(
-                    ApplicationConstants.TAB_MANAGE_TAG, ManageTagsTab::new);
+            case ApplicationConstants.APP_TAG :
+                Layout.getInstance().addTab(ApplicationConstants.TAB_MANAGE_TAG, ManageTagsTab::new);
                 return true;
 
-            default:
+            default :
                 return false;
         }
     }

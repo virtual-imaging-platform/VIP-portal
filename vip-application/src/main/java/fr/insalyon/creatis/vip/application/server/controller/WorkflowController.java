@@ -1,7 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.controller;
 
-import java.util.Date;
-
 import fr.insalyon.creatis.vip.application.models.Workflow;
 import fr.insalyon.creatis.vip.application.server.business.ListWorkflowsBusiness;
 import fr.insalyon.creatis.vip.application.server.business.WorkflowLaunchBusiness;
@@ -12,13 +10,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
+import java.util.Date;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * Permissions:
- * - To be defined
+ * Permissions: - To be defined
  */
 @RestController()
 @RequestMapping("/workflows")
@@ -28,23 +26,22 @@ public class WorkflowController {
     private final ListWorkflowsBusiness listWorkflowsBusiness;
 
     @Autowired
-    public WorkflowController(WorkflowLaunchBusiness workflowLaunchBusiness, ListWorkflowsBusiness listWorkflowsBusiness) {
+    public WorkflowController(WorkflowLaunchBusiness workflowLaunchBusiness,
+            ListWorkflowsBusiness listWorkflowsBusiness) {
         this.workflowLaunchBusiness = workflowLaunchBusiness;
         this.listWorkflowsBusiness = listWorkflowsBusiness;
     }
 
     // TODO : add filters : status, user, application, start date, end date
     @GetMapping
-    public PrecisePage<Workflow> list(
-            @RequestParam(defaultValue = "0") @PositiveOrZero int offset,
+    public PrecisePage<Workflow> list(@RequestParam(defaultValue = "0") @PositiveOrZero int offset,
             @RequestParam(defaultValue = "10") @Positive @Max(value = 50) int quantity,
-            @RequestParam(defaultValue = "true") boolean refreshed,
-            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "true") boolean refreshed, @RequestParam(required = false) String search,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) throws VipException {
-        PrecisePage<Workflow> workflows = listWorkflowsBusiness.searchOwnWorkflowsPaginated(
-                offset, quantity, search, status, startDate, endDate);
+        PrecisePage<Workflow> workflows = listWorkflowsBusiness.searchOwnWorkflowsPaginated(offset, quantity, search,
+                status, startDate, endDate);
         if (refreshed) {
             listWorkflowsBusiness.refreshRunningWorkflows(workflows.data);
         }
@@ -66,13 +63,12 @@ public class WorkflowController {
      * used to update status, to kill or clean
      */
     @PutMapping(value = "{wid}")
-    public Workflow updateStatus(@PathVariable String wid, @RequestBody @Valid Workflow workflow)
-            throws VipException {
-        if ( ! wid.equals(workflow.getID())) {
+    public Workflow updateStatus(@PathVariable String wid, @RequestBody @Valid Workflow workflow) throws VipException {
+        if (!wid.equals(workflow.getID())) {
             throw new VipException(DefaultError.BAD_INPUT_FIELD, wid, "Workflow id do not match!");
         } else {
             return null;
-            //return workflowBusiness.updateStatus(workflow);
+            // return workflowBusiness.updateStatus(workflow);
         }
     }
 

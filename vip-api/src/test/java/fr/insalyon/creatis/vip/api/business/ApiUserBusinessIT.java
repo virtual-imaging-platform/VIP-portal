@@ -1,24 +1,20 @@
 package fr.insalyon.creatis.vip.api.business;
 
-import java.sql.Timestamp;
-
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
+import fr.insalyon.creatis.vip.core.integrationtest.database.BaseSpringIT;
 import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.models.GroupType;
+import fr.insalyon.creatis.vip.core.models.User;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
-import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
-import fr.insalyon.creatis.vip.core.integrationtest.database.BaseSpringIT;
-import fr.insalyon.creatis.vip.core.models.GroupType;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
-
 public class ApiUserBusinessIT extends BaseSpringIT {
 
-    @Autowired private ApiUserBusiness apiUserBusiness;
+    @Autowired
+    private ApiUserBusiness apiUserBusiness;
 
     private Group group1;
     private User user1;
@@ -31,7 +27,7 @@ public class ApiUserBusinessIT extends BaseSpringIT {
         // Create test group
         group1 = new Group("group1", true, GroupType.getDefault());
         asAdminContext(() -> {
-           groupBusiness.add(group1); 
+            groupBusiness.add(group1);
         });
 
         // Create test users

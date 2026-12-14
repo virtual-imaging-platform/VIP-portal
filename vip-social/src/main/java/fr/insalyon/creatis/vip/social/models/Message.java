@@ -1,14 +1,12 @@
 package fr.insalyon.creatis.vip.social.models;
 
-import com.google.gwt.user.client.rpc.IsSerializable;
-import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
+import com.fasterxml.jackson.annotation.JsonView;
+import com.google.gwt.user.client.rpc.IsSerializable;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.inter.DataViews;
-
-import java.util.Date;
 import jakarta.validation.constraints.NotBlank;
+import java.util.Date;
 
 /**
  *
@@ -36,13 +34,14 @@ public class Message implements IsSerializable {
     public Message() {
     }
 
-    public Message(long id, User sender, User receiver, String title, String message,
-            String posted, Date postedDate, boolean read) {
+    public Message(long id, User sender, User receiver, String title, String message, String posted, Date postedDate,
+            boolean read) {
 
         this(id, sender, new User[]{receiver}, title, message, posted, postedDate, read);
     }
 
-    public Message(long id, User sender, User[] receivers, String title, String message, String posted, Date postedDate, boolean read) {
+    public Message(long id, User sender, User[] receivers, String title, String message, String posted, Date postedDate,
+            boolean read) {
         this.id = id;
         this.sender = sender;
         this.receivers = receivers;

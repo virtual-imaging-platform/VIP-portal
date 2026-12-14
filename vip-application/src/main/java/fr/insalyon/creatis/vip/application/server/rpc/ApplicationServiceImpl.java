@@ -1,25 +1,13 @@
 package fr.insalyon.creatis.vip.application.server.rpc;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import org.jsoup.Jsoup;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationService;
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.models.ApplicationStatus;
 import fr.insalyon.creatis.vip.application.models.Engine;
 import fr.insalyon.creatis.vip.application.models.Resource;
-import fr.insalyon.creatis.vip.application.models.Workflow;
 import fr.insalyon.creatis.vip.application.models.Tag;
+import fr.insalyon.creatis.vip.application.models.Workflow;
 import fr.insalyon.creatis.vip.application.server.business.AppVersionBusiness;
 import fr.insalyon.creatis.vip.application.server.business.ApplicationBusiness;
 import fr.insalyon.creatis.vip.application.server.business.BoutiquesBusiness;
@@ -35,6 +23,16 @@ import fr.insalyon.creatis.vip.core.server.business.GroupBusiness;
 import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
 import fr.insalyon.creatis.vip.core.server.rpc.AbstractRemoteServiceServlet;
 import jakarta.servlet.ServletException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.jsoup.Jsoup;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ApplicationServiceImpl extends AbstractRemoteServiceServlet implements ApplicationService {
 
@@ -54,25 +52,15 @@ public class ApplicationServiceImpl extends AbstractRemoteServiceServlet impleme
     @Override
     public void init() throws ServletException {
         super.init();
-        setBeans(
-                getBean(ApplicationBusiness.class),
-                getBean(EngineBusiness.class),
-                getBean(BoutiquesBusiness.class),
-                getBean(WorkflowBusiness.class),
-                getBean(SimulationBusiness.class),
-                getBean(ResourceBusiness.class),
-                getBean(TagBusiness.class),
-                getBean(AppVersionBusiness.class),
-                getBean(GroupBusiness.class),
-                getBean(UserBusiness.class)
-        );
+        setBeans(getBean(ApplicationBusiness.class), getBean(EngineBusiness.class), getBean(BoutiquesBusiness.class),
+                getBean(WorkflowBusiness.class), getBean(SimulationBusiness.class), getBean(ResourceBusiness.class),
+                getBean(TagBusiness.class), getBean(AppVersionBusiness.class), getBean(GroupBusiness.class),
+                getBean(UserBusiness.class));
     }
 
-    public void setBeans(
-            ApplicationBusiness applicationBusiness, EngineBusiness engineBusiness,
-            BoutiquesBusiness boutiquesBusiness,
-            WorkflowBusiness workflowBusiness, SimulationBusiness simulationBusiness, 
-            ResourceBusiness resourceBusiness, TagBusiness tagBusiness,
+    public void setBeans(ApplicationBusiness applicationBusiness, EngineBusiness engineBusiness,
+            BoutiquesBusiness boutiquesBusiness, WorkflowBusiness workflowBusiness,
+            SimulationBusiness simulationBusiness, ResourceBusiness resourceBusiness, TagBusiness tagBusiness,
             AppVersionBusiness appVersionBusiness, GroupBusiness groupBusiness, UserBusiness userBusiness) {
         this.applicationBusiness = applicationBusiness;
         this.engineBusiness = engineBusiness;
@@ -131,8 +119,7 @@ public class ApplicationServiceImpl extends AbstractRemoteServiceServlet impleme
             trace(logger, "Adding version '" + version.getVersion() + "' ('" + version.getApplicationName() + "').");
             appVersionBusiness.add(version);
         } else {
-            logger.error("Unauthorized to add version {} to {}",
-                    version.getVersion(), version.getApplicationName());
+            logger.error("Unauthorized to add version {} to {}", version.getVersion(), version.getApplicationName());
             throw new VipException("You have no administrator rights.");
         }
     }
@@ -143,8 +130,7 @@ public class ApplicationServiceImpl extends AbstractRemoteServiceServlet impleme
             trace(logger, "Updating version '" + version.getVersion() + "' ('" + version.getApplicationName() + "').");
             appVersionBusiness.update(version);
         } else {
-            logger.error("Unauthorized to update version {}/{}",
-                    version.getApplicationName(), version.getVersion());
+            logger.error("Unauthorized to update version {}/{}", version.getApplicationName(), version.getVersion());
             throw new VipException("You have no administrator rights.");
         }
     }
@@ -156,8 +142,7 @@ public class ApplicationServiceImpl extends AbstractRemoteServiceServlet impleme
             appVersionBusiness.remove(applicationName, version);
 
         } else {
-            logger.error("Unauthorized to remove version {}/{}",
-                    applicationName, version);
+            logger.error("Unauthorized to remove version {}/{}", applicationName, version);
             throw new VipException("You have no administrator rights.");
         }
     }
@@ -169,8 +154,7 @@ public class ApplicationServiceImpl extends AbstractRemoteServiceServlet impleme
             return boutiquesBusiness.publishVersion(getSessionUser(), applicationName, version);
 
         } else {
-            logger.error("Unauthorized to publish version {}/{}",
-                    applicationName, version);
+            logger.error("Unauthorized to publish version {}/{}", applicationName, version);
             throw new VipException("You have no administrator rights.");
         }
     }
@@ -222,16 +206,11 @@ public class ApplicationServiceImpl extends AbstractRemoteServiceServlet impleme
     public List<String>[] getApplicationsAndUsers() throws VipException {
         User user = getSessionUser();
         if (isSystemAdministrator()) {
-            return new List[] {
-                    userBusiness.getAllUserNames(),
-                    applicationBusiness.getApplicationNames(),
-            };
+            return new List[]{userBusiness.getAllUserNames(), applicationBusiness.getApplicationNames(),};
         } else {
             ;
-            return new List[] {
-                    new ArrayList<>(Arrays.asList(user.getFullName())),
-                    applicationBusiness.getApplicationNames()
-            };
+            return new List[]{new ArrayList<>(Arrays.asList(user.getFullName())),
+                    applicationBusiness.getApplicationNames()};
         }
     }
 
@@ -251,7 +230,7 @@ public class ApplicationServiceImpl extends AbstractRemoteServiceServlet impleme
 
     @Override
     public String getCitation(String applicationName) throws VipException {
-        // I think this is meant to nullify empty citation like "  <br /> "
+        // I think this is meant to nullify empty citation like " <br /> "
         String citation = applicationBusiness.getCitation(applicationName);
         String citationWithoutHtml = Jsoup.parse(citation).text();
         if (citationWithoutHtml.isEmpty()) {
@@ -301,7 +280,7 @@ public class ApplicationServiceImpl extends AbstractRemoteServiceServlet impleme
     @Override
     public String addResource(Resource resource) throws VipException {
         resourceBusiness.add(resource);
-    
+
         return groupBusiness.getWarningSameVisibility(resource.getGroupsNames());
     }
 
@@ -346,15 +325,10 @@ public class ApplicationServiceImpl extends AbstractRemoteServiceServlet impleme
 
     @Override
     public List<Tag> getNonBoutiquesTags() throws VipException {
-        return tagBusiness.getAll().stream()
-                .filter(tag -> !tag.isBoutiques())
-                .collect(Collectors.toMap(
-                        Tag::toString,
-                        tag -> tag,
-                        (existing, replacement) -> existing,
-                        LinkedHashMap::new))
-                .values().stream()
-                .collect(Collectors.toList());
+        return tagBusiness
+                .getAll().stream().filter(tag -> !tag.isBoutiques()).collect(Collectors.toMap(Tag::toString, tag -> tag,
+                        (existing, replacement) -> existing, LinkedHashMap::new))
+                .values().stream().collect(Collectors.toList());
     }
 
     @Override

@@ -1,35 +1,29 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.security.SecureRandom;
-import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
 import javax.xml.XMLConstants;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParserFactory;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXNotRecognizedException;
 import org.xml.sax.SAXNotSupportedException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import fr.insalyon.creatis.vip.core.client.VipException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class CoreUtil {
-    
+
     private static final Logger log = LoggerFactory.getLogger(CoreUtil.class);
 
     /*
-        remove accents and non-ascii characters
-    */
+     * remove accents and non-ascii characters
+     */
     public static String getCleanStringAscii(String s, String replacement) {
         return getCleanString(s, replacement, true, false);
     }
@@ -40,7 +34,7 @@ public class CoreUtil {
 
     public static void assertOnlyLatin1Characters(String s) throws VipException {
         String nonLatin1Char = filterNonLatin1Characters(s);
-        if ( ! nonLatin1Char.isEmpty()) {
+        if (!nonLatin1Char.isEmpty()) {
             throw new VipException("Non-valid characters : [" + nonLatin1Char + "] (in string \"" + s + "\" )");
         }
     }
@@ -112,8 +106,7 @@ public class CoreUtil {
             }
             process.waitFor();
         } catch (IOException | InterruptedException e) {
-            log.error("Unexpected error in a boutiques command : {}",
-                    String.join("\n", cout), e);
+            log.error("Unexpected error in a boutiques command : {}", String.join("\n", cout), e);
             throw new VipException("Unexpected error in a boutiques command", e);
         } finally {
             if (process != null) {
@@ -128,10 +121,10 @@ public class CoreUtil {
         return cout;
     }
 
-    public static SAXParserFactory getSecureSAXParserFactory() throws VipException  {
+    public static SAXParserFactory getSecureSAXParserFactory() throws VipException {
         SAXParserFactory parserFactory = SAXParserFactory.newInstance();
         parserFactory.setNamespaceAware(true);
-  
+
         try {
             // https://docs.semgrep.dev/cheat-sheets/java-xxe#3-c-saxparserfactory
             parserFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);

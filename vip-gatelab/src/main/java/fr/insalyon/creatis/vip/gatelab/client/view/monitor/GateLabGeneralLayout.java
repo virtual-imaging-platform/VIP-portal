@@ -78,13 +78,15 @@ public class GateLabGeneralLayout extends AbstractFormLayout {
                             final AsyncCallback<Void> callback = new AsyncCallback<Void>() {
                                 @Override
                                 public void onFailure(Throwable caught) {
-                                    Layout.getInstance().setWarningMessage("Unable to execute stop and merge:<br />" + caught.getMessage());
+                                    Layout.getInstance().setWarningMessage(
+                                            "Unable to execute stop and merge:<br />" + caught.getMessage());
                                 }
 
                                 @Override
                                 public void onSuccess(Void result) {
                                     stopAndMergeButton.setDisabled(true);
-                                    Layout.getInstance().setNoticeMessage("The simulation was successfully Stopped... Starting Merge in few minutes!");
+                                    Layout.getInstance().setNoticeMessage(
+                                            "The simulation was successfully Stopped... Starting Merge in few minutes!");
                                 }
                             };
                             GateLabService.Util.getInstance().StopWorkflowSimulation(simulationID, callback);
@@ -101,7 +103,8 @@ public class GateLabGeneralLayout extends AbstractFormLayout {
         AsyncCallback<Map<String, String>> callback = new AsyncCallback<Map<String, String>>() {
             @Override
             public void onFailure(Throwable caught) {
-                Layout.getInstance().setWarningMessage("Unable to load general information:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to load general information:<br />" + caught.getMessage());
             }
 
             @Override

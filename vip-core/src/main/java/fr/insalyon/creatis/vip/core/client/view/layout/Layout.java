@@ -1,7 +1,5 @@
 package fr.insalyon.creatis.vip.core.client.view.layout;
 
-import java.util.function.Supplier;
-
 import com.google.gwt.user.client.Cookies;
 import com.google.gwt.user.client.Window;
 import com.google.gwt.user.client.rpc.AsyncCallback;
@@ -11,7 +9,6 @@ import com.smartgwt.client.widgets.layout.SectionStack;
 import com.smartgwt.client.widgets.layout.SectionStackSection;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.tab.Tab;
-
 import fr.insalyon.creatis.vip.core.client.Modules;
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationService;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
@@ -20,6 +17,7 @@ import fr.insalyon.creatis.vip.core.client.view.common.MessageWindow;
 import fr.insalyon.creatis.vip.core.client.view.layout.toolstrip.MainToolStrip;
 import fr.insalyon.creatis.vip.core.client.view.user.ActivationTab;
 import fr.insalyon.creatis.vip.core.models.User;
+import java.util.function.Supplier;
 
 /**
  *
@@ -97,8 +95,7 @@ public class Layout {
                 Cookies.removeCookie(CoreConstants.COOKIES_USER, "/");
                 Cookies.removeCookie(CoreConstants.COOKIES_SESSION, "/");
             } else {
-                setWarningMessage(
-                        "Unable to sign in: cookies must be enabled.");
+                setWarningMessage("Unable to sign in: cookies must be enabled.");
             }
             Window.Location.assign("home.html");
         }

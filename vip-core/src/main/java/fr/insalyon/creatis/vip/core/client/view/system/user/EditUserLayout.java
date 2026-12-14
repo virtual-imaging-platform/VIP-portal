@@ -1,13 +1,5 @@
 package fr.insalyon.creatis.vip.core.client.view.system.user;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.Alignment;
 import com.smartgwt.client.types.MultipleAppearance;
@@ -19,7 +11,6 @@ import com.smartgwt.client.widgets.form.fields.CheckboxItem;
 import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.form.fields.SpinnerItem;
 import com.smartgwt.client.widgets.form.fields.StaticTextItem;
-
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationService;
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationServiceAsync;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
@@ -32,6 +23,13 @@ import fr.insalyon.creatis.vip.core.client.view.util.FieldUtil;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  *
@@ -104,27 +102,24 @@ public class EditUserLayout extends AbstractFormLayout {
         confirmedField.setTitle("Confirmed");
         confirmedField.setDisabled(true);
         confirmedField.setWidth(350);
-        
+
         lockedField = new CheckboxItem();
         lockedField.setTitle("Locked");
         lockedField.setDisabled(false);
         lockedField.setWidth(350);
 
-        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
+        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED, new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
                 if (levelPickList.validate() & countryPickList.validate()) {
 
-                    String[] values = Stream.concat(
-                        Arrays.stream(groupsAppsPickList.getValues()),
-                        Arrays.stream(groupsRrcsPickList.getValues())).toArray(String[]::new);
+                    String[] values = Stream.concat(Arrays.stream(groupsAppsPickList.getValues()),
+                            Arrays.stream(groupsRrcsPickList.getValues())).toArray(String[]::new);
                     Map<String, CoreConstants.GROUP_ROLE> map = new HashMap<String, CoreConstants.GROUP_ROLE>();
 
                     for (String v : values) {
                         String name = v.substring(0, v.indexOf(" ("));
-                        CoreConstants.GROUP_ROLE role = v.contains("("
-                                + CoreConstants.GROUP_ROLE.Admin.name() + ")")
+                        CoreConstants.GROUP_ROLE role = v.contains("(" + CoreConstants.GROUP_ROLE.Admin.name() + ")")
                                 ? CoreConstants.GROUP_ROLE.Admin
                                 : CoreConstants.GROUP_ROLE.User;
 
@@ -132,11 +127,10 @@ public class EditUserLayout extends AbstractFormLayout {
                             map.put(name, role);
                         }
                     }
-                    save(emailLabel.getContents(),
-                            UserLevel.valueOf(levelPickList.getValueAsString()),
+                    save(emailLabel.getContents(), UserLevel.valueOf(levelPickList.getValueAsString()),
                             CountryCode.valueOf(countryPickList.getValueAsString()),
-                            Integer.parseInt(maxRunningSimulationsItem.getValueAsString()),
-                            map, lockedField.getValueAsBoolean());
+                            Integer.parseInt(maxRunningSimulationsItem.getValueAsString()), map,
+                            lockedField.getValueAsBoolean());
                 }
             }
         });
@@ -159,8 +153,8 @@ public class EditUserLayout extends AbstractFormLayout {
         addMember(saveButton);
     }
 
-    public void setUser(String name, String email, boolean confirmed,
-            String level, String countryCode, int maxRunningSimulations, boolean locked) {
+    public void setUser(String name, String email, boolean confirmed, String level, String countryCode,
+            int maxRunningSimulations, boolean locked) {
 
         this.nameLabel.setContents(name);
         this.emailLabel.setContents(email);
@@ -201,8 +195,8 @@ public class EditUserLayout extends AbstractFormLayout {
         loadMissingResources(email);
     }
 
-    private void save(String email, UserLevel level, CountryCode countryCode,
-            int maxRunningSimulations, Map<String, CoreConstants.GROUP_ROLE> groups, boolean locked) {
+    private void save(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations,
+            Map<String, CoreConstants.GROUP_ROLE> groups, boolean locked) {
 
         ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
         final AsyncCallback<Void> callback = new AsyncCallback<Void>() {
@@ -244,7 +238,9 @@ public class EditUserLayout extends AbstractFormLayout {
 
             @Override
             public void onSuccess(List<Group> result) {
-                result = result.stream().filter((g) -> ! g.isAuto()).collect(Collectors.toList()); // to avoid admin to manage Automatic groups
+                result = result.stream().filter((g) -> !g.isAuto()).collect(Collectors.toList()); // to avoid admin to
+                                                                                                  // manage Automatic
+                                                                                                  // groups
                 List<String> dataRsrc = new ArrayList<>();
                 List<String> dataApps = new ArrayList<>();
 

@@ -15,7 +15,7 @@ public class DocsModule extends Module {
 
     @Override
     public void load() {
-        
+
         CoreModule.addGeneralApplicationParser(new DocsParser());
     }
 

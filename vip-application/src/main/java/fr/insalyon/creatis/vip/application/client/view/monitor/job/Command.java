@@ -1,10 +1,5 @@
 package fr.insalyon.creatis.vip.application.client.view.monitor.job;
 
-import java.util.EnumMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
 import com.smartgwt.client.types.Cursor;
 import com.smartgwt.client.types.Overflow;
 import com.smartgwt.client.widgets.Label;
@@ -15,10 +10,13 @@ import com.smartgwt.client.widgets.events.MouseOutHandler;
 import com.smartgwt.client.widgets.events.MouseOverEvent;
 import com.smartgwt.client.widgets.events.MouseOverHandler;
 import com.smartgwt.client.widgets.layout.VLayout;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.models.Job;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 /**
  *
@@ -32,8 +30,7 @@ public class Command extends Label {
     private Map<String, Command> commandsMap;
     private VLayout displayLayout;
 
-    public Command(String simulationID, String command,
-            Map<String, Command> commandsMap, VLayout displayLayout) {
+    public Command(String simulationID, String command, Map<String, Command> commandsMap, VLayout displayLayout) {
 
         this.setContents("Debug: " + command);
         this.setIcon(ApplicationConstants.ICON_MONITOR_DEBUG);
@@ -51,8 +48,7 @@ public class Command extends Label {
         jobStatusLayout = new EnumMap<JobStatus, JobStatusLayout>(JobStatus.class);
         for (JobStatus j : JobStatus.values()) {
             jobStatus.put(j, new HashSet<Integer>());
-            jobStatusLayout.put(j, new JobStatusLayout(simulationID,
-                    j, jobStatus.get(j)));
+            jobStatusLayout.put(j, new JobStatusLayout(simulationID, j, jobStatus.get(j)));
         }
 
         this.addClickHandler(new ClickHandler() {
@@ -115,7 +111,7 @@ public class Command extends Label {
             this.selected = false;
             setBackgroundColor("#FFFFFF");
             displayLayout.removeMembers(displayLayout.getMembers());
-            
+
         } else {
             this.selected = selected;
 

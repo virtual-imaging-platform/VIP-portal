@@ -1,5 +1,13 @@
 package fr.insalyon.creatis.vip.application.server.business.simulation.parser;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.models.Triplet;
+import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
+import fr.insalyon.creatis.vip.datamanager.client.view.DataManagerException;
+import fr.insalyon.creatis.vip.datamanager.server.business.LfcPathsBusiness;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
@@ -9,10 +17,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParserFactory;
-
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,21 +31,11 @@ import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.DefaultHandler;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.Triplet;
-import fr.insalyon.creatis.vip.datamanager.client.view.DataManagerException;
-import fr.insalyon.creatis.vip.datamanager.server.business.LfcPathsBusiness;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
-
 /**
  * Parse a m2 input file.
  *
- * This stores data in fields and this is not threadsafe. So it cannot be used
- * as a spring singleton and this needs prototype scope.
+ * This stores data in fields and this is not threadsafe. So it cannot be used as a spring singleton and this needs
+ * prototype scope.
  *
  */
 @Service
@@ -82,11 +78,11 @@ public class InputFileParser {
         }
 
         switch (ext) {
-            case "xml":
+            case "xml" :
                 return handleXML(path.toFile());
-            case "json":
+            case "json" :
                 return handleJSON(path.toFile());
-            default:
+            default :
                 throw new VipException("Cannot find inputs file at this location: " + path);
         }
     }
@@ -100,8 +96,7 @@ public class InputFileParser {
             reader.parse(new InputSource(new FileReader(file)));
 
             return List.of(inputs);
-        } 
-        catch (IOException | SAXException | ParserConfigurationException e) {
+        } catch (IOException | SAXException | ParserConfigurationException e) {
             logger.error("Error parsing {}", file.getName(), e);
             throw new VipException(e);
         }
@@ -115,23 +110,24 @@ public class InputFileParser {
             List<Map<String, List<String>>> inputMaps;
             if (root.isArray()) {
                 // List of input maps format (API/Executions)
-                inputMaps = mapper.convertValue(root, new TypeReference<>() {});
+                inputMaps = mapper.convertValue(root, new TypeReference<>() {
+                });
             } else if (root.isObject()) {
                 // Single input map format (UI/Simulations)
-                Map<String, List<String>> data = mapper.convertValue(root, new TypeReference<>() {});
+                Map<String, List<String>> data = mapper.convertValue(root, new TypeReference<>() {
+                });
                 inputMaps = List.of(data);
-            }
-            else {
+            } else {
                 throw new IOException("Invalid JSON format");
             }
-            // Create result List of input maps, keep same amount of maps and apply PathHandler/List logic to their values
+            // Create result List of input maps, keep same amount of maps and apply PathHandler/List logic to their
+            // values
 
             for (Map<String, List<String>> inputMap : inputMaps) {
                 Map<String, String> parsed = new HashMap<>();
                 inputMap.forEach((name, items) -> {
-                    // Filter out  empty strings
-                    List<String> filteredItems = items.stream()
-                            .filter(item -> item != null && !item.isEmpty())
+                    // Filter out empty strings
+                    List<String> filteredItems = items.stream().filter(item -> item != null && !item.isEmpty())
                             .toList();
 
                     if (filteredItems.isEmpty()) {
@@ -197,9 +193,7 @@ public class InputFileParser {
     }
 
     private String formatListString(List<String> items) {
-        return items.stream()
-                .map(this::pathHandler)
-                .collect(Collectors.joining("; "));
+        return items.stream().map(this::pathHandler).collect(Collectors.joining("; "));
     }
 
     private String handleList(List<String> items) {
@@ -207,8 +201,8 @@ public class InputFileParser {
         if (startStopStep == null) {
             return formatListString(items);
         } else {
-            return "Start: " + startStopStep.getFirst() + " - Stop: "
-                    + startStopStep.getSecond() + " - Step: " + startStopStep.getThird();
+            return "Start: " + startStopStep.getFirst() + " - Stop: " + startStopStep.getSecond() + " - Step: "
+                    + startStopStep.getThird();
         }
     }
 
@@ -219,8 +213,8 @@ public class InputFileParser {
         private StringBuilder itemContent;
 
         @Override
-        public void startElement(String uri, String localName, String qName,
-                Attributes attributes) throws SAXException {
+        public void startElement(String uri, String localName, String qName, Attributes attributes)
+                throws SAXException {
 
             if (localName.equals("source")) {
                 name = attributes.getValue("name");

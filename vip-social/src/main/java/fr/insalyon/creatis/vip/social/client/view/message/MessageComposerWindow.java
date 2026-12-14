@@ -50,8 +50,7 @@ public class MessageComposerWindow extends AbstractComposeWindow {
             @Override
             public void onClick(ClickEvent event) {
                 if (form.validate()) {
-                    sendMessage(usersPickList.getValues(),
-                            subjectItem.getValueAsString().trim(),
+                    sendMessage(usersPickList.getValues(), subjectItem.getValueAsString().trim(),
                             richTextEditor.getValue());
                 }
             }
@@ -76,8 +75,8 @@ public class MessageComposerWindow extends AbstractComposeWindow {
         richTextEditor.setOverflow(Overflow.HIDDEN);
         richTextEditor.setCanDragResize(true);
         richTextEditor.setShowEdges(true);
-        richTextEditor.setControlGroups("fontControls", "formatControls",
-                "styleControls", "editControls", "colorControls", "insertControls");
+        richTextEditor.setControlGroups("fontControls", "formatControls", "styleControls", "editControls",
+                "colorControls", "insertControls");
         vLayout.addMember(richTextEditor);
     }
 

@@ -1,15 +1,5 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.sma.client.SMAClient;
 import fr.insalyon.creatis.sma.client.SMAClientException;
 import fr.insalyon.creatis.vip.core.client.VipException;
@@ -18,6 +8,14 @@ import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
 import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class EmailBusiness {
@@ -37,8 +35,8 @@ public class EmailBusiness {
         this.emailTemplateUtils = emailTemplateUtils;
     }
 
-    public void sendEmail(String subject, String content, String[] recipients,
-            boolean direct, String username) throws VipException {
+    public void sendEmail(String subject, String content, String[] recipients, boolean direct, String username)
+            throws VipException {
         if (server.useSMA()) {
             sendWithSMA(subject, content, recipients, direct, username);
         } else {
@@ -66,7 +64,7 @@ public class EmailBusiness {
             throws VipException {
         try {
             for (String adminEmail : getAdministratorsEmails()) {
-                sendEmail(subject, content, new String[] { adminEmail }, direct, userEmail);
+                sendEmail(subject, content, new String[]{adminEmail}, direct, userEmail);
             }
         } catch (DAOException e) {
             logger.error("Error sending {} to admins !", subject, e);
@@ -148,8 +146,7 @@ public class EmailBusiness {
             emailContent.append("<p>Best Regards,</p><p>VIP Team</p>");
             emailContent.append("</body></html>");
 
-            sendEmailToAdmins("[VIP Admin] VIP error", emailContent.toString(),
-                    true, userEmail);
+            sendEmailToAdmins("[VIP Admin] VIP error", emailContent.toString(), true, userEmail);
         } catch (VipException e) {
             logger.error("Cannot sent mail to admin. Ignoring", e);
         }
@@ -158,8 +155,7 @@ public class EmailBusiness {
     public void sendContactMail(User user, String category, String subject, String comment) throws VipException {
         String emailContent = emailTemplateUtils.sendContactMail(user, category, subject, comment);
 
-        sendEmailToAdmins("[VIP Contact] " + category, emailContent,
-                true, user.getEmail());
+        sendEmailToAdmins("[VIP Contact] " + category, emailContent, true, user.getEmail());
     }
 
     public void sendActivationCode(String email) throws VipException {
@@ -173,8 +169,8 @@ public class EmailBusiness {
 
             String emailContent = emailTemplateUtils.sendActivationCode(user);
 
-            sendEmail("VIP activation code (reminder)", emailContent,
-                    new String[] { user.getEmail() }, true, user.getEmail());
+            sendEmail("VIP activation code (reminder)", emailContent, new String[]{user.getEmail()}, true,
+                    user.getEmail());
 
         } catch (DAOException ex) {
             throw new VipException(ex);
@@ -195,16 +191,15 @@ public class EmailBusiness {
 
             String emailContent = emailTemplateUtils.sendResetCode(user, code);
 
-            sendEmail("Code to reset your VIP password", emailContent,
-                    new String[] { user.getEmail() }, true, user.getEmail());
+            sendEmail("Code to reset your VIP password", emailContent, new String[]{user.getEmail()}, true,
+                    user.getEmail());
 
         } catch (DAOException ex) {
             throw new VipException(ex);
         }
     }
 
-    public void requestNewEmail(User user, String newEmail)
-            throws VipException {
+    public void requestNewEmail(User user, String newEmail) throws VipException {
 
         try {
             String code = UUID.randomUUID().toString();
@@ -213,8 +208,7 @@ public class EmailBusiness {
 
             String emailContent = emailTemplateUtils.requestNewEmail(user, code);
 
-            sendEmail("Code to confirm your VIP email address", emailContent,
-                    new String[] { newEmail }, true, newEmail);
+            sendEmail("Code to confirm your VIP email address", emailContent, new String[]{newEmail}, true, newEmail);
 
         } catch (DAOException ex) {
             throw new VipException(ex);

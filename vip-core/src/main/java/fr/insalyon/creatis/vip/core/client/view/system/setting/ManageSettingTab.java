@@ -19,14 +19,13 @@ public class ManageSettingTab extends AbstractManageTab {
 
         settingTermsUseLayout = new SettingTermsUseLayout();
 
-
         HLayout hLayout = new HLayout(5);
 
         VLayout leftLayout = new VLayout(14);
         leftLayout.setWidth(350);
         leftLayout.setHeight100();
         leftLayout.addMember(settingTermsUseLayout);
-        
+
         VLayout rightLayout = new VLayout(14);
         rightLayout.setWidth(350);
         rightLayout.setHeight100();

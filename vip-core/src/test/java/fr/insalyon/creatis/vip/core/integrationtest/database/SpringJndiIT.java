@@ -8,13 +8,29 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 
+import fr.insalyon.creatis.grida.client.GRIDAClient;
+import fr.insalyon.creatis.grida.client.GRIDAClientException;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
+import fr.insalyon.creatis.vip.core.integrationtest.utils.JndiTestConfigLoader;
+import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.models.GroupType;
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.SpringCoreConfig;
+import fr.insalyon.creatis.vip.core.server.business.AuthenticationBusiness;
+import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
+import fr.insalyon.creatis.vip.core.server.business.GroupBusiness;
+import fr.insalyon.creatis.vip.core.server.business.ProxyBusiness;
+import fr.insalyon.creatis.vip.core.server.business.Server;
+import fr.insalyon.creatis.vip.core.server.business.TermsOfUseBusiness;
+import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
+import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import fr.insalyon.creatis.vip.core.server.security.session.SessionAuthenticationProvider;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.function.Supplier;
-
 import javax.sql.DataSource;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.Order;
@@ -35,26 +51,6 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import fr.insalyon.creatis.grida.client.GRIDAClient;
-import fr.insalyon.creatis.grida.client.GRIDAClientException;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
-import fr.insalyon.creatis.vip.core.integrationtest.utils.JndiTestConfigLoader;
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.models.GroupType;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.SpringCoreConfig;
-import fr.insalyon.creatis.vip.core.server.business.AuthenticationBusiness;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
-import fr.insalyon.creatis.vip.core.server.business.ProxyBusiness;
-import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
-import fr.insalyon.creatis.vip.core.server.business.GroupBusiness;
-import fr.insalyon.creatis.vip.core.server.business.Server;
-import fr.insalyon.creatis.vip.core.server.business.TermsOfUseBusiness;
-import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
-import fr.insalyon.creatis.vip.core.server.dao.DAOException;
-import fr.insalyon.creatis.vip.core.server.security.session.SessionAuthenticationProvider;
-
 /*
     Use simple jndi to configure an h2 in-memory database and verify :
     - spring and database config
@@ -73,25 +69,36 @@ import fr.insalyon.creatis.vip.core.server.security.session.SessionAuthenticatio
     database without jndi, and should be enough to detect most database issues
     in a automatic way
  */
-@SpringJUnitWebConfig(SpringCoreConfig.class) // launch all spring environment for testing, also take test bean though automatic package scan
-@TestPropertySource(properties = {
-        "db.tableEngine=",     // to disable the default mysql/innodb engine on database init
-        "db.jsonType=TEXT" })  // to workaround h2/mysql differences on JSON type
+@SpringJUnitWebConfig(SpringCoreConfig.class) // launch all spring environment for testing, also take test bean though
+                                              // automatic package scan
+@TestPropertySource(properties = {"db.tableEngine=", // to disable the default mysql/innodb engine on database init
+        "db.jsonType=TEXT"}) // to workaround h2/mysql differences on JSON type
 @TestMethodOrder(OrderAnnotation.class)
 @ActiveProfiles({"jndi-db", "test"}) // to use default jndi datasource but avoid default server config
 public class SpringJndiIT {
 
-    @Autowired private ProxyBusiness configurationBusiness;
-    @Autowired private UserBusiness userBusiness;
-    @Autowired private TermsOfUseBusiness termsOfUseBusiness;
-    @Autowired private DataSource dataSource;
-    @Autowired private PlatformTransactionManager transactionManager;
-    @Autowired private DataSource lazyDataSource;
-    @Autowired private EmailBusiness emailBusiness;
-    @Autowired private GRIDAClient gridaClient;
-    @Autowired private GroupBusiness groupBusiness;
-    @Autowired private Server server;
-    @Autowired private AuthenticationBusiness authenticationBusiness;
+    @Autowired
+    private ProxyBusiness configurationBusiness;
+    @Autowired
+    private UserBusiness userBusiness;
+    @Autowired
+    private TermsOfUseBusiness termsOfUseBusiness;
+    @Autowired
+    private DataSource dataSource;
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+    @Autowired
+    private DataSource lazyDataSource;
+    @Autowired
+    private EmailBusiness emailBusiness;
+    @Autowired
+    private GRIDAClient gridaClient;
+    @Autowired
+    private GroupBusiness groupBusiness;
+    @Autowired
+    private Server server;
+    @Autowired
+    private AuthenticationBusiness authenticationBusiness;
 
     public void setAdminContext() throws VipException, GRIDAClientException {
         SessionAuthenticationProvider provider = new SessionAuthenticationProvider();
@@ -106,7 +113,7 @@ public class SpringJndiIT {
     }
 
     /*
-        First launch
+     * First launch
      */
     @Test
     @Order(1)
@@ -136,8 +143,8 @@ public class SpringJndiIT {
     }
 
     /*
-        Add a group (there is already one after init)
-    */
+     * Add a group (there is already one after init)
+     */
     @Test
     @Order(2)
     public void addNewGroup() throws VipException, GRIDAClientException {
@@ -149,10 +156,9 @@ public class SpringJndiIT {
         assertEquals(1, groups.size());
     }
 
-
     /*
-        Verify the group is still there
-    */
+     * Verify the group is still there
+     */
     @Test
     @Order(3)
     public void isGroupStillThere() throws VipException, GRIDAClientException {
@@ -162,8 +168,8 @@ public class SpringJndiIT {
     }
 
     /*
-        Restart spring, group should still be there
-    */
+     * Restart spring, group should still be there
+     */
     @Test
     @Order(4)
     @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD) // to restart spring
@@ -185,12 +191,12 @@ public class SpringJndiIT {
         testRollbackInTransaction(new VipException(""), false);
     }
 
-    private void testRollbackInTransaction(
-            Exception exception, boolean shouldRollback) throws VipException, GRIDAClientException, DAOException {
+    private void testRollbackInTransaction(Exception exception, boolean shouldRollback)
+            throws VipException, GRIDAClientException, DAOException {
         setAdminContext();
 
         JdbcTemplate jdbcTemplate = new JdbcTemplate(lazyDataSource);
-        Supplier<Integer> countUser = () -> JdbcTestUtils.countRowsInTable(jdbcTemplate, "VIPUsers");        
+        Supplier<Integer> countUser = () -> JdbcTestUtils.countRowsInTable(jdbcTemplate, "VIPUsers");
         Mockito.doReturn(new String[]{"test@admin.test"}).when(emailBusiness).getAdministratorsEmails();
 
         String testEmail = "test@email.fr";
@@ -214,7 +220,7 @@ public class SpringJndiIT {
         }
         Mockito.reset(emailBusiness);
         assertEquals(exception, exceptionCatched);
-        assertEquals(shouldRollback ? 2:1, countUser.get());
+        assertEquals(shouldRollback ? 2 : 1, countUser.get());
         if (shouldRollback) {
             // clean if necessary
             userBusiness.remove(user.getId(), false);
@@ -223,9 +229,7 @@ public class SpringJndiIT {
     }
 
     private User createUser(String testEmail) throws GRIDAClientException, VipException {
-        User newUser = new User("firstName", "LastName",
-                testEmail, "Test institution",
-                CountryCode.fr);
+        User newUser = new User("firstName", "LastName", testEmail, "Test institution", CountryCode.fr);
         newUser.setPassword("testPassword");
         Mockito.when(gridaClient.exist(anyString())).thenReturn(true, false);
         return authenticationBusiness.signup(newUser, "");
@@ -239,7 +243,11 @@ public class SpringJndiIT {
         // and not spring DataAccessException
         JdbcTemplate jdbcTemplate = new JdbcTemplate(lazyDataSource);
         // close the datasource to make the next request fail
-        try { jdbcTemplate.execute("SHUTDOWN"); } catch (Exception e) {e.printStackTrace();}
+        try {
+            jdbcTemplate.execute("SHUTDOWN");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         assertThrows(VipException.class, () -> termsOfUseBusiness.add());
     }
 }

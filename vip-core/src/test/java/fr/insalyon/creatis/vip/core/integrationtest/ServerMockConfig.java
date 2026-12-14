@@ -1,9 +1,10 @@
 package fr.insalyon.creatis.vip.core.integrationtest;
 
-import fr.insalyon.creatis.grida.client.GRIDAClient;
-import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
+import static org.mockito.Mockito.*;
+
 import fr.insalyon.creatis.vip.core.server.business.Server;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import java.io.IOException;
 import org.mockito.Mockito;
 import org.mockito.quality.Strictness;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,15 +14,10 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
-
-import static org.mockito.Mockito.*;
-
 /**
  * Spring configuration class for tests.
  * <p>
- * Overrides the Server default implementation by
- * a mocked one, so this does not need a vip.conf file presence.
+ * Overrides the Server default implementation by a mocked one, so this does not need a vip.conf file presence.
  */
 @Configuration
 @Profile("test")
@@ -64,7 +60,8 @@ public class ServerMockConfig {
         when(server.getApikeyHeaderName()).thenReturn("testapikey");
         when(server.getKeycloakActivated()).thenReturn(false);
         // CORS_AUTHORIZED_DOMAINS is only used in vip-api, but in the SpringRestApiConfig (servlet context),
-        // which uses a Server bean internally. We mock it here, currently lacking a cleaner solution for a higher level mock.
+        // which uses a Server bean internally. We mock it here, currently lacking a cleaner solution for a higher level
+        // mock.
         when(server.getCarminCorsAuthorizedDomains()).thenReturn(new String[]{TEST_CORS_URL});
         when(server.getApiParallelDownloadNb()).thenReturn(2);
     }

@@ -1,5 +1,7 @@
 package fr.insalyon.creatis.vip.application.models.boutiquesTools;
 
+import com.google.gwt.user.client.rpc.IsSerializable;
+import fr.insalyon.creatis.vip.application.models.boutiquesTools.BoutiquesInput.InputType;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -8,10 +10,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import com.google.gwt.user.client.rpc.IsSerializable;
-
-import fr.insalyon.creatis.vip.application.models.boutiquesTools.BoutiquesInput.InputType;
 
 public class BoutiquesApplication implements IsSerializable {
 
@@ -40,12 +38,16 @@ public class BoutiquesApplication implements IsSerializable {
 
     private BoutiquesApplicationExtensions boutiquesExtensions;
 
-    public BoutiquesApplication(){}
+    public BoutiquesApplication() {
+    }
 
     /**
-     * @param name String
-     * @param description String
-     * @param version String
+     * @param name
+     *            String
+     * @param description
+     *            String
+     * @param version
+     *            String
      */
     public BoutiquesApplication(String name, String description, String version, String originalDescriptor) {
         this.name = name;
@@ -68,18 +70,20 @@ public class BoutiquesApplication implements IsSerializable {
     /**
      * @return String of format 'applicationName applicationVersion'
      */
-    public String getFullName(){
+    public String getFullName() {
         return this.name + " " + this.version;
     }
 
     /**
      * @return Application description as String
      */
-    public String getDescription(){
+    public String getDescription() {
         return this.description;
     }
 
-    public String getOriginalDescriptor() { return this.originalDescriptor; }
+    public String getOriginalDescriptor() {
+        return this.originalDescriptor;
+    }
 
     /**
      * @return Array of BoutiquesInputs representing application inputs
@@ -102,19 +106,20 @@ public class BoutiquesApplication implements IsSerializable {
     /**
      * Generic method for getters of input attribute maps.
      *
-     * @param inputGetter Function: getter implemented in BoutiquesInput to return an input attribute.
-     * @param <T> Type of the input attribute
-     * @return  Map from String input IDs to the attribute of those inputs
+     * @param inputGetter
+     *            Function: getter implemented in BoutiquesInput to return an input attribute.
+     * @param <T>
+     *            Type of the input attribute
+     * @return Map from String input IDs to the attribute of those inputs
      */
-    private <T> Map<String, T> getMap(Function<BoutiquesInput, T> inputGetter){
-        return this.inputs.stream()
-                .filter(input -> inputGetter.apply(input) != null)
+    private <T> Map<String, T> getMap(Function<BoutiquesInput, T> inputGetter) {
+        return this.inputs.stream().filter(input -> inputGetter.apply(input) != null)
                 .collect(Collectors.toMap(BoutiquesInput::getId, inputGetter));
     }
 
     /**
      * @return Map representing input dependencies of type 'disables-inputs'. Keys are disabling input IDs as Strings,
-     * and values are arrays of Strings representing IDs of inputs disabled when disabling input is non empty
+     *         and values are arrays of Strings representing IDs of inputs disabled when disabling input is non empty
      */
     public Map<String, Set<String>> getDisablesInputsMap() {
         return this.getMap(BoutiquesInput::getDisablesInputsId);
@@ -122,8 +127,8 @@ public class BoutiquesApplication implements IsSerializable {
 
     /**
      * @return Map representing input dependencies of type 'requires-inputs'. Keys are dependant input IDs as Strings,
-     * and values are arrays of Strings representing IDs of inputs that need to be non-empty for dependant input to be
-     * enabled
+     *         and values are arrays of Strings representing IDs of inputs that need to be non-empty for dependant input
+     *         to be enabled
      */
     public Map<String, Set<String>> getRequiresInputsMap() {
         return this.getMap(BoutiquesInput::getRequiresInputsId);
@@ -131,8 +136,8 @@ public class BoutiquesApplication implements IsSerializable {
 
     /**
      * @return Map representing input dependencies of type 'value-disables'. Keys are disabling input IDs as Strings,
-     * and values are Maps of String values to arrays of Strings representing IDs of inputs disabled when
-     * corresponding value of disabling input is selected
+     *         and values are Maps of String values to arrays of Strings representing IDs of inputs disabled when
+     *         corresponding value of disabling input is selected
      */
     public Map<String, Map<String, Set<String>>> getValueDisablesInputsMap() {
         return this.getMap(BoutiquesInput::getValueDisablesInputsId);
@@ -140,8 +145,8 @@ public class BoutiquesApplication implements IsSerializable {
 
     /**
      * @return Map representing input dependencies of type 'value-requires'. Keys are dependant input IDs as Strings,
-     * and values are Maps of String values to arrays of Strings representing IDs of inputs that need to be non empty
-     * when corresponding value of dependant input is selected
+     *         and values are Maps of String values to arrays of Strings representing IDs of inputs that need to be non
+     *         empty when corresponding value of dependant input is selected
      */
     public Map<String, Map<String, Set<String>>> getValueRequiresInputsMap() {
         return this.getMap(BoutiquesInput::getValueRequiresInputsId);
@@ -211,27 +216,23 @@ public class BoutiquesApplication implements IsSerializable {
     }
 
     public Set<String> getCommandLineFlag() {
-        return inputs.stream()
-                .filter(i -> InputType.FLAG.equals(i.getType()))
-                .map(BoutiquesInput::getId)
+        return inputs.stream().filter(i -> InputType.FLAG.equals(i.getType())).map(BoutiquesInput::getId)
                 .collect(Collectors.toSet());
     }
 
     public Set<String> getinputIds() {
-        return this.getInputs().stream()
-                .map(BoutiquesInput::getId)
-                .collect(Collectors.toSet());
+        return this.getInputs().stream().map(BoutiquesInput::getId).collect(Collectors.toSet());
     }
 
     public Map<String, String> getVipOverriddenInputs() {
         return vipOverriddenInputs;
     }
 
-    public void addInput(BoutiquesInput input){
+    public void addInput(BoutiquesInput input) {
         this.inputs.add(input);
     }
 
-    public void addGroup(BoutiquesGroup group){
+    public void addGroup(BoutiquesGroup group) {
         this.groups.add(group);
     }
 

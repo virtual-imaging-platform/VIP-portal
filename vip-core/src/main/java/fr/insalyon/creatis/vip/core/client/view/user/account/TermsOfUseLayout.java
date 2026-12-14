@@ -21,7 +21,6 @@ public class TermsOfUseLayout extends AbstractFormLayout {
 
     public TermsOfUseLayout() {
 
-
         super("350", "100");
         addTitle("Terms Of Use", CoreConstants.ICON_TERMS_USE);
         load();
@@ -41,7 +40,9 @@ public class TermsOfUseLayout extends AbstractFormLayout {
                 if (result.getTermsOfUse() != null) {
                     termsOfuse = result.getTermsOfUse().toString();
                     String termsUse = termsOfuse.substring(0, termsOfuse.lastIndexOf("."));
-                    text = WidgetUtil.getLabel("You accepted <a href=\"documentation/terms.html\">the terms of use</a> on " + termsUse, 20);
+                    text = WidgetUtil.getLabel(
+                            "You accepted <a href=\"documentation/terms.html\">the terms of use</a> on " + termsUse,
+                            20);
                 } else {
                     text = WidgetUtil.getLabel("Please accept our Terms of Use", 20);
                     text.setBackgroundColor("#F79191");

@@ -10,7 +10,6 @@ import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.form.fields.FormItem;
 import com.smartgwt.client.widgets.form.fields.SelectItem;
-import com.smartgwt.client.widgets.form.fields.TextAreaItem;
 import com.smartgwt.client.widgets.form.fields.TextItem;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.tab.Tab;
@@ -81,8 +80,7 @@ public class ContactTab extends Tab {
         commentEditor.setHeight(200);
         commentEditor.setOverflow(Overflow.HIDDEN);
         commentEditor.setShowEdges(true);
-        commentEditor.setControlGroups("styleControls", "editControls", 
-                "colorControls", "insertControls");        
+        commentEditor.setControlGroups("styleControls", "editControls", "colorControls", "insertControls");
 
         submitButton = new IButton("Submit");
         submitButton.addClickHandler(new ClickHandler() {
@@ -97,7 +95,8 @@ public class ContactTab extends Tab {
                         @Override
                         public void onFailure(Throwable caught) {
                             WidgetUtil.resetIButton(submitButton, "Submit", null);
-                            Layout.getInstance().setWarningMessage("Unable to send contact email:<br />" + caught.getMessage());
+                            Layout.getInstance()
+                                    .setWarningMessage("Unable to send contact email:<br />" + caught.getMessage());
                         }
 
                         @Override
@@ -108,9 +107,7 @@ public class ContactTab extends Tab {
                             commentEditor.setValue("");
                         }
                     };
-                    service.sendContactMail(
-                            categoryItem.getValueAsString(),
-                            subjectField.getValueAsString().trim(),
+                    service.sendContactMail(categoryItem.getValueAsString(), subjectField.getValueAsString().trim(),
                             commentEditor.getValue(), callback);
                     WidgetUtil.setLoadingIButton(submitButton, "Sending messsage...");
                 }

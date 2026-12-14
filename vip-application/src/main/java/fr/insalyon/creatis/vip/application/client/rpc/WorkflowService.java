@@ -1,16 +1,14 @@
 package fr.insalyon.creatis.vip.application.client.rpc;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.user.client.rpc.RemoteService;
 import com.google.gwt.user.client.rpc.ServiceDefTarget;
-
 import fr.insalyon.creatis.vip.application.models.*;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.Pair;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -32,14 +30,15 @@ public interface WorkflowService extends RemoteService {
     }
 
     public List<Workflow> getSimulations() throws VipException;
-    
+
     public List<Workflow> getSimulations(Date lastDate) throws VipException;
 
     public String getApplicationDescriptorString(String applicationName, String applicationVersion) throws VipException;
 
     public List<String> getApplicationsDescriptorsString(List<Pair<String, String>> applications) throws VipException;
 
-    public void launchSimulation(Map<String, String> parameters, String applicationName, String applicationVersion, String applicationClass, String simulationName) throws VipException;
+    public void launchSimulation(Map<String, String> parameters, String applicationName, String applicationVersion,
+            String applicationClass, String simulationName) throws VipException;
 
     public SimulationInput getInputByNameUserApp(String inputName, String appName) throws VipException;
 
@@ -62,7 +61,7 @@ public interface WorkflowService extends RemoteService {
     public void cleanSimulations(List<String> simulationIDs) throws VipException;
 
     public void purgeSimulations(List<String> simulationIDs) throws VipException;
-    
+
     public void markSimulationsCompleted(List<String> simulationIDs) throws VipException;
 
     public void killWorkflow(String simulationID) throws VipException;
@@ -70,12 +69,13 @@ public interface WorkflowService extends RemoteService {
     public void cleanWorkflow(String simulationID) throws VipException;
 
     public void purgeWorkflow(String simulationID) throws VipException;
-    
+
     public void markWorkflowCompleted(String simulationID) throws VipException;
 
     public Map<String, String> relaunchSimulation(String simulationID) throws VipException;
 
-    public List<Workflow> getSimulations(String user, String application, String status, Date startDate, Date endDate) throws VipException;
+    public List<Workflow> getSimulations(String user, String application, String status, Date startDate, Date endDate)
+            throws VipException;
 
     public Workflow getSimulation(String simulationID) throws VipException;
 
@@ -100,6 +100,6 @@ public interface WorkflowService extends RemoteService {
     public void validateInputs(List<String> inputs) throws VipException;
 
     public void updateUser(String currentUser, String newUser) throws VipException;
-    
+
     public void changeSimulationUser(String simulationId, String user) throws VipException;
 }

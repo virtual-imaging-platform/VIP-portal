@@ -1,8 +1,13 @@
 package fr.insalyon.creatis.vip.social.server.controller;
 
+import fr.insalyon.creatis.vip.core.client.DefaultError;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.social.models.GroupMessage;
+import fr.insalyon.creatis.vip.social.models.Message;
+import fr.insalyon.creatis.vip.social.server.business.MessageBusiness;
+import jakarta.validation.Valid;
 import java.util.Date;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,13 +18,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import fr.insalyon.creatis.vip.core.client.DefaultError;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.social.models.GroupMessage;
-import fr.insalyon.creatis.vip.social.models.Message;
-import fr.insalyon.creatis.vip.social.server.business.MessageBusiness;
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/messages")
@@ -57,12 +55,12 @@ public class MessageController {
 
         // extract receiver IDs
         String[] recipientIds = java.util.Arrays.stream(message.getReceivers())
-                .filter(r -> r != null && r.getId() != null && !r.getId().isBlank())
-                .map(r -> r.getId())
+                .filter(r -> r != null && r.getId() != null && !r.getId().isBlank()).map(r -> r.getId())
                 .toArray(String[]::new);
 
         if (recipientIds.length == 0) {
-            throw new VipException(DefaultError.BAD_INPUT_FIELD, "receivers", "Receivers must contain at least one valid user ID");
+            throw new VipException(DefaultError.BAD_INPUT_FIELD, "receivers",
+                    "Receivers must contain at least one valid user ID");
         }
 
         messageBusiness.sendMessage(recipientIds, message.getTitle(), message.getMessage());
@@ -74,7 +72,8 @@ public class MessageController {
             throw new VipException(DefaultError.BAD_INPUT_FIELD, "groupName", "Group name is required!");
         }
 
-        messageBusiness.sendGroupMessage(groupMessage.getGroupName(), groupMessage.getTitle(), groupMessage.getMessage());
+        messageBusiness.sendGroupMessage(groupMessage.getGroupName(), groupMessage.getTitle(),
+                groupMessage.getMessage());
     }
 
     @DeleteMapping("/{id}")

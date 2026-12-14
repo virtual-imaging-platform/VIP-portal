@@ -6,22 +6,21 @@ import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.StatsBusiness.UserSearchCriteria;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.support.JdbcDaoSupport;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.crypto.password.PasswordEncoder;
-
-import javax.sql.DataSource;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.util.AbstractMap.SimpleEntry;
 import java.util.*;
+import java.util.AbstractMap.SimpleEntry;
 import java.util.stream.Collectors;
+import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.support.JdbcDaoSupport;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional
@@ -29,11 +28,11 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final String FIELDS = """
-        id, email, next_email, first_name, last_name, institution, 
-        code, confirmed, folder, session, registration, 
-        last_login, level, country_code, max_simulations, 
-        termsUse, lastUpdatePublications, failed_authentications, account_locked, apikey 
-        """;
+            id, email, next_email, first_name, last_name, institution,
+            code, confirmed, folder, session, registration,
+            last_login, level, country_code, max_simulations,
+            termsUse, lastUpdatePublications, failed_authentications, account_locked, apikey
+            """;
 
     @Autowired
     public void useDataSource(DataSource dataSource) {
@@ -42,8 +41,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
     @Override
     public void add(User user) throws DAOException {
-        String query =  "INSERT INTO VIPUsers(" + FIELDS + ") "
-        +               "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String query = "INSERT INTO VIPUsers(" + FIELDS + ") "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, user.getId());
@@ -70,9 +69,13 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
             ps.execute();
 
         } catch (SQLException ex) {
-            if (ex.getMessage().contains("Unique index or primary key violation") || ex.getMessage().contains("Duplicate entry ")) {
-                logger.error("There is an existing account associated with the email: {} or with this {first name,last name} ({})", user.getEmail(), ex.getMessage());
-                throw new DAOException("There is an existing account associated with the email: " + user.getEmail() + " or with the first name,last name: " + user.getFirstName() + "," + user.getLastName(), ex);
+            if (ex.getMessage().contains("Unique index or primary key violation")
+                    || ex.getMessage().contains("Duplicate entry ")) {
+                logger.error(
+                        "There is an existing account associated with the email: {} or with this {first name,last name} ({})",
+                        user.getEmail(), ex.getMessage());
+                throw new DAOException("There is an existing account associated with the email: " + user.getEmail()
+                        + " or with the first name,last name: " + user.getFirstName() + "," + user.getLastName(), ex);
             } else {
                 logger.error("Error adding user {}", user.getEmail(), ex);
                 throw new DAOException(ex);
@@ -81,35 +84,36 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     }
 
     @Override
-    public boolean authenticate(String email, String password, PasswordEncoder passwordEncoder) throws DAOException { {
-        try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT "
-                    + "pass,account_locked FROM VIPUsers WHERE email=?");
+    public boolean authenticate(String email, String password, PasswordEncoder passwordEncoder) throws DAOException {
+        {
+            try {
+                PreparedStatement ps = getConnection()
+                        .prepareStatement("SELECT " + "pass,account_locked FROM VIPUsers WHERE email=?");
 
-            ps.setString(1, email);
-            ResultSet rs = ps.executeQuery();
+                ps.setString(1, email);
+                ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
-                String pass = rs.getString("pass");
-                boolean locked = rs.getBoolean("account_locked");
-                ps.close();
-                return !locked && pass != null && passwordEncoder.matches(password, pass);
+                if (rs.next()) {
+                    String pass = rs.getString("pass");
+                    boolean locked = rs.getBoolean("account_locked");
+                    ps.close();
+                    return !locked && pass != null && passwordEncoder.matches(password, pass);
+                }
+                return false;
+
+            } catch (SQLException ex) {
+                logger.error("Error authenticating user {}", email, ex);
+                throw new DAOException(ex);
             }
-            return false;
-
-        } catch (SQLException ex) {
-            logger.error("Error authenticating user {}", email, ex);
-            throw new DAOException(ex);
         }
-    }
     }
 
     @Override
     public boolean activate(String email, String code) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT "
-                    + "code,account_locked FROM VIPUsers WHERE email=?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("SELECT " + "code,account_locked FROM VIPUsers WHERE email=?");
 
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
@@ -119,8 +123,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
                 boolean locked = rs.getBoolean("account_locked");
                 if (!locked && c.equals(code)) {
 
-                    ps = getConnection().prepareStatement("UPDATE VIPUsers SET "
-                            + "confirmed=? WHERE email=?");
+                    ps = getConnection().prepareStatement("UPDATE VIPUsers SET " + "confirmed=? WHERE email=?");
 
                     ps.setBoolean(1, true);
                     ps.setString(2, email);
@@ -140,9 +143,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
     @Override
     public User get(String email) throws DAOException {
-        String query =  "SELECT " + FIELDS + ", pass "
-        +               "FROM VIPUsers WHERE email=?";
-        try (PreparedStatement ps = getConnection().prepareStatement(query)){
+        String query = "SELECT " + FIELDS + ", pass " + "FROM VIPUsers WHERE email=?";
+        try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
 
@@ -166,8 +168,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
     @Override
     public List<User> getUsers() throws DAOException {
-        String query =  "SELECT " + FIELDS
-        +               "FROM VIPUsers ORDER BY LOWER(first_name), LOWER(last_name)";
+        String query = "SELECT " + FIELDS + "FROM VIPUsers ORDER BY LOWER(first_name), LOWER(last_name)";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ResultSet rs = ps.executeQuery();
@@ -186,19 +187,18 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
     @Override
     public List<User> searchUsers(UserSearchCriteria searchCriteria) throws DAOException {
-        StringBuilder query =  new StringBuilder("SELECT "
-        +               "id, email, next_email, first_name, last_name, institution, "
-        +               "code, confirmed, folder, session, registration, "
-        +               "last_login, level, country_code, max_simulations, "
-        +               "termsUse, lastUpdatePublications, failed_authentications, account_locked, apikey "
-        +               "FROM VIPUsers");
+        StringBuilder query = new StringBuilder(
+                "SELECT " + "id, email, next_email, first_name, last_name, institution, "
+                        + "code, confirmed, folder, session, registration, "
+                        + "last_login, level, country_code, max_simulations, "
+                        + "termsUse, lastUpdatePublications, failed_authentications, account_locked, apikey "
+                        + "FROM VIPUsers");
         List<Object> params = new ArrayList<>();
 
-        buildSearchQuery(searchCriteria)
-                .ifPresent(queryEntry -> {
-                    query.append(queryEntry.getKey());
-                    params.addAll(queryEntry.getValue());
-                });
+        buildSearchQuery(searchCriteria).ifPresent(queryEntry -> {
+            query.append(queryEntry.getKey());
+            params.addAll(queryEntry.getValue());
+        });
         query.append("ORDER BY LOWER(registration)");
 
         try (PreparedStatement ps = getConnection().prepareStatement(query.toString())) {
@@ -222,20 +222,16 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
         }
     }
 
-
     @Override
-    public Long countUsers(
-            UserSearchCriteria searchCriteria) throws DAOException {
+    public Long countUsers(UserSearchCriteria searchCriteria) throws DAOException {
         try {
             StringBuilder query = new StringBuilder("select COUNT(*) as count from VIPUsers ");
             List<Object> params = new ArrayList<>();
 
-            buildSearchQuery(searchCriteria)
-                    .ifPresent(queryEntry -> {
-                        query.append(queryEntry.getKey());
-                        params.addAll(queryEntry.getValue());
-                    });
-
+            buildSearchQuery(searchCriteria).ifPresent(queryEntry -> {
+                query.append(queryEntry.getKey());
+                params.addAll(queryEntry.getValue());
+            });
 
             PreparedStatement ps = getConnection().prepareStatement(query.toString());
             int paramIndex = 1;
@@ -255,8 +251,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
         return -1l;
     }
 
-    private Optional<Map.Entry<String, List<Object>>> buildSearchQuery(
-            UserSearchCriteria searchCriteria) {
+    private Optional<Map.Entry<String, List<Object>>> buildSearchQuery(UserSearchCriteria searchCriteria) {
 
         StringBuilder query = new StringBuilder();
         List<Object> params = new ArrayList<>();
@@ -283,10 +278,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
         if (query.length() > 0) {
             // replace starting "AND" by "WHERE"
             query.replace(0, 3, "WHERE");
-            return Optional.of(new SimpleEntry<>(
-                    query.toString(),
-                    params
-            ));
+            return Optional.of(new SimpleEntry<>(query.toString(), params));
         } else {
             return Optional.empty();
         }
@@ -295,8 +287,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public void remove(String email) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("DELETE "
-                    + "FROM VIPUsers WHERE email=?");
+            PreparedStatement ps = getConnection().prepareStatement("DELETE " + "FROM VIPUsers WHERE email=?");
 
             ps.setString(1, email);
             ps.execute();
@@ -310,12 +301,11 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
     @Override
     public void update(User user) throws DAOException {
-        String query =  "UPDATE VIPUsers SET "
-        +               "email = ?, next_email = ?, first_name = ?, last_name = ?, institution = ?, "
-        +               "code = ?, confirmed = ?, folder = ?, session = ?, registration = ?, last_login = ?, "
-        +               "level = ?, country_code = ?, max_simulations = ?, termsUse = ?, lastUpdatePublications = ?, "
-        +               "failed_authentications = ?, account_locked = ? "
-        +               "WHERE id = ?";
+        String query = "UPDATE VIPUsers SET "
+                + "email = ?, next_email = ?, first_name = ?, last_name = ?, institution = ?, "
+                + "code = ?, confirmed = ?, folder = ?, session = ?, registration = ?, last_login = ?, "
+                + "level = ?, country_code = ?, max_simulations = ?, termsUse = ?, lastUpdatePublications = ?, "
+                + "failed_authentications = ?, account_locked = ? " + "WHERE id = ?";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, user.getEmail());
@@ -351,11 +341,11 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
         String queryA = "SELECT pass FROM VIPUsers WHERE email = ?";
         String queryB = "UPDATE VIPUsers SET pass = ? WHERE email = ?";
 
-        try (PreparedStatement ps = getConnection().prepareStatement(queryA)){
+        try (PreparedStatement ps = getConnection().prepareStatement(queryA)) {
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
 
-            if ( ! rs.next()) {
+            if (!rs.next()) {
                 logger.error("User not found for password creation ({})", email);
                 throw new DAOException("User not found for password creation!");
             }
@@ -377,8 +367,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public void updateEmail(String oldEmail, String newEmail) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET email = ? WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET email = ? WHERE email = ?");
 
             ps.setString(1, newEmail);
             ps.setString(2, oldEmail);
@@ -386,7 +376,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
             ps.executeUpdate();
             ps.close();
         } catch (SQLException ex) {
-            if (ex.getMessage().contains("Unique index or primary key violation") || ex.getMessage().contains("Duplicate entry ")) {
+            if (ex.getMessage().contains("Unique index or primary key violation")
+                    || ex.getMessage().contains("Duplicate entry ")) {
                 logger.error("There is an existing account associated with the email: {}", newEmail);
                 throw new DAOException("There is an existing account associated with this email.", ex);
             } else {
@@ -399,9 +390,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public void updateNextEmail(String currentEmail, String nextEmail) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET next_email = ? WHERE email = ?");
-
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET next_email = ? WHERE email = ?");
 
             ps.setString(1, nextEmail); // work even if it's null
             ps.setString(2, currentEmail);
@@ -418,8 +408,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     public void updateSession(String email, String session) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET session = ? WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET session = ? WHERE email = ?");
 
             ps.setString(1, session);
             ps.setString(2, email);
@@ -437,8 +427,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     public boolean verifySession(String email, String session) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT "
-                    + "session FROM VIPUsers WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("SELECT " + "session FROM VIPUsers WHERE email = ?");
 
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
@@ -461,8 +451,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     public void updateLastLogin(String email, Date lastLogin) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET last_login = ? WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET last_login = ? WHERE email = ?");
 
             ps.setTimestamp(1, new Timestamp(lastLogin.getTime()));
             ps.setString(2, email);
@@ -480,8 +470,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     public void updateTermsOfUse(String email, Timestamp termsUse) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET termsUse = ? WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET termsUse = ? WHERE email = ?");
 
             ps.setTimestamp(1, termsUse);
             ps.setString(2, email);
@@ -497,8 +487,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
     @Override
     public User getUserBySession(String session) throws DAOException {
-        String query =  "SELECT " + FIELDS
-        +               "FROM VIPUsers WHERE session=?";
+        String query = "SELECT " + FIELDS + "FROM VIPUsers WHERE session=?";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, session);
@@ -516,8 +505,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
     @Override
     public List<User> getAdministrators() throws DAOException {
-        String query =  "SELECT " + FIELDS
-        +               "FROM VIPUsers WHERE level = ? ORDER BY LOWER(first_name), LOWER(last_name)";
+        String query = "SELECT " + FIELDS
+                + "FROM VIPUsers WHERE level = ? ORDER BY LOWER(first_name), LOWER(last_name)";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, UserLevel.Administrator.name());
@@ -537,13 +526,13 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     }
 
     @Override
-    public void update(String email, UserLevel level, CountryCode countryCode,
-                       int maxRunningSimulations, boolean locked) throws DAOException {
+    public void update(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations,
+            boolean locked) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET level = ?, country_code = ?, "
-                    + "max_simulations = ?, account_locked = ? WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET level = ?, country_code = ?, "
+                            + "max_simulations = ?, account_locked = ? WHERE email = ?");
             ps.setString(1, level.name());
             ps.setString(2, countryCode.name());
             ps.setInt(3, maxRunningSimulations);
@@ -563,8 +552,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     public void updateCode(String email, String code) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET code = ? WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET code = ? WHERE email = ?");
             ps.setString(1, code);
             ps.setString(2, email);
 
@@ -581,8 +570,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     public void resetPassword(String email, String newPassword) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET pass = ? WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET pass = ? WHERE email = ?");
 
             ps.setString(1, newPassword);
             ps.setString(2, email);
@@ -614,7 +603,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public int getNCountries() throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("select COUNT(distinct country_code) as count from VIPUsers");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("select COUNT(distinct country_code) as count from VIPUsers");
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 return rs.getInt("count");
@@ -631,8 +621,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     public Timestamp getLastPublicationUpdate(String email) throws DAOException {
         try {
             Timestamp lastupdatePublication = null;
-            PreparedStatement ps = getConnection().prepareStatement("SELECT lastUpdatePublications "
-                    + "FROM VIPUsers WHERE email=?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("SELECT lastUpdatePublications " + "FROM VIPUsers WHERE email=?");
 
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
@@ -652,8 +642,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public void updateLastUpdatePublication(String email, Timestamp lastUpdatePublication) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET lastUpdatePublications = ? WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET lastUpdatePublications = ? WHERE email = ?");
 
             ps.setTimestamp(1, lastUpdatePublication);
             ps.setString(2, email);
@@ -670,7 +660,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     public int getNFailedAuthentications(String email) throws DAOException {
         int n = 0;
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT failed_authentications FROM VIPUsers WHERE email=?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("SELECT failed_authentications FROM VIPUsers WHERE email=?");
 
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
@@ -690,10 +681,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public void lock(String email) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET "
-                    + "account_locked=1 "
-                    + "WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET " + "account_locked=1 " + "WHERE email = ?");
 
             ps.setString(1, email);
 
@@ -709,10 +698,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public void unlock(String email) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET "
-                    + "account_locked=0, failed_authentications=0 "
-                    + "WHERE email = ?");
+            PreparedStatement ps = getConnection().prepareStatement(
+                    "UPDATE " + "VIPUsers SET " + "account_locked=0, failed_authentications=0 " + "WHERE email = ?");
 
             ps.setString(1, email);
 
@@ -728,10 +715,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public void resetNFailedAuthentications(String email) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET "
-                    + "failed_authentications=0 "
-                    + "WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET " + "failed_authentications=0 " + "WHERE email = ?");
 
             ps.setString(1, email);
 
@@ -747,10 +732,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public void incNFailedAuthentications(String email) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET "
-                    + "failed_authentications = failed_authentications + 1 "
-                    + "WHERE email = ?");
+            PreparedStatement ps = getConnection().prepareStatement("UPDATE " + "VIPUsers SET "
+                    + "failed_authentications = failed_authentications + 1 " + "WHERE email = ?");
 
             ps.setString(1, email);
 
@@ -767,7 +750,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     public boolean isLocked(String email) throws DAOException {
         boolean locked = true;
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT account_locked FROM VIPUsers WHERE email=?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("SELECT account_locked FROM VIPUsers WHERE email=?");
 
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
@@ -787,8 +771,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public User getUserByApikey(String apikey) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement(
-                    "SELECT email FROM VIPUsers WHERE apikey=?");
+            PreparedStatement ps = getConnection().prepareStatement("SELECT email FROM VIPUsers WHERE apikey=?");
 
             ps.setString(1, apikey);
             ResultSet rs = ps.executeQuery();
@@ -810,8 +793,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public String getUserApikey(String email) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement(
-                    "SELECT apikey FROM VIPUsers WHERE email=?");
+            PreparedStatement ps = getConnection().prepareStatement("SELECT apikey FROM VIPUsers WHERE email=?");
 
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
@@ -823,8 +805,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
             ps.close();
             logger.error("Looking for an apikey, but there is no user registered with the email: {}", email);
-            throw new DAOException(
-                    "Looking for an apikey, but there is no user registered with the email: " + email);
+            throw new DAOException("Looking for an apikey, but there is no user registered with the email: " + email);
         } catch (SQLException ex) {
             logger.error("Error getting user api key for {}", email, ex);
             throw new DAOException(ex);
@@ -834,8 +815,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     @Override
     public void updateUserApikey(String email, String newApikey) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPUsers SET apikey = ? WHERE email = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("UPDATE " + "VIPUsers SET apikey = ? WHERE email = ?");
 
             ps.setString(1, newApikey);
             ps.setString(2, email);
@@ -844,8 +825,7 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
             if (rowsUpdatedNb == 0) {
                 logger.error("Updating an apikey, but there is no user registered with the email: {}", email);
-                throw new DAOException(
-                        "Updating an apikey, but there is no user registered with the email: " + email);
+                throw new DAOException("Updating an apikey, but there is no user registered with the email: " + email);
             }
         } catch (SQLException ex) {
             logger.error("Error updating {} api key to {}", email, newApikey, ex);
@@ -855,9 +835,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
 
     @Override
     public User getById(String id) throws DAOException {
-        String query =  "SELECT " + FIELDS
-        +               "FROM VIPUsers WHERE id=?";
-        try (PreparedStatement ps = getConnection().prepareStatement(query)){
+        String query = "SELECT " + FIELDS + "FROM VIPUsers WHERE id=?";
+        try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, id);
             ResultSet rs = ps.executeQuery();
 
@@ -878,10 +857,8 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
         if (fullNames == null || fullNames.isEmpty()) {
             return new ArrayList<>();
         }
-        String query =  "SELECT " + FIELDS
-                +               "FROM VIPUsers WHERE CONCAT(first_name, ' ', last_name) IN ("
-                + fullNames.stream().map(v -> "?").collect(Collectors.joining(", "))
-                + ")";
+        String query = "SELECT " + FIELDS + "FROM VIPUsers WHERE CONCAT(first_name, ' ', last_name) IN ("
+                + fullNames.stream().map(v -> "?").collect(Collectors.joining(", ")) + ")";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             int index = 1;
@@ -904,23 +881,12 @@ public class UserData extends JdbcDaoSupport implements UserDAO {
     }
 
     private User userFromRs(ResultSet rs) throws SQLException {
-        return new User(
-                rs.getString("id"),
-                rs.getString("first_name"), rs.getString("last_name"),
-                rs.getString("email"), rs.getString("next_email"),
-                rs.getString("institution"),
-                rs.getBoolean("confirmed"),
-                rs.getString("code"), rs.getString("folder"),
-                rs.getString("session"),
-                rs.getTimestamp("registration"),
-                rs.getTimestamp("last_login"),
-                UserLevel.valueOf(rs.getString("level")),
-                CountryCode.valueOf(rs.getString("country_code")),
-                rs.getInt("max_simulations"),
-                rs.getTimestamp("termsUse"),
-                rs.getTimestamp("lastUpdatePublications"),
-                rs.getInt("failed_authentications"),
-                rs.getBoolean("account_locked"),
-                rs.getString("apikey"));
+        return new User(rs.getString("id"), rs.getString("first_name"), rs.getString("last_name"),
+                rs.getString("email"), rs.getString("next_email"), rs.getString("institution"),
+                rs.getBoolean("confirmed"), rs.getString("code"), rs.getString("folder"), rs.getString("session"),
+                rs.getTimestamp("registration"), rs.getTimestamp("last_login"),
+                UserLevel.valueOf(rs.getString("level")), CountryCode.valueOf(rs.getString("country_code")),
+                rs.getInt("max_simulations"), rs.getTimestamp("termsUse"), rs.getTimestamp("lastUpdatePublications"),
+                rs.getInt("failed_authentications"), rs.getBoolean("account_locked"), rs.getString("apikey"));
     }
 }

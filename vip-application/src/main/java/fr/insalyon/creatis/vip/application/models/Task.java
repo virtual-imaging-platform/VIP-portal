@@ -38,11 +38,10 @@ public class Task implements IsSerializable {
     }
 
     public Task(String id, int invocationID, Date creationDate, TaskStatus status, String command, String fileName,
-                int exitCode, String siteName, String nodeName, int minorStatus,
-                String... parameters) {
+            int exitCode, String siteName, String nodeName, int minorStatus, String... parameters) {
 
         this.id = id;
-        this.invocationID= invocationID;
+        this.invocationID = invocationID;
         this.creationDate = creationDate;
         this.status = status;
         this.command = command;
@@ -56,40 +55,61 @@ public class Task implements IsSerializable {
 
     public enum GaswExitCode {
 
-        SUCCESS(0, "Successfully executed"),
-        ERROR_READ_GRID(1, "Error downloading a file"),
-        ERROR_WRITE_GRID(2, "Error uploading a result file"),
-        ERROR_WRITE_LOCAL(7, "Error writing on local disk"),
-        ERROR_GET_STD(8, "Error downloading the execution logs"),
-        ERROR_FILE_NOT_FOUND(3, "Error: File not found"),
-        EXECUTION_FAILED_LEGACY(6, "Execution failed"),
-        EXECUTION_CANCELED(9, "Execution canceled"),
-        EXECUTION_STALLED(10, "Execution stalled"),
-        UNDEFINED(-1, "Exit code not known"),
-        GIRDER_CLIENT_INSTALL_FAILED(20, "Error installing girder client"),
-        BOUTIQUE_INSTALL_FAILED(21, "Error installing boutiques"),
-        ERROR_CREATE_EXEC_DIR(22, "Error: Unable to create the execution directory"),
-        ERROR_CD_EXEC_DIR(23, "Error: Unable to use the execution directory"),
-        CONFIG_NOT_FOUND(24, "Error: Execution configuration file not found"),
-        BOUTIQUE_IMPORT_FAILED(25, "Error: Import boutiques fails"),
-        ERROR_WRITE_LFN(30, "Error uploading a result file to lfn"),
-        ERROR_MV_FILE(31, "Error while moving a local result file"),
-        ERROR_RESULT_FILE_EXIST(32, "Error : A local result file already exists"),
-        ERROR_UPLOAD_GIRDER(33, "Error uploading a result file to girder"),
-        ERROR_UPLOAD_SHANOIR(34, "Error uploading a result file to shanoir"),
-        FAILED_CREATE_LOCAL_UPLOAD_DIR(35, "Error creating a local result directory"),
-        ERROR_GIRDER_MKDIR(36, "Error while checking or creating a girder directory for results"),
-        ERROR_SHANOIR_UPLOAD_SUBDIR(37, "Error: Unsupported subdirectory for shanoir results"),
-        ERROR_DL(40, "Download error"),
-        INVALID_SHANOIR_NIFTI(41, "Too many or none nifti file (.nii or .nii.gz) in shanoir zip, supporting only 1"),
-        SHANOIR_DL_FAILED(42, "Error downloading a shanoir file"),
-        EXECUTION_FAILED(50, "Execution was not successful"),
-        SING_INVALID_IMAGE_NAME(51, "Invalid singularity/apptainer image name"),
-        SING_IMAGE_NOT_FOUND(52, "Error: Singularity/apptainer image not found"),
-        INVALID_CONTAINER_RUNTIME(53, "Invalid container runtime (only docker/singularity)"),
-        MISSING_CONTAINER_ENCRYPTION_KEY(54, "Missing container encryption key"),
-        TOKEN_REFRESH_TOO_LONG(60, "Error: Timeout while refreshing an OIDC token."),
-        TOKEN_REFRESH_ERROR(61, "Error while refreshing an OIDC token");
+        SUCCESS(0, "Successfully executed"), ERROR_READ_GRID(1, "Error downloading a file"), ERROR_WRITE_GRID(2,
+                "Error uploading a result file"), ERROR_WRITE_LOCAL(7, "Error writing on local disk"), ERROR_GET_STD(8,
+                        "Error downloading the execution logs"), ERROR_FILE_NOT_FOUND(3,
+                                "Error: File not found"), EXECUTION_FAILED_LEGACY(6,
+                                        "Execution failed"), EXECUTION_CANCELED(9,
+                                                "Execution canceled"), EXECUTION_STALLED(10,
+                                                        "Execution stalled"), UNDEFINED(-1,
+                                                                "Exit code not known"), GIRDER_CLIENT_INSTALL_FAILED(20,
+                                                                        "Error installing girder client"), BOUTIQUE_INSTALL_FAILED(
+                                                                                21,
+                                                                                "Error installing boutiques"), ERROR_CREATE_EXEC_DIR(
+                                                                                        22,
+                                                                                        "Error: Unable to create the execution directory"), ERROR_CD_EXEC_DIR(
+                                                                                                23,
+                                                                                                "Error: Unable to use the execution directory"), CONFIG_NOT_FOUND(
+                                                                                                        24,
+                                                                                                        "Error: Execution configuration file not found"), BOUTIQUE_IMPORT_FAILED(
+                                                                                                                25,
+                                                                                                                "Error: Import boutiques fails"), ERROR_WRITE_LFN(
+                                                                                                                        30,
+                                                                                                                        "Error uploading a result file to lfn"), ERROR_MV_FILE(
+                                                                                                                                31,
+                                                                                                                                "Error while moving a local result file"), ERROR_RESULT_FILE_EXIST(
+                                                                                                                                        32,
+                                                                                                                                        "Error : A local result file already exists"), ERROR_UPLOAD_GIRDER(
+                                                                                                                                                33,
+                                                                                                                                                "Error uploading a result file to girder"), ERROR_UPLOAD_SHANOIR(
+                                                                                                                                                        34,
+                                                                                                                                                        "Error uploading a result file to shanoir"), FAILED_CREATE_LOCAL_UPLOAD_DIR(
+                                                                                                                                                                35,
+                                                                                                                                                                "Error creating a local result directory"), ERROR_GIRDER_MKDIR(
+                                                                                                                                                                        36,
+                                                                                                                                                                        "Error while checking or creating a girder directory for results"), ERROR_SHANOIR_UPLOAD_SUBDIR(
+                                                                                                                                                                                37,
+                                                                                                                                                                                "Error: Unsupported subdirectory for shanoir results"), ERROR_DL(
+                                                                                                                                                                                        40,
+                                                                                                                                                                                        "Download error"), INVALID_SHANOIR_NIFTI(
+                                                                                                                                                                                                41,
+                                                                                                                                                                                                "Too many or none nifti file (.nii or .nii.gz) in shanoir zip, supporting only 1"), SHANOIR_DL_FAILED(
+                                                                                                                                                                                                        42,
+                                                                                                                                                                                                        "Error downloading a shanoir file"), EXECUTION_FAILED(
+                                                                                                                                                                                                                50,
+                                                                                                                                                                                                                "Execution was not successful"), SING_INVALID_IMAGE_NAME(
+                                                                                                                                                                                                                        51,
+                                                                                                                                                                                                                        "Invalid singularity/apptainer image name"), SING_IMAGE_NOT_FOUND(
+                                                                                                                                                                                                                                52,
+                                                                                                                                                                                                                                "Error: Singularity/apptainer image not found"), INVALID_CONTAINER_RUNTIME(
+                                                                                                                                                                                                                                        53,
+                                                                                                                                                                                                                                        "Invalid container runtime (only docker/singularity)"), MISSING_CONTAINER_ENCRYPTION_KEY(
+                                                                                                                                                                                                                                                54,
+                                                                                                                                                                                                                                                "Missing container encryption key"), TOKEN_REFRESH_TOO_LONG(
+                                                                                                                                                                                                                                                        60,
+                                                                                                                                                                                                                                                        "Error: Timeout while refreshing an OIDC token."), TOKEN_REFRESH_ERROR(
+                                                                                                                                                                                                                                                                61,
+                                                                                                                                                                                                                                                                "Error while refreshing an OIDC token");
 
         private int exitCode;
         private String message;
@@ -99,7 +119,9 @@ public class Task implements IsSerializable {
             this.message = message;
         }
 
-        public String getMessage() { return message; }
+        public String getMessage() {
+            return message;
+        }
 
         public int getExitCode() {
             return this.exitCode;
@@ -114,7 +136,6 @@ public class Task implements IsSerializable {
             return UNDEFINED; // fallback if unknown code
         }
     }
-
 
     public String getCommand() {
         return command;
@@ -195,8 +216,8 @@ public class Task implements IsSerializable {
     public int getInvocationID() {
         return invocationID;
     }
-    
-   public void setInvocationID(int invocationID) {
+
+    public void setInvocationID(int invocationID) {
         this.invocationID = invocationID;
     }
 
@@ -207,5 +228,7 @@ public class Task implements IsSerializable {
     public void setCreationDate(Date creationDate) {
         this.creationDate = creationDate;
     }
-    public String getExitMessage() { return GaswExitCode.fromCode(this.exitCode).getMessage(); }
+    public String getExitMessage() {
+        return GaswExitCode.fromCode(this.exitCode).getMessage();
+    }
 }

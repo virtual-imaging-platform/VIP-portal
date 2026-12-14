@@ -3,22 +3,6 @@ package fr.insalyon.creatis.vip.api.business;
 import static fr.insalyon.creatis.vip.application.client.ApplicationConstants.INPUT_VALID_CHARS;
 import static fr.insalyon.creatis.vip.core.client.view.CoreConstants.RESULTS_DIRECTORY_PARAM_NAME;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.function.Supplier;
-
-import fr.insalyon.creatis.vip.application.models.*;
-import fr.insalyon.creatis.vip.application.server.business.ListWorkflowsBusiness;
-import fr.insalyon.creatis.vip.application.server.business.WorkflowLaunchBusiness;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.vip.api.exception.ApiError;
 import fr.insalyon.creatis.vip.api.model.Execution;
 import fr.insalyon.creatis.vip.api.model.ExecutionStatus;
@@ -27,14 +11,28 @@ import fr.insalyon.creatis.vip.api.model.Pipeline;
 import fr.insalyon.creatis.vip.api.model.PipelineParameter;
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.view.monitor.WorkflowStatus;
+import fr.insalyon.creatis.vip.application.models.*;
+import fr.insalyon.creatis.vip.application.server.business.ListWorkflowsBusiness;
 import fr.insalyon.creatis.vip.application.server.business.SimulationBusiness;
 import fr.insalyon.creatis.vip.application.server.business.WorkflowBusiness;
+import fr.insalyon.creatis.vip.application.server.business.WorkflowLaunchBusiness;
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.CarminProperties;
 import fr.insalyon.creatis.vip.datamanager.server.business.ExternalPlatformBusiness;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ExecutionBusiness {
@@ -54,14 +52,10 @@ public class ExecutionBusiness {
     private final ExternalPlatformBusiness externalPlatformBusiness;
 
     @Autowired
-    public ExecutionBusiness(Supplier<User> currentUserProvider,
-                             SimulationBusiness simulationBusiness,
-                             WorkflowBusiness workflowBusiness,
-                             WorkflowLaunchBusiness workflowLaunchBusiness,
-                             ListWorkflowsBusiness listWorkflowsBusiness,
-                             PipelineBusiness pipelineBusiness,
-                             DataApiBusiness dataApiBusiness,
-                             ExternalPlatformBusiness externalPlatformBusiness) {
+    public ExecutionBusiness(Supplier<User> currentUserProvider, SimulationBusiness simulationBusiness,
+            WorkflowBusiness workflowBusiness, WorkflowLaunchBusiness workflowLaunchBusiness,
+            ListWorkflowsBusiness listWorkflowsBusiness, PipelineBusiness pipelineBusiness,
+            DataApiBusiness dataApiBusiness, ExternalPlatformBusiness externalPlatformBusiness) {
         this.currentUserProvider = currentUserProvider;
         this.simulationBusiness = simulationBusiness;
         this.workflowBusiness = workflowBusiness;
@@ -98,10 +92,8 @@ public class ExecutionBusiness {
                 return "jobId is required when multiple tasks exist";
             }
         } else {
-            targetTask = tasks.stream()
-                    .filter(t -> invocationId.equals(t.getInvocationID()))
-                    .max(Comparator.comparing(Task::getCreationDate))
-                    .orElse(null);
+            targetTask = tasks.stream().filter(t -> invocationId.equals(t.getInvocationID()))
+                    .max(Comparator.comparing(Task::getCreationDate)).orElse(null);
         }
 
         if (targetTask == null) {
@@ -139,23 +131,28 @@ public class ExecutionBusiness {
     @SuppressWarnings("unchecked")
     private Execution getExecutionFromWorkflow(Workflow s, boolean summarize) throws VipException {
         // Build Carmin's execution object
-        Execution e = new Execution(
-                s.getID(),
-                s.getWorkflowName(),
-                pipelineBusiness.getPipelineIdentifier(s.getApplicationName(), s.getApplicationVersion()),
-                0,// timeout (no timeout set in VIP)
-                s.getStatus() == null ? null : convertVIPtoCarminStatus(s.getStatus()),
-                null, //study identifier (not available in VIP yet)
-                null, //  error codes and mesasges (not available in VIP yet)
-                s.getStartDate().getTime(),
-                s.getEndDate() != null ? s.getEndDate().getTime() : null,
-                null // results location (handled later as a special input in VIP
+        Execution e = new Execution(s.getID(), s.getWorkflowName(),
+                pipelineBusiness.getPipelineIdentifier(s.getApplicationName(), s.getApplicationVersion()), 0, // timeout
+                                                                                                              // (no
+                                                                                                              // timeout
+                                                                                                              // set in
+                                                                                                              // VIP)
+                s.getStatus() == null ? null : convertVIPtoCarminStatus(s.getStatus()), null, // study identifier (not
+                                                                                              // available in VIP yet)
+                null, // error codes and mesasges (not available in VIP yet)
+                s.getStartDate().getTime(), s.getEndDate() != null ? s.getEndDate().getTime() : null, null // results
+                                                                                                           // location
+                                                                                                           // (handled
+                                                                                                           // later as a
+                                                                                                           // special
+                                                                                                           // input in
+                                                                                                           // VIP
         );
 
         if (summarize) {
-                return e;
+            return e;
         }
-        //get the current user's folder to filter file access
+        // get the current user's folder to filter file access
         String userFolder = currentUserProvider.get().getFolder();
 
         // retrieves all input data associated with this simulation
@@ -185,7 +182,8 @@ public class ExecutionBusiness {
             e.getReturnedFiles().get(key).add(value);
         }
         List<Task> tasks = simulationBusiness.getJobsList(s.getID());
-        if (tasks == null) tasks = new ArrayList<>();
+        if (tasks == null)
+            tasks = new ArrayList<>();
 
         Map<Integer, Task> latestTaskPerInvocation = new HashMap<>();
 
@@ -197,10 +195,10 @@ public class ExecutionBusiness {
                 latestTaskPerInvocation.put(invId, t);
             }
         }
-        Map<Integer, Map<String, Object>> jobsMap = new HashMap<>(); 
-        //  detailed job data including sanitized inputs and outputs
+        Map<Integer, Map<String, Object>> jobsMap = new HashMap<>();
+        // detailed job data including sanitized inputs and outputs
         for (Map.Entry<Integer, Task> entry : latestTaskPerInvocation.entrySet()) {
-            Integer invocationId = entry.getKey(); 
+            Integer invocationId = entry.getKey();
             Task t = entry.getValue();
             String jobName = t.getFileName();
 
@@ -210,13 +208,13 @@ public class ExecutionBusiness {
             List<String> jobInputs = externalPlatformBusiness.sanitizeUriList(dbInputs);
             List<String> jobOutputs = externalPlatformBusiness.sanitizeUriList(dbOutputs);
 
-            // Build the data structure 
+            // Build the data structure
             Map<String, Object> jobData = new HashMap<>();
-            
+
             jobData.put("status", t.getStatus().name());
             jobData.put("exitCode", t.getExitCode());
             jobData.put("exitMessage", t.getExitMessage());
-            jobData.put("inputs", jobInputs);   
+            jobData.put("inputs", jobInputs);
             jobData.put("outputs", jobOutputs);
             jobsMap.put(invocationId, jobData);
         }
@@ -226,14 +224,12 @@ public class ExecutionBusiness {
     }
 
     private boolean isSimulationAnExample(Workflow workflow) {
-        return workflow.getTags() != null &&
-                workflow.getTags().contains(ApplicationConstants.WORKKFLOW_EXAMPLE_TAG);
+        return workflow.getTags() != null && workflow.getTags().contains(ApplicationConstants.WORKKFLOW_EXAMPLE_TAG);
     }
 
     public List<Execution> listExecutions(int maxReturned) throws VipException {
-        List<Workflow> workflows =
-                listWorkflowsBusiness.refreshRunningWorkflows(
-                        listWorkflowsBusiness.getCurrentUserWorkflows(null));
+        List<Workflow> workflows = listWorkflowsBusiness
+                .refreshRunningWorkflows(listWorkflowsBusiness.getCurrentUserWorkflows(null));
         logger.debug("Found {} simulations", workflows.size());
         ArrayList<Execution> executions = new ArrayList<>();
         int count = 0;
@@ -261,9 +257,8 @@ public class ExecutionBusiness {
     }
 
     public int countExecutions() throws VipException {
-        List<Workflow> workflows =
-                listWorkflowsBusiness.refreshRunningWorkflows(
-                        listWorkflowsBusiness.getCurrentUserWorkflows(null));
+        List<Workflow> workflows = listWorkflowsBusiness
+                .refreshRunningWorkflows(listWorkflowsBusiness.getCurrentUserWorkflows(null));
         logger.debug("Counting executions, found {} simulations.", workflows.size());
         int count = 0;
         for (Workflow s : workflows) {
@@ -277,13 +272,11 @@ public class ExecutionBusiness {
 
     public void updateExecution(Execution execution) throws VipException {
         if (execution.getTimeout() > 0) {
-            logger.error("Unsupported change of execution timeout {}",
-                    execution.getIdentifier());
+            logger.error("Unsupported change of execution timeout {}", execution.getIdentifier());
             throw new VipException("Update of execution timeout is not supported.");
         }
         checkInputExecNameIsValid(execution.getName());
-        logger.info("updating execution " + execution.getIdentifier()
-                + " name to " + execution.getName());
+        logger.info("updating execution " + execution.getIdentifier() + " name to " + execution.getName());
         workflowBusiness.updateDescription(execution.getIdentifier(), execution.getName());
     }
 
@@ -295,20 +288,20 @@ public class ExecutionBusiness {
             Map<String, WorkflowInput> inputsMap = new HashMap<>();
             for (Entry<String, Object> restInput : inputValuesMap.entrySet()) {
                 if (isInputMapList && restInput.getValue() instanceof List) {
-                    logger.error("Parameter '{}' contains a list, it should only have a single value when providing a list of input maps.", restInput.getKey());
-                    throw new VipException(
-                        "Parameter '" + restInput.getKey() + "' contains a list, it should only have a single value when providing a list of input maps.");
+                    logger.error(
+                            "Parameter '{}' contains a list, it should only have a single value when providing a list of input maps.",
+                            restInput.getKey());
+                    throw new VipException("Parameter '" + restInput.getKey()
+                            + "' contains a list, it should only have a single value when providing a list of input maps.");
                 }
 
-                inputsMap.put(
-                        restInput.getKey(),
-                        handleRestParameter(restInput.getKey(), restInput.getValue()));
+                inputsMap.put(restInput.getKey(), handleRestParameter(restInput.getKey(), restInput.getValue()));
             }
 
-            // We handle resultsLocation the same as others restInputs, since it can either be a String or a List<String>
+            // We handle resultsLocation the same as others restInputs, since it can either be a String or a
+            // List<String>
             if (resultsLocation != null) {
-                inputsMap.put(
-                        CoreConstants.RESULTS_DIRECTORY_PARAM_NAME,
+                inputsMap.put(CoreConstants.RESULTS_DIRECTORY_PARAM_NAME,
                         handleRestParameter(CoreConstants.RESULTS_DIRECTORY_PARAM_NAME, resultsLocation));
             }
 
@@ -316,13 +309,11 @@ public class ExecutionBusiness {
         }
 
         checkInputExecNameIsValid(execution.getName());
-        return initExecution(
-            execution.getPipelineIdentifier(), inputsMapsList, execution.getTimeout(),
-            execution.getName(), execution.getStudyIdentifier());
+        return initExecution(execution.getPipelineIdentifier(), inputsMapsList, execution.getTimeout(),
+                execution.getName(), execution.getStudyIdentifier());
     }
 
-    private WorkflowInput handleRestParameter(String parameterName, Object restParameterValue)
-            throws VipException {
+    private WorkflowInput handleRestParameter(String parameterName, Object restParameterValue) throws VipException {
         List<String> workflowInputList = new ArrayList<>();
         if (restParameterValue instanceof List valueAsList) {
             for (Object singleElement : valueAsList) {
@@ -337,11 +328,8 @@ public class ExecutionBusiness {
         return WorkflowInput.ofList(workflowInputList);
     }
 
-    private String initExecution(String pipelineId,
-                                 List<Map<String, WorkflowInput>> inputMapsList,
-                                 Integer timeoutInSeconds,
-                                 String executionName,
-                                 String studyId) throws VipException {
+    private String initExecution(String pipelineId, List<Map<String, WorkflowInput>> inputMapsList,
+            Integer timeoutInSeconds, String executionName, String studyId) throws VipException {
         // studyId and timeout not implemented yet.
         if (studyId != null) {
             logger.warn("Study identifier ({}) was ignored.", studyId);
@@ -360,8 +348,7 @@ public class ExecutionBusiness {
             }
 
             List<Map<String, WorkflowInput>> mapsWithoutKey = inputMapsList.stream()
-                    .filter(inputMap -> !inputMap.containsKey(pp.getName()))
-                    .toList();
+                    .filter(inputMap -> !inputMap.containsKey(pp.getName())).toList();
 
             // ok if input is present
             if (mapsWithoutKey.isEmpty()) {
@@ -387,10 +374,7 @@ public class ExecutionBusiness {
         String applicationName = pipelineBusiness.getApplicationName(pipelineId);
         String applicationVersion = pipelineBusiness.getApplicationVersion(pipelineId);
 
-        CarminWorkflow carminWorkflow = new CarminWorkflow(
-                executionName,
-                applicationName,
-                applicationVersion);
+        CarminWorkflow carminWorkflow = new CarminWorkflow(executionName, applicationName, applicationVersion);
         carminWorkflow.setInputsMapsList(inputMapsList);
 
         // Launch the workflow
@@ -399,18 +383,19 @@ public class ExecutionBusiness {
 
     private void checkInputIsValid(String inputName, String inputValue) throws VipException {
         String validChars = INPUT_VALID_CHARS + CarminProperties.ADDITIONNAL_INPUT_VALID_CHARS;
-        if( ! inputValue.matches("[" + validChars + "]+")) {
-            logger.error("Input {} is not valid. Value : {}, Authorized characters are {}",
-                    inputName, inputValue, validChars);
+        if (!inputValue.matches("[" + validChars + "]+")) {
+            logger.error("Input {} is not valid. Value : {}, Authorized characters are {}", inputName, inputValue,
+                    validChars);
             throw new VipException(DefaultError.BAD_INPUT_FIELD, inputName, "Authorized characters are " + validChars);
         }
     }
 
     private void checkInputExecNameIsValid(String input) throws VipException {
-        if( ! input.matches("[" + ApplicationConstants.EXEC_NAME_VALID_CHARS + "]+")) {
-            logger.error("Execution name {} is not valid. Authorized characters are {}",
-                    input, ApplicationConstants.EXEC_NAME_VALID_CHARS);
-            throw new VipException(ApiError.INVALID_EXECUTION_NAME, "Authorized characters are " + ApplicationConstants.EXEC_NAME_VALID_CHARS);
+        if (!input.matches("[" + ApplicationConstants.EXEC_NAME_VALID_CHARS + "]+")) {
+            logger.error("Execution name {} is not valid. Authorized characters are {}", input,
+                    ApplicationConstants.EXEC_NAME_VALID_CHARS);
+            throw new VipException(ApiError.INVALID_EXECUTION_NAME,
+                    "Authorized characters are " + ApplicationConstants.EXEC_NAME_VALID_CHARS);
         }
     }
 
@@ -432,13 +417,11 @@ public class ExecutionBusiness {
         workflowBusiness.clean(executionId, currentUserProvider.get().getEmail(), deleteFiles);
     }
 
-    public List<PathProperties> getExecutionResultsPaths(String executionId)
-            throws VipException {
+    public List<PathProperties> getExecutionResultsPaths(String executionId) throws VipException {
 
         List<PathProperties> pathResults = new ArrayList<>();
         List<InOutData> outputs;
-        outputs = workflowBusiness.getOutputData(
-                executionId, currentUserProvider.get().getFolder());
+        outputs = workflowBusiness.getOutputData(executionId, currentUserProvider.get().getFolder());
         for (InOutData output : outputs) {
             String outputPath = output.getPath();
             pathResults.add(dataApiBusiness.getFilePathProperties(outputPath));
@@ -449,19 +432,19 @@ public class ExecutionBusiness {
     private ExecutionStatus convertVIPtoCarminStatus(WorkflowStatus s) {
 
         switch (s) {
-            case Running:
+            case Running :
                 return ExecutionStatus.RUNNING;
-            case Completed:
+            case Completed :
                 return ExecutionStatus.FINISHED;
-            case Failed:
+            case Failed :
                 return ExecutionStatus.EXECUTION_FAILED;
-            case Killed:
+            case Killed :
                 return ExecutionStatus.KILLED;
-            case Queued:
+            case Queued :
                 return ExecutionStatus.READY;
-            case Cleaned:
-            case Unknown:
-            default:
+            case Cleaned :
+            case Unknown :
+            default :
                 return ExecutionStatus.UNKNOWN;
         }
     }

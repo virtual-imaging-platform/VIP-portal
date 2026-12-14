@@ -64,9 +64,9 @@ public class ResourceLayout extends VLayout {
         addButton.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                ManageResourcesTab resourceTab = (ManageResourcesTab) Layout.getInstance().
-                        getTab(ApplicationConstants.TAB_MANAGE_RESOURCE);
-                        resourceTab.setResource(null, false, null, null, null, null);
+                ManageResourcesTab resourceTab = (ManageResourcesTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.TAB_MANAGE_RESOURCE);
+                resourceTab.setResource(null, false, null, null, null, null);
             }
         });
         toolstrip.addMember(addButton);
@@ -109,15 +109,15 @@ public class ResourceLayout extends VLayout {
                         @Override
                         public void onClick(ClickEvent event) {
                             final String name = rollOverRecord.getAttribute("name");
-                            SC.ask("Do you really want to remove this resource \""
-                                    + name + "\"?", new BooleanCallback() {
-                                @Override
-                                public void execute(Boolean value) {
-                                    if (value) {
-                                        remove(name);
-                                    }
-                                }
-                            });
+                            SC.ask("Do you really want to remove this resource \"" + name + "\"?",
+                                    new BooleanCallback() {
+                                        @Override
+                                        public void execute(Boolean value) {
+                                            if (value) {
+                                                remove(name);
+                                            }
+                                        }
+                                    });
                         }
                     });
                     rollOverCanvas.addMember(loadImg);
@@ -133,13 +133,9 @@ public class ResourceLayout extends VLayout {
         grid.setShowEmptyMessage(true);
         grid.setShowRowNumbers(true);
         grid.setEmptyMessage("<br>No data available.");
-        grid.setFields(
-                new ListGridField("name", "Name"),
-                new ListGridField("status", "Active"),
-                new ListGridField("type", "Type"),
-                new ListGridField("configuration", "Configuration Folder"),
-                new ListGridField("engines", "Engines"),
-                new ListGridField("groupsLabel", "Groups Resources"));
+        grid.setFields(new ListGridField("name", "Name"), new ListGridField("status", "Active"),
+                new ListGridField("type", "Type"), new ListGridField("configuration", "Configuration Folder"),
+                new ListGridField("engines", "Engines"), new ListGridField("groupsLabel", "Groups Resources"));
         grid.setSortField("name");
         grid.setSortDirection(SortDirection.ASCENDING);
         grid.addCellDoubleClickHandler(new CellDoubleClickHandler() {
@@ -195,21 +191,16 @@ public class ResourceLayout extends VLayout {
     }
 
     private void edit(ListGridRecord record) {
-        ManageResourcesTab appsTab = (ManageResourcesTab) Layout.getInstance().getTab(ApplicationConstants.TAB_MANAGE_RESOURCE);
+        ManageResourcesTab appsTab = (ManageResourcesTab) Layout.getInstance()
+                .getTab(ApplicationConstants.TAB_MANAGE_RESOURCE);
         List<String> keys = Arrays.asList(record.getAttributeAsStringArray("groupsLabel"));
         List<String> values = Arrays.asList(record.getAttributeAsStringArray("groups"));
 
-        Map<String, String> groups = IntStream.range(0, Math.min(keys.size(), values.size()))
-            .boxed()
-            .collect(Collectors.toMap(keys::get, values::get));
+        Map<String, String> groups = IntStream.range(0, Math.min(keys.size(), values.size())).boxed()
+                .collect(Collectors.toMap(keys::get, values::get));
 
-        appsTab.setResource(
-            record.getAttribute("name"), 
-            record.getAttributeAsBoolean("status"), 
-            record.getAttribute("type"), 
-            record.getAttribute("configuration"),
-            record.getAttributeAsStringArray("engines"),
-            groups
-        );
+        appsTab.setResource(record.getAttribute("name"), record.getAttributeAsBoolean("status"),
+                record.getAttribute("type"), record.getAttribute("configuration"),
+                record.getAttributeAsStringArray("engines"), groups);
     }
 }

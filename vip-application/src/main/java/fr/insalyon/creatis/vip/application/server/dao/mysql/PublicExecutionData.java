@@ -3,19 +3,18 @@ package fr.insalyon.creatis.vip.application.server.dao.mysql;
 import fr.insalyon.creatis.vip.application.models.PublicExecution;
 import fr.insalyon.creatis.vip.application.server.dao.PublicExecutionDAO;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.sql.DataSource;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 @Repository
 @Transactional
@@ -50,9 +49,9 @@ public class PublicExecutionData extends JdbcDaoSupport implements PublicExecuti
 
     @Override
     public void add(PublicExecution publicExecution) throws DAOException {
-        String query =  "INSERT INTO VIPPublicExecutions(experience_name, workflows_ids, "
-        +               "applications_names, applications_versions, status, author, output_ids, comments, doi) "
-        +               "values (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String query = "INSERT INTO VIPPublicExecutions(experience_name, workflows_ids, "
+                + "applications_names, applications_versions, status, author, output_ids, comments, doi) "
+                + "values (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, publicExecution.getExperienceName());
@@ -68,8 +67,10 @@ public class PublicExecutionData extends JdbcDaoSupport implements PublicExecuti
 
         } catch (SQLException ex) {
             if (ex.getMessage().contains("Duplicate entry")) {
-                logger.error("Error creating public execution {} : it already exists", publicExecution.getExperienceName());
-                throw new DAOException("Error creating public execution " + publicExecution.getExperienceName() + " : it already exists", ex);
+                logger.error("Error creating public execution {} : it already exists",
+                        publicExecution.getExperienceName());
+                throw new DAOException("Error creating public execution " + publicExecution.getExperienceName()
+                        + " : it already exists", ex);
             } else {
                 logger.error("Error adding public execution {}", publicExecution.getExperienceName(), ex);
                 throw new DAOException(ex);
@@ -80,9 +81,9 @@ public class PublicExecutionData extends JdbcDaoSupport implements PublicExecuti
 
     @Override
     public void update(String experienceName, PublicExecution publicExecution) throws DAOException {
-        String query =  "UPDATE VIPPublicExecutions SET workflows_ids = ?, applications_names = ?, "
-        +               "applications_versions = ?, status = ?, author = ?, output_ids = ?, comments = ?, doi = ? "
-        +               "WHERE experience_name = ?";
+        String query = "UPDATE VIPPublicExecutions SET workflows_ids = ?, applications_names = ?, "
+                + "applications_versions = ?, status = ?, author = ?, output_ids = ?, comments = ?, doi = ? "
+                + "WHERE experience_name = ?";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, String.join(PublicExecution.SEPARATOR, publicExecution.getWorkflowsIds()));
@@ -141,15 +142,9 @@ public class PublicExecutionData extends JdbcDaoSupport implements PublicExecuti
     }
 
     private PublicExecution fromRs(ResultSet set) throws SQLException {
-        return new PublicExecution(
-            set.getString("experience_name"),
-            set.getString("workflows_ids"),
-            set.getString("applications_names"),
-            set.getString("applications_versions"),
-            PublicExecution.PublicExecutionStatus.valueOf(set.getString("status")),
-            set.getString("author"),
-            set.getString("comments"),
-            set.getString("output_ids"),
-            set.getString("doi"));
+        return new PublicExecution(set.getString("experience_name"), set.getString("workflows_ids"),
+                set.getString("applications_names"), set.getString("applications_versions"),
+                PublicExecution.PublicExecutionStatus.valueOf(set.getString("status")), set.getString("author"),
+                set.getString("comments"), set.getString("output_ids"), set.getString("doi"));
     }
 }

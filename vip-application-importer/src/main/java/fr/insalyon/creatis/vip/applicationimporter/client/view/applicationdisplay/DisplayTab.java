@@ -1,10 +1,5 @@
 package fr.insalyon.creatis.vip.applicationimporter.client.view.applicationdisplay;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.widgets.Canvas;
 import com.smartgwt.client.widgets.IButton;
@@ -13,7 +8,6 @@ import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.tab.Tab;
-
 import fr.insalyon.creatis.vip.application.client.view.boutiquesParsing.BoutiquesParser;
 import fr.insalyon.creatis.vip.application.client.view.boutiquesParsing.InvalidBoutiquesDescriptorException;
 import fr.insalyon.creatis.vip.application.models.Tag;
@@ -24,7 +18,10 @@ import fr.insalyon.creatis.vip.applicationimporter.client.view.Constants;
 import fr.insalyon.creatis.vip.core.client.view.ModalWindow;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
-
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class DisplayTab extends Tab {
 
@@ -88,18 +85,18 @@ public class DisplayTab extends Tab {
         globalLayout.addMember(hLayout2);
 
         IButton createApplicationButton;
-        createApplicationButton = WidgetUtil.getIButton("Create application", Constants.ICON_LAUNCH, new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                createApplication();
-            }
-        });
+        createApplicationButton = WidgetUtil.getIButton("Create application", Constants.ICON_LAUNCH,
+                new ClickHandler() {
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        createApplication();
+                    }
+                });
         createApplicationButton.setWidth(120);
         globalLayout.addMember(createApplicationButton);
     }
 
-    public static BoutiquesApplication parseJSON(String jsonDescriptor)
-        throws ApplicationImporterException {
+    public static BoutiquesApplication parseJSON(String jsonDescriptor) throws ApplicationImporterException {
 
         BoutiquesApplication boutiquesApplication = null;
         try {
@@ -112,9 +109,10 @@ public class DisplayTab extends Tab {
     }
 
     /**
-     * Populates the class with instance variables containing values in the JSON
-     * object, and refreshes the display.
-     * @param boutiquesTool BoutiquesApplication
+     * Populates the class with instance variables containing values in the JSON object, and refreshes the display.
+     *
+     * @param boutiquesTool
+     *            BoutiquesApplication
      */
     public void setBoutiqueTool(BoutiquesApplication boutiquesTool) {
         this.boutiquesTool = boutiquesTool;
@@ -124,8 +122,7 @@ public class DisplayTab extends Tab {
         outputsLayout.setOutputFiles(boutiquesTool.getOutputFiles());
     }
 
-    private static void verifyBoutiquesTool(BoutiquesApplication boutiquesTool)
-        throws ApplicationImporterException {
+    private static void verifyBoutiquesTool(BoutiquesApplication boutiquesTool) throws ApplicationImporterException {
 
         // VIP-specific checks on boutiques descriptor, in addition to "bosh validate".
         // These rules should be kept similar to those in VIP-python-client/vipapps.py.
@@ -155,10 +152,10 @@ public class DisplayTab extends Tab {
             Layout.getInstance().setWarningMessage(message);
         }
     }
-    
+
     // Consistency checks for the "vip:dot" custom property
-    private static void checkvipdot(BoutiquesApplication application,
-                                    List<String> warnings) throws ApplicationImporterException {
+    private static void checkvipdot(BoutiquesApplication application, List<String> warnings)
+            throws ApplicationImporterException {
         Set<String> commandLineFlags = application.getCommandLineFlag();
         Set<String> vipDotInputIds = application.getVipDotInputIds();
         Set<String> inputIds = application.getinputIds();
@@ -167,21 +164,23 @@ public class DisplayTab extends Tab {
         commonValues.retainAll(commandLineFlags);
 
         if (!commonValues.isEmpty()) {
-            warnings.add("<b>" + String.join(", ", commonValues) + "</b> appears as command-line flag input(s), it should not be included in Dot iteration. Importing it may cause functionality issues, although the application will still be imported.");
+            warnings.add("<b>" + String.join(", ", commonValues)
+                    + "</b> appears as command-line flag input(s), it should not be included in Dot iteration. Importing it may cause functionality issues, although the application will still be imported.");
         }
 
         // Check if all vipDotInputIds are in inputs
-        if ( ! inputIds.containsAll(vipDotInputIds)) {
+        if (!inputIds.containsAll(vipDotInputIds)) {
             Set<String> incorrectInputs = new HashSet<>(vipDotInputIds);
             incorrectInputs.removeAll(inputIds);
-            String errorMessage = "<b>" + String.join(", ", incorrectInputs) + "</b> appears in vipDotInputIds but not in inputs. Please ensure all ids are correct.";
+            String errorMessage = "<b>" + String.join(", ", incorrectInputs)
+                    + "</b> appears in vipDotInputIds but not in inputs. Please ensure all ids are correct.";
             throw new ApplicationImporterException(errorMessage);
         }
     }
 
     // Consistency checks for the "container-image" field
-    private static void checkContainerImage(BoutiquesApplication application,
-                                            List<String> warnings) throws ApplicationImporterException {
+    private static void checkContainerImage(BoutiquesApplication application, List<String> warnings)
+            throws ApplicationImporterException {
         String containerImage = application.getContainerImage();
         if (containerImage == null) {
             warnings.add("No container-image");
@@ -225,12 +224,9 @@ public class DisplayTab extends Tab {
             }
         };
         modal.show("Creating application...", true);
-        ApplicationImporterService.Util.getInstance().createApplication(
-            boutiquesTool,
-            vipLayout.getOverwrite(),
-            tagsLayout.getSelectedTags(boutiquesTool.getName(), boutiquesTool.getToolVersion()),
-            vipLayout.getSelectedResources(),
-            callback);
+        ApplicationImporterService.Util.getInstance().createApplication(boutiquesTool, vipLayout.getOverwrite(),
+                tagsLayout.getSelectedTags(boutiquesTool.getName(), boutiquesTool.getToolVersion()),
+                vipLayout.getSelectedResources(), callback);
     }
 
     public void loadBoutiquesTags(String jsonContent) {

@@ -73,8 +73,7 @@ public class UsersContextMenu extends Menu {
             @Override
             public void onSuccess(Void result) {
                 modal.hide();
-                ((ManageUsersTab) Layout.getInstance().
-                        getTab(CoreConstants.TAB_MANAGE_USERS)).loadUsers();
+                ((ManageUsersTab) Layout.getInstance().getTab(CoreConstants.TAB_MANAGE_USERS)).loadUsers();
             }
         };
         modal.show("Activating user '" + email + "'...", true);
@@ -83,8 +82,7 @@ public class UsersContextMenu extends Menu {
 
     private void remove() {
 
-        SC.confirm("Do you really want to remove the user \""
-                + email + "\"?", new BooleanCallback() {
+        SC.confirm("Do you really want to remove the user \"" + email + "\"?", new BooleanCallback() {
 
             @Override
             public void execute(Boolean value) {
@@ -103,8 +101,7 @@ public class UsersContextMenu extends Menu {
                         public void onSuccess(User result) {
                             modal.hide();
                             Modules.getInstance().userRemoved(result);
-                            ((ManageUsersTab) Layout.getInstance().
-                                    getTab(CoreConstants.TAB_MANAGE_USERS)).loadUsers();
+                            ((ManageUsersTab) Layout.getInstance().getTab(CoreConstants.TAB_MANAGE_USERS)).loadUsers();
                         }
                     };
                     modal.show("Deleting user '" + email + "'...", true);

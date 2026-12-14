@@ -28,21 +28,20 @@ public class TimelineParser {
     }
 
     public void addParser(TimelineParserInterface parser) {
-        
+
         parsers.add(parser);
     }
 
-    public SimulationBoxLayout parse(String id, String name, String applicationName,
-                                     String applicationVersion, String applicationClass, String user,
-                                     WorkflowStatus status, Date launchedDate) {
-        
+    public SimulationBoxLayout parse(String id, String name, String applicationName, String applicationVersion,
+            String applicationClass, String user, WorkflowStatus status, Date launchedDate) {
+
         for (TimelineParserInterface parser : parsers) {
             if (parser.parse(applicationName)) {
-                return parser.getLayout(id, name, applicationName, applicationVersion, 
-                        applicationClass, user, status, launchedDate);
+                return parser.getLayout(id, name, applicationName, applicationVersion, applicationClass, user, status,
+                        launchedDate);
             }
         }
-        return new SimulationBoxLayout(id, name, applicationName, applicationVersion, 
-                applicationClass, user, status, launchedDate);
+        return new SimulationBoxLayout(id, name, applicationName, applicationVersion, applicationClass, user, status,
+                launchedDate);
     }
 }

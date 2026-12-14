@@ -11,9 +11,8 @@ public class JobRecord extends ListGridRecord {
     public JobRecord() {
     }
 
-    public JobRecord(String jobID, String status, String command, String fileName,
-            int exitCode, String siteName, String nodeName, String[] parameters,
-            int minorStatus) {
+    public JobRecord(String jobID, String status, String command, String fileName, int exitCode, String siteName,
+            String nodeName, String[] parameters, int minorStatus) {
 
         setAttribute("jobID", jobID);
         setAttribute("status", status);
@@ -72,49 +71,49 @@ public class JobRecord extends ListGridRecord {
     private void setMinorStatus(String status, int exitCode, int minorStatus) {
         if (status.equals("COMPLETED") || status.equals("ERROR")) {
             switch (exitCode) {
-                case -1:
+                case -1 :
                     setAttribute("minorStatus", "Retrieving Status");
                     break;
-                case 0:
+                case 0 :
                     setAttribute("minorStatus", "Execution Completed");
                     break;
-                case 1:
+                case 1 :
                     setAttribute("minorStatus", "Inputs Download Failed");
                     break;
-                case 2:
+                case 2 :
                     setAttribute("minorStatus", "Outputs Upload Failed");
                     break;
-                case 6:
+                case 6 :
                     setAttribute("minorStatus", "Application Execution Failed");
                     break;
-                case 7:
+                case 7 :
                     setAttribute("minorStatus", "Directories Creation Failed");
                     break;
-                default:
+                default :
                     setAttribute("minorStatus", "");
             }
 
         } else {
             switch (minorStatus) {
-                case 1:
+                case 1 :
                     setAttribute("minorStatus", "Job Set Up");
                     break;
-                case 2:
+                case 2 :
                     setAttribute("minorStatus", "Downloading Background Script");
                     break;
-                case 3:
+                case 3 :
                     setAttribute("minorStatus", "Downloading Inputs");
                     break;
-                case 4:
+                case 4 :
                     setAttribute("minorStatus", "Application Execution");
                     break;
-                case 5:
+                case 5 :
                     setAttribute("minorStatus", "Uploading Results");
                     break;
-                case 6:
+                case 6 :
                     setAttribute("minorStatus", "Finishing");
                     break;
-                default:
+                default :
                     setAttribute("minorStatus", "");
             }
         }

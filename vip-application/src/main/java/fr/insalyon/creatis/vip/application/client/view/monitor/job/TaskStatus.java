@@ -6,30 +6,19 @@ package fr.insalyon.creatis.vip.application.client.view.monitor.job;
  */
 public enum TaskStatus {
 
-    SUCCESSFULLY_SUBMITTED("#CC9933", "Submitted"),
-    QUEUED("#DBA400", "Queued"),
-    RUNNING("#8CC653", "Running"),
-    COMPLETED("#287fd6", "Completed"),
-    DELETED("#FF8575", "Deleted"),
-    DELETED_REPLICA("#287fd6", "Deleted (Replica)"),
-    CANCELLED("#FF8575", "Cancelled"),
-    CANCELLED_REPLICA("#287fd6", "Cancelled (Replica)"),
-    ERROR_FINISHING("#d64949", "Failed"), // not yet in gasw
+    SUCCESSFULLY_SUBMITTED("#CC9933", "Submitted"), QUEUED("#DBA400", "Queued"), RUNNING("#8CC653",
+            "Running"), COMPLETED("#287fd6", "Completed"), DELETED("#FF8575", "Deleted"), DELETED_REPLICA("#287fd6",
+                    "Deleted (Replica)"), CANCELLED("#FF8575", "Cancelled"), CANCELLED_REPLICA("#287fd6",
+                            "Cancelled (Replica)"), ERROR_FINISHING("#d64949", "Failed"), // not yet in gasw
     ERROR_RESUBMITTING("#d64949", "Failed"), // not yet in gasw
-    ERROR("#d64949", "Failed"),
-    STALLED("#1A767F", "Stalled"),
-    STALLED_FINISHING("#1A767F", "Stalled"), // not yet in gasw
+    ERROR("#d64949", "Failed"), STALLED("#1A767F", "Stalled"), STALLED_FINISHING("#1A767F", "Stalled"), // not yet in
+                                                                                                        // gasw
     STALLED_RESUBMITTING("#1A767F", "Stalled"), // not yet in gasw
-    REPLICATE("#8CC653", "Replicate"),
-    REPLICATING("#8CC653", "Replicating"), // not yet in gasw
+    REPLICATE("#8CC653", "Replicate"), REPLICATING("#8CC653", "Replicating"), // not yet in gasw
     REPLICATED("#8CC653", "Replicated"), // not yet in gasw
-    KILL("#8CC653", "Kill"),
-    KILL_REPLICA("#8CC653", "Kill"),
-    RESCHEDULE("#8CC653", "Reschedule"),
-    ERROR_HELD("#9CAB4C", "Held"),
-    STALLED_HELD("#9CAB4C", "Held"),
-    UNHOLD_ERROR("#9CAB4C", "Unhold"),
-    UNHOLD_STALLED("#9CAB4C", "Unhold");
+    KILL("#8CC653", "Kill"), KILL_REPLICA("#8CC653", "Kill"), RESCHEDULE("#8CC653", "Reschedule"), ERROR_HELD("#9CAB4C",
+            "Held"), STALLED_HELD("#9CAB4C",
+                    "Held"), UNHOLD_ERROR("#9CAB4C", "Unhold"), UNHOLD_STALLED("#9CAB4C", "Unhold");
     //
     private String color;
     private String description;
@@ -55,14 +44,8 @@ public enum TaskStatus {
      */
     public boolean isRunningState() {
 
-        if (this == SUCCESSFULLY_SUBMITTED
-                || this == QUEUED
-                || this == RUNNING
-                || this == REPLICATE
-                || this == REPLICATED
-                || this == REPLICATING
-                || this == KILL
-                || this == KILL_REPLICA
+        if (this == SUCCESSFULLY_SUBMITTED || this == QUEUED || this == RUNNING || this == REPLICATE
+                || this == REPLICATED || this == REPLICATING || this == KILL || this == KILL_REPLICA
                 || this == RESCHEDULE) {
             return true;
         }
@@ -76,8 +59,7 @@ public enum TaskStatus {
      */
     public boolean isCompletedStateWithOutputs() {
 
-        if (this == COMPLETED
-                || this == ERROR) {
+        if (this == COMPLETED || this == ERROR) {
             return true;
         }
         return false;

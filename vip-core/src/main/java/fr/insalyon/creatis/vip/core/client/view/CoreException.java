@@ -4,7 +4,8 @@ import fr.insalyon.creatis.vip.core.client.VipException;
 
 public class CoreException extends VipException {
 
-    public CoreException() { }
+    public CoreException() {
+    }
 
     public CoreException(String message, Throwable cause) {
         super(message, cause);

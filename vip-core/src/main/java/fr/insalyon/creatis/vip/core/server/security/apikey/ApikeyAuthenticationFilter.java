@@ -1,21 +1,20 @@
 package fr.insalyon.creatis.vip.core.server.security.apikey;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.util.Assert;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
 
 /**
  * Created by abonnet on 10/6/16.
@@ -30,9 +29,7 @@ public class ApikeyAuthenticationFilter extends OncePerRequestFilter {
     private final AuthenticationEntryPoint authenticationEntryPoint;
     private final AuthenticationProvider authenticationProvider;
 
-    public ApikeyAuthenticationFilter(
-            String apikeyHeader,
-            AuthenticationEntryPoint authenticationEntryPoint,
+    public ApikeyAuthenticationFilter(String apikeyHeader, AuthenticationEntryPoint authenticationEntryPoint,
             AuthenticationProvider authenticationProvider) {
         this.apikeyHeader = apikeyHeader;
         this.authenticationEntryPoint = authenticationEntryPoint;
@@ -41,22 +38,18 @@ public class ApikeyAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     public void afterPropertiesSet() {
-        Assert.notNull(this.authenticationProvider,
-                "An AuthenticationProvider is required");
+        Assert.notNull(this.authenticationProvider, "An AuthenticationProvider is required");
 
-        Assert.notNull(this.authenticationEntryPoint,
-                "An AuthenticationEntryPoint is required");
+        Assert.notNull(this.authenticationEntryPoint, "An AuthenticationEntryPoint is required");
     }
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         String apikey = request.getHeader(apikeyHeader);
 
         if (apikey == null) {
-            logger.debug("no apikey header " + apikeyHeader +" found.");
+            logger.debug("no apikey header " + apikeyHeader + " found.");
             filterChain.doFilter(request, response);
             return;
         }
@@ -71,26 +64,24 @@ public class ApikeyAuthenticationFilter extends OncePerRequestFilter {
 
             SecurityContextHolder.getContext().setAuthentication(authResult);
 
-        }
-        catch (AuthenticationException failed) {
+        } catch (AuthenticationException failed) {
             SecurityContextHolder.clearContext();
 
             // if credentials are wrong, stop the chain and return an auth error
             logger.debug("Authentication request failed", failed);
             this.authenticationEntryPoint.commence(request, response, failed);
-            // must return, because authenticationEntryPoint generates a response, and nothing must be written afterwards
+            // must return, because authenticationEntryPoint generates a response, and nothing must be written
+            // afterwards
             return;
-        }
-        catch (Exception failed) {
+        } catch (Exception failed) {
             SecurityContextHolder.clearContext();
 
             // if there is a runtime exception, we catch it to have a nice json error
             logger.error("Unexpected error while authenticating ", failed);
-            this.authenticationEntryPoint.commence(
-                    request,
-                    response,
+            this.authenticationEntryPoint.commence(request, response,
                     new AuthenticationServiceException("Internal Authentication error"));
-            // must return, because authenticationEntryPoint generates a response, and nothing must be written afterwards
+            // must return, because authenticationEntryPoint generates a response, and nothing must be written
+            // afterwards
             return;
         }
 

@@ -4,19 +4,18 @@ import fr.insalyon.creatis.vip.application.models.Engine;
 import fr.insalyon.creatis.vip.application.models.Resource;
 import fr.insalyon.creatis.vip.application.server.dao.EngineDAO;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.sql.DataSource;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 @Repository
 @Transactional
@@ -40,7 +39,8 @@ public class EngineData extends JdbcDaoSupport implements EngineDAO {
             ps.executeUpdate();
 
         } catch (SQLException ex) {
-            if (ex.getMessage().contains("Unique index or primary key violation") || ex.getMessage().contains("Duplicate entry ")) {
+            if (ex.getMessage().contains("Unique index or primary key violation")
+                    || ex.getMessage().contains("Duplicate entry ")) {
                 logger.error("An engine named \"{}\" already exists.", engine.getName());
                 throw new DAOException("An engine named \"" + engine.getName() + "\" already exists.");
             } else {
@@ -75,7 +75,8 @@ public class EngineData extends JdbcDaoSupport implements EngineDAO {
             ps.executeUpdate();
 
         } catch (SQLException ex) {
-            if (ex.getMessage().contains("Unique index or primary key violation") || ex.getMessage().contains("Duplicate entry ")) {
+            if (ex.getMessage().contains("Unique index or primary key violation")
+                    || ex.getMessage().contains("Duplicate entry ")) {
                 logger.error("There is no engine registered with the name {}", name);
                 throw new DAOException("There is no engine registered with the name : " + name);
             } else {
@@ -106,9 +107,8 @@ public class EngineData extends JdbcDaoSupport implements EngineDAO {
 
     @Override
     public List<Engine> getByResource(Resource resource) throws DAOException {
-        String query =  "SELECT * FROM VIPEngines e "
-        +               "JOIN VIPResourcesEngines re ON e.name = re.enginename "
-        +               "WHERE re.resourcename = ?";
+        String query = "SELECT * FROM VIPEngines e " + "JOIN VIPResourcesEngines re ON e.name = re.enginename "
+                + "WHERE re.resourcename = ?";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, resource.getName());
@@ -124,6 +124,6 @@ public class EngineData extends JdbcDaoSupport implements EngineDAO {
         } catch (SQLException ex) {
             logger.error("Error getting engines by resource {}", resource.getName(), ex);
             throw new DAOException(ex);
-        }  
+        }
     }
 }

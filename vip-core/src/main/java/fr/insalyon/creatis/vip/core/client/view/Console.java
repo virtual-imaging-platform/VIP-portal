@@ -1,7 +1,7 @@
 package fr.insalyon.creatis.vip.core.client.view;
 
-import jsinterop.annotations.JsType;
 import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
 
 @JsType(isNative = true, name = "console", namespace = JsPackage.GLOBAL)
 public class Console {

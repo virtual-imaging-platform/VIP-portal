@@ -1,12 +1,5 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.sql.Timestamp;
-import java.util.*;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.grida.client.GRIDAClient;
 import fr.insalyon.creatis.grida.client.GRIDAClientException;
 import fr.insalyon.creatis.vip.core.client.DefaultError;
@@ -20,6 +13,12 @@ import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
 import fr.insalyon.creatis.vip.core.server.dao.UsersGroupsDAO;
 import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPExternalSafe;
+import java.sql.Timestamp;
+import java.util.*;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class AuthenticationBusiness extends CommonBusiness {
@@ -36,8 +35,8 @@ public class AuthenticationBusiness extends CommonBusiness {
 
     @Autowired
     public AuthenticationBusiness(UserDAO userDAO, EmailBusiness emailBusiness, Server server, GRIDAClient gridaClient,
-                                   UsersGroupsDAO usersGroupsDAO, UserBusiness userBusiness, GroupBusiness groupBusiness,
-                                   EmailTemplateUtils emailTemplateUtils, PasswordBusiness passwordBusiness) {
+            UsersGroupsDAO usersGroupsDAO, UserBusiness userBusiness, GroupBusiness groupBusiness,
+            EmailTemplateUtils emailTemplateUtils, PasswordBusiness passwordBusiness) {
         this.userDAO = userDAO;
         this.emailBusiness = emailBusiness;
         this.server = server;
@@ -55,12 +54,11 @@ public class AuthenticationBusiness extends CommonBusiness {
     }
 
     @VIPExternalSafe
-    public User signup(User user, String comments, boolean automaticCreation)
-            throws VipException {
-        logger.info("Starting signup flow for email='{}' (automaticCreation={})",
-                user != null ? user.getEmail() : null, automaticCreation);
+    public User signup(User user, String comments, boolean automaticCreation) throws VipException {
+        logger.info("Starting signup flow for email='{}' (automaticCreation={})", user != null ? user.getEmail() : null,
+                automaticCreation);
         // should be unauthentified or admin (related to internal methods with asAdminContext)
-        if (getUser() != null && ! getUserLevel().equals(UserLevel.Administrator)) {
+        if (getUser() != null && !getUserLevel().equals(UserLevel.Administrator)) {
             throw new VipException(DefaultError.UNAUTHENTICATED_ONLY);
         }
         userBusiness.assertPublicNonAutoGroups(user.getGroups());
@@ -88,8 +86,8 @@ public class AuthenticationBusiness extends CommonBusiness {
                 user.setPassword(passwordBusiness.hash(user.getPassword()));
             }
             // normalise user folder : replace accents and non ascii characters by _
-            String folder = CoreUtil.getCleanStringAlnum(user.getFirstName().toLowerCase() + "_"
-                    + user.getLastName().toLowerCase(), "_");
+            String folder = CoreUtil.getCleanStringAlnum(
+                    user.getFirstName().toLowerCase() + "_" + user.getLastName().toLowerCase(), "_");
 
             while (gridaClient.exist(server.getDataManagerUsersHome() + "/" + folder)) {
                 folder += "_" + new Random().nextInt(10000);
@@ -108,23 +106,24 @@ public class AuthenticationBusiness extends CommonBusiness {
             }
             String groupsString = user.getGroups().stream().map(Group::getName).collect(Collectors.joining(","));
 
-            logger.info("Signup persistence succeeded for email='{}' with generatedId='{}'",
-                    user.getEmail(), user.getId());
+            logger.info("Signup persistence succeeded for email='{}' with generatedId='{}'", user.getEmail(),
+                    user.getId());
 
             if (!automaticCreation) {
                 String emailContent = emailTemplateUtils.registrationUserEmail(user);
                 logger.info("Sending confirmation email to '{}'.", user.getEmail());
-                emailBusiness.sendEmail("VIP account details", emailContent,
-                        new String[] { user.getEmail() }, true, user.getEmail());
+                emailBusiness.sendEmail("VIP account details", emailContent, new String[]{user.getEmail()}, true,
+                        user.getEmail());
 
                 String adminsEmailContents = emailTemplateUtils.registrationAdminEmail(user, groupsString, comments);
-                emailBusiness.sendEmailToAdmins("[VIP Admin] Account Requested", adminsEmailContents,
-                        true, user.getEmail());
+                emailBusiness.sendEmailToAdmins("[VIP Admin] Account Requested", adminsEmailContents, true,
+                        user.getEmail());
             } else {
-                String adminsEmailContents = emailTemplateUtils.registrationAdminEmailAutomatic(user, groupsString, comments);
+                String adminsEmailContents = emailTemplateUtils.registrationAdminEmailAutomatic(user, groupsString,
+                        comments);
 
-                emailBusiness.sendEmailToAdmins("[VIP Admin] Automatic Account Creation", adminsEmailContents,
-                        false, user.getEmail());
+                emailBusiness.sendEmailToAdmins("[VIP Admin] Automatic Account Creation", adminsEmailContents, false,
+                        user.getEmail());
             }
 
             logger.info("Signup flow completed for email='{}'", user.getEmail());
@@ -194,13 +193,11 @@ public class AuthenticationBusiness extends CommonBusiness {
         return signin(email, password, true);
     }
 
-    public User signinWithoutResetingSession(String email, String password)
-            throws VipException {
+    public User signinWithoutResetingSession(String email, String password) throws VipException {
         return signin(email, password, false);
     }
 
-    private User signin(String email, String password, boolean resetSession)
-            throws VipException {
+    private User signin(String email, String password, boolean resetSession) throws VipException {
 
         try {
             if (passwordBusiness.authenticate(email, password)) {
@@ -246,8 +243,7 @@ public class AuthenticationBusiness extends CommonBusiness {
                 userDAO.resetNFailedAuthentications(email);
                 User user = userBusiness.getUserWithSession(email);
 
-                gridaClient.createFolder(server.getDataManagerUsersHome(),
-                        user.getFolder());
+                gridaClient.createFolder(server.getDataManagerUsersHome(), user.getFolder());
 
                 return user;
 
@@ -268,8 +264,7 @@ public class AuthenticationBusiness extends CommonBusiness {
         }
     }
 
-    public User getOrCreateUser(String email, String institution)
-            throws VipException {
+    public User getOrCreateUser(String email, String institution) throws VipException {
 
         emailBusiness.verifyEmail(email);
 
@@ -277,7 +272,7 @@ public class AuthenticationBusiness extends CommonBusiness {
         try {
             user = userBusiness.getUserWithSession(email);
         } catch (DAOException ex) {
-            //User doesn't exist: let's create an account
+            // User doesn't exist: let's create an account
             String name = email.substring(0, email.indexOf('@'));
             String firstName = name, lastName = name;
 
@@ -295,7 +290,7 @@ public class AuthenticationBusiness extends CommonBusiness {
                 signup(user, "Generated automatically", true);
             } catch (VipException ex2) {
                 if (ex2.getMessage().contains("existing")) {
-                    //try with a different last name
+                    // try with a different last name
                     lastName += "_" + System.currentTimeMillis();
                     user = userBusiness.getNewUser(email, firstName, lastName, institution);
                     signup(user, "Generated automatically", true);

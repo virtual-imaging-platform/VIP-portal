@@ -18,11 +18,10 @@ public class GateLabTimelineParser implements TimelineParserInterface {
     }
 
     @Override
-    public SimulationBoxLayout getLayout(String id, String name, String applicationName,
-                                         String applicationVersion, String applicationClass, String user,
-                                         WorkflowStatus status, Date launchedDate) {
+    public SimulationBoxLayout getLayout(String id, String name, String applicationName, String applicationVersion,
+            String applicationClass, String user, WorkflowStatus status, Date launchedDate) {
 
-        return new GateLabSimulationBoxLayout(id, name, applicationName, 
-                applicationVersion, applicationClass, user, status, launchedDate);
+        return new GateLabSimulationBoxLayout(id, name, applicationName, applicationVersion, applicationClass, user,
+                status, launchedDate);
     }
 }

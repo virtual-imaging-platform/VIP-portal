@@ -131,11 +131,8 @@ public class GeneralBarChart extends AbstractChart {
         chartLayout.addMember(plot);
         chartLayout.addMember(getRowDataImg());
 
-        grid.setData(new PropertyRecord[]{
-            new PropertyRecord("Min (s)", min + ""),
-            new PropertyRecord("Max (s)", max + ""),
-            new PropertyRecord("Cumulated (s)", sum + ""),
-            new PropertyRecord("Average (s)", (sum / (float) count) + "")
-        });
+        grid.setData(new PropertyRecord[]{new PropertyRecord("Min (s)", min + ""),
+                new PropertyRecord("Max (s)", max + ""), new PropertyRecord("Cumulated (s)", sum + ""),
+                new PropertyRecord("Average (s)", (sum / (float) count) + "")});
     }
 }

@@ -28,8 +28,7 @@ public class GeneralTileGrid extends ApplicationsTileGrid {
     public void parse(String applicationName, String applicationVersion) {
 
         if (applicationName.equals(CoreConstants.APP_ACCOUNT)) {
-            Layout.getInstance().addTab(
-                CoreConstants.TAB_ACCOUNT, AccountTab::new);
+            Layout.getInstance().addTab(CoreConstants.TAB_ACCOUNT, AccountTab::new);
             return;
         }
 

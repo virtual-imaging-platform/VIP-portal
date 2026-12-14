@@ -3,22 +3,19 @@ package fr.insalyon.creatis.vip.application.integrationtest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.insalyon.creatis.vip.application.models.PublicExecution;
+import fr.insalyon.creatis.vip.application.models.PublicExecution.PublicExecutionStatus;
+import fr.insalyon.creatis.vip.application.models.WorkflowData;
+import fr.insalyon.creatis.vip.application.server.business.PublicExecutionBusiness;
+import fr.insalyon.creatis.vip.core.client.VipException;
 import java.util.Arrays;
 import java.util.List;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import fr.insalyon.creatis.vip.application.models.PublicExecution;
-import fr.insalyon.creatis.vip.application.models.WorkflowData;
-import fr.insalyon.creatis.vip.application.models.PublicExecution.PublicExecutionStatus;
-import fr.insalyon.creatis.vip.application.server.business.PublicExecutionBusiness;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.integrationtest.database.BaseSpringIT;
-
 public class PublicExecutionIT extends BaseApplicationSpringIT {
-    
+
     @Autowired
     private PublicExecutionBusiness business;
 
@@ -31,14 +28,9 @@ public class PublicExecutionIT extends BaseApplicationSpringIT {
     private PublicExecution dumbExecution(String name) throws VipException {
         var workflowData = new WorkflowData("a", "b", "c");
 
-        PublicExecution execution = new PublicExecution(
-            name, 
-            Arrays.asList(workflowData), 
-            PublicExecution.PublicExecutionStatus.REQUESTED, 
-            "superUser", 
-            "super_comment", 
-            Arrays.asList("d", "e"), 
-            "super_doi");
+        PublicExecution execution = new PublicExecution(name, Arrays.asList(workflowData),
+                PublicExecution.PublicExecutionStatus.REQUESTED, "superUser", "super_comment", Arrays.asList("d", "e"),
+                "super_doi");
 
         business.create(execution);
         return execution;
@@ -60,17 +52,9 @@ public class PublicExecutionIT extends BaseApplicationSpringIT {
         var appVersions = List.of("0.3", "0.2", "0.1");
         var outputs = List.of("lexa.txt", "aniros.txt");
 
-        PublicExecution execution = new PublicExecution(
-            "test",
-            String.join(PublicExecution.SEPARATOR, workflowsIds),
-            String.join(PublicExecution.SEPARATOR, appNames),
-            String.join(PublicExecution.SEPARATOR, appVersions),
-            PublicExecutionStatus.PUBLISHED,
-            "me",
-            "wow",
-            String.join(PublicExecution.SEPARATOR, outputs),
-            "iod"
-        );
+        PublicExecution execution = new PublicExecution("test", String.join(PublicExecution.SEPARATOR, workflowsIds),
+                String.join(PublicExecution.SEPARATOR, appNames), String.join(PublicExecution.SEPARATOR, appVersions),
+                PublicExecutionStatus.PUBLISHED, "me", "wow", String.join(PublicExecution.SEPARATOR, outputs), "iod");
 
         business.create(execution);
 
@@ -112,6 +96,6 @@ public class PublicExecutionIT extends BaseApplicationSpringIT {
         execution.setStatus(PublicExecutionStatus.DIRECTORY_CREATED);
 
         assertEquals(execution, business.get(execution.getExperienceName()));
-    
+
     }
 }

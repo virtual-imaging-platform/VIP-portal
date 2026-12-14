@@ -12,7 +12,7 @@ public class PropertyRecord extends ListGridRecord {
     }
 
     public PropertyRecord(String property, String value) {
-        
+
         setAttribute("property", property);
         setAttribute("value", value);
     }

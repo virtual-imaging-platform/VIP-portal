@@ -1,5 +1,9 @@
 package fr.insalyon.creatis.vip.core.server.security.session;
 
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import fr.insalyon.creatis.vip.core.server.security.common.AbstractAuthenticationProvider;
+import fr.insalyon.creatis.vip.core.server.security.common.SpringPrincipalUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -7,11 +11,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
-
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.dao.DAOException;
-import fr.insalyon.creatis.vip.core.server.security.common.AbstractAuthenticationProvider;
-import fr.insalyon.creatis.vip.core.server.security.common.SpringPrincipalUser;
 
 @Service
 public class SessionAuthenticationProvider extends AbstractAuthenticationProvider {
@@ -52,7 +51,7 @@ public class SessionAuthenticationProvider extends AbstractAuthenticationProvide
     public Authentication createAuthenticationFromUser(User user) {
         SpringPrincipalUser springUser = new SpringPrincipalUser(user);
 
-        return new SessionAuthenticationToken(
-                springUser, user.getSession(), user.getLevel().name().toUpperCase(), true);
+        return new SessionAuthenticationToken(springUser, user.getSession(), user.getLevel().name().toUpperCase(),
+                true);
     }
 }

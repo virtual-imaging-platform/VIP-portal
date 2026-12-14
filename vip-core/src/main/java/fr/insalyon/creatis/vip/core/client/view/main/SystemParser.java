@@ -27,16 +27,13 @@ public class SystemParser extends ApplicationParser {
     @Override
     public boolean parse(String applicationName, String applicationVersion) {
         if (applicationName.equals(CoreConstants.APP_USER)) {
-            Layout.getInstance().addTab(
-                CoreConstants.TAB_MANAGE_USERS, ManageUsersTab::new);
+            Layout.getInstance().addTab(CoreConstants.TAB_MANAGE_USERS, ManageUsersTab::new);
             return true;
         } else if (applicationName.equals(CoreConstants.APP_GROUP)) {
-            Layout.getInstance().addTab(
-                CoreConstants.TAB_MANAGE_GROUPS, ManageGroupsTab::new);
+            Layout.getInstance().addTab(CoreConstants.TAB_MANAGE_GROUPS, ManageGroupsTab::new);
             return true;
-        }  else if (applicationName.equals(CoreConstants.APP_SETTING)) {
-            Layout.getInstance().addTab(
-                CoreConstants.TAB_MANAGE_SETTING, ManageSettingTab::new);
+        } else if (applicationName.equals(CoreConstants.APP_SETTING)) {
+            Layout.getInstance().addTab(CoreConstants.TAB_MANAGE_SETTING, ManageSettingTab::new);
             return true;
         }
         return false;

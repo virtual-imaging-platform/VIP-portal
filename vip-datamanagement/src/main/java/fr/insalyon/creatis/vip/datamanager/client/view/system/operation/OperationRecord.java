@@ -11,10 +11,10 @@ public class OperationRecord extends ListGridRecord {
 
     public OperationRecord() {
     }
-    
-    public OperationRecord(String id, String type, String status, String source, 
-            String destination, Date date, String owner) {
-        
+
+    public OperationRecord(String id, String type, String status, String source, String destination, Date date,
+            String owner) {
+
         if (type.equals("Download_Files")) {
             type = "Download";
         }
@@ -28,27 +28,27 @@ public class OperationRecord extends ListGridRecord {
         setAttribute("date", date);
         setAttribute("owner", owner);
     }
-    
+
     public String getId() {
         return getAttributeAsString("operationId");
     }
-    
+
     public String getType() {
         return getAttributeAsString("type");
     }
-    
+
     public String getStatus() {
         return getAttributeAsString("status");
     }
-    
+
     public String getSource() {
         return getAttributeAsString("name");
     }
-    
+
     public String getDestination() {
         return getAttributeAsString("destination");
     }
-    
+
     public String getDate() {
         return getAttributeAsString("date");
     }

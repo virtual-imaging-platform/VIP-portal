@@ -1,10 +1,5 @@
 package fr.insalyon.creatis.vip.application.client.view.reprovip;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.data.Record;
 import com.smartgwt.client.types.Alignment;
@@ -24,7 +19,6 @@ import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.LayoutSpacer;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.tab.Tab;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.ReproVipService;
 import fr.insalyon.creatis.vip.application.client.rpc.WorkflowService;
@@ -38,6 +32,10 @@ import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.FieldUtil;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
 import fr.insalyon.creatis.vip.core.models.Pair;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class MakeExecutionPublicTab extends Tab {
 
@@ -95,14 +93,10 @@ public class MakeExecutionPublicTab extends Tab {
             @Override
             public void onClick(ClickEvent event) {
                 if (validate()) {
-                    final PublicExecution execution = new PublicExecution(
-                        experienceNameField.getValueAsString(),
-                        workflowsData,
-                        PublicExecution.PublicExecutionStatus.REQUESTED,
-                        authorNameField.getValueAsString(),
-                        commentsItem.getValueAsString(),
-                        getOutputIdsSelected(),
-                        null);
+                    final PublicExecution execution = new PublicExecution(experienceNameField.getValueAsString(),
+                            workflowsData, PublicExecution.PublicExecutionStatus.REQUESTED,
+                            authorNameField.getValueAsString(), commentsItem.getValueAsString(), getOutputIdsSelected(),
+                            null);
 
                     ReproVipService.Util.getInstance().addPublicExecution(execution, new AsyncCallback<Void>() {
                         @Override
@@ -124,15 +118,15 @@ public class MakeExecutionPublicTab extends Tab {
 
         makeExecutionPublicLayout = WidgetUtil.getVIPLayout(1000);
         makeExecutionPublicLayout.addMember(
-        WidgetUtil.getLabel("<b>Subject to validation by VIP administrators, this functionality allows to push " +
-                "the results and execution traces of the concerned VIP workflow(s) on <a href=\"https://zenodo.org/\">Zenodo</a>." +
-                " A DOI is retrieved in exchange, allowing to easily identify and share your results with the community." +
-                "<br/>" +
-                "Please make sure you are allowed to share the output data publicly and do not hesitate to contact " +
-                "<a href=\"mailto:vip-support@creatis.insa-lyon.fr\">vip-support@creatis.insa-lyon.fr</a> if you have any questions.Please list here the references " +
-                "of the publications that you made using VIP. These references " +
-                "may be used by the VIP team to justify the use of computing " +
-                "and storage resources. <br/></b>", 20));
+                WidgetUtil.getLabel("<b>Subject to validation by VIP administrators, this functionality allows to push "
+                        + "the results and execution traces of the concerned VIP workflow(s) on <a href=\"https://zenodo.org/\">Zenodo</a>."
+                        + " A DOI is retrieved in exchange, allowing to easily identify and share your results with the community."
+                        + "<br/>"
+                        + "Please make sure you are allowed to share the output data publicly and do not hesitate to contact "
+                        + "<a href=\"mailto:vip-support@creatis.insa-lyon.fr\">vip-support@creatis.insa-lyon.fr</a> if you have any questions.Please list here the references "
+                        + "of the publications that you made using VIP. These references "
+                        + "may be used by the VIP team to justify the use of computing "
+                        + "and storage resources. <br/></b>", 20));
         makeExecutionPublicLayout.addMember(new LayoutSpacer(10, 20));
 
         HLayout info = new HLayout();
@@ -161,13 +155,11 @@ public class MakeExecutionPublicTab extends Tab {
     }
 
     private boolean validate() {
-        if ( ! experienceNameField.validate()
-                || ! authorNameField.validate()
-                || ! commentsItem.validate()) {
+        if (!experienceNameField.validate() || !authorNameField.validate() || !commentsItem.validate()) {
             SC.warn("The form is invalid");
             return false;
         }
-        if ( ! experienceNameField.getValueAsString().matches("[a-zA-Z0-9_-]+")) {
+        if (!experienceNameField.getValueAsString().matches("[a-zA-Z0-9_-]+")) {
             SC.warn("Only alphanumerics characters and (-,_) are authorized!");
             return false;
         }
@@ -201,19 +193,17 @@ public class MakeExecutionPublicTab extends Tab {
                 try {
                     for (String descriptor : descriptors) {
                         BoutiquesApplication app = parser.parseApplication(descriptor);
-    
-                        allOutputs.putIfAbsent(
-                            new Pair<>(app.getName(), app.getToolVersion()),
-                            new ArrayList<>(app.getOutputFiles()));
+
+                        allOutputs.putIfAbsent(new Pair<>(app.getName(), app.getToolVersion()),
+                                new ArrayList<>(app.getOutputFiles()));
                     }
-    
+
                     for (var workflow : workflowsData) {
                         var listOutputs = allOutputs.get(new Pair<>(workflow.getAppName(), workflow.getAppVersion()));
-    
+
                         for (BoutiquesOutputFile output : listOutputs) {
-                            registerApplicationOutput(
-                                workflow.getWorkflowId(), workflow.getAppName(), workflow.getAppVersion(), 
-                                output.getName(), output.getId());
+                            registerApplicationOutput(workflow.getWorkflowId(), workflow.getAppName(),
+                                    workflow.getAppVersion(), output.getName(), output.getId());
                         }
                     }
                 } catch (InvalidBoutiquesDescriptorException exception) {
@@ -223,8 +213,7 @@ public class MakeExecutionPublicTab extends Tab {
                 }
             }
         };
-        WorkflowService.Util.getInstance().getApplicationsDescriptorsString(
-            appsData, descriptorCallback);
+        WorkflowService.Util.getInstance().getApplicationsDescriptorsString(appsData, descriptorCallback);
     }
 
     private ListGrid createList(String name) {
@@ -248,16 +237,14 @@ public class MakeExecutionPublicTab extends Tab {
         list.setCanDragRecordsOut(true);
         list.setCanAcceptDroppedRecords(true);
         list.setCanReorderRecords(true);
-        list.setFields(
-            new ListGridField("workflowId", "Workflow ID"),
-            new ListGridField("applicationName", "App Name"),
-            new ListGridField("applicationVersion", "App Version"),
-            new ListGridField("outputName", "Output Name"));
+        list.setFields(new ListGridField("workflowId", "Workflow ID"), new ListGridField("applicationName", "App Name"),
+                new ListGridField("applicationVersion", "App Version"), new ListGridField("outputName", "Output Name"));
 
         return list;
     }
 
-    private void registerApplicationOutput(String workflowId, String appName, String appVersion, String outputName, String outputId) {
+    private void registerApplicationOutput(String workflowId, String appName, String appVersion, String outputName,
+            String outputId) {
         Record record = new Record();
 
         record.setAttribute("workflowId", workflowId);
@@ -272,7 +259,7 @@ public class MakeExecutionPublicTab extends Tab {
     private VLayout listWithTitle(ListGrid list) {
         VLayout vLayout = new VLayout();
 
-        vLayout.addMember(WidgetUtil.getLabel("<b>"+list.getTitle()+"</b>", 50));
+        vLayout.addMember(WidgetUtil.getLabel("<b>" + list.getTitle() + "</b>", 50));
         vLayout.addMember(list);
         return vLayout;
     }

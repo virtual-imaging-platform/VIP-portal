@@ -8,12 +8,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 /**
- * Spring special configuration for vip-application.
- * This concerns the dao coming from workflowsdb-common, they are created as
- * spring beans here to be injected where they are needed
+ * Spring special configuration for vip-application. This concerns the dao coming from workflowsdb-common, they are
+ * created as spring beans here to be injected where they are needed
  *
- * The use of profile is needed to not create these beans in test or local use
- * as WorkflowsDBDAOFactory constructor would throw an exception
+ * The use of profile is needed to not create these beans in test or local use as WorkflowsDBDAOFactory constructor
+ * would throw an exception
  */
 
 @Configuration
@@ -51,7 +50,7 @@ public class SpringApplicationConfig {
     }
 
     @Bean
-    public StatsDAO getStatsDAO() throws WorkflowsDBDAOException, WorkflowsDBException{
+    public StatsDAO getStatsDAO() throws WorkflowsDBDAOException, WorkflowsDBException {
         return workflowsDBDAOFactory().getStatsDAO();
     }
 

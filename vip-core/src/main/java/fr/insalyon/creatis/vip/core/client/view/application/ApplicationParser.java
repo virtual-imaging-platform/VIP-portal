@@ -21,14 +21,12 @@ public abstract class ApplicationParser {
     public abstract boolean parse(String applicationName, String applicationVersion);
 
     protected void addApplication(String applicationName, String applicationImage) {
-        applications.add(new ApplicationTileRecord(applicationName,
-            applicationImage));
+        applications.add(new ApplicationTileRecord(applicationName, applicationImage));
     }
 
     protected void addApplication(String applicationName, String applicationVersion, String applicationImage) {
 
-        applications.add(new ApplicationTileRecord(applicationName, applicationVersion,
-                applicationImage));
+        applications.add(new ApplicationTileRecord(applicationName, applicationVersion, applicationImage));
     }
 
     public List<ApplicationTileRecord> getApplications() {
