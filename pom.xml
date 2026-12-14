@@ -314,13 +314,14 @@
                 <rulesets>
                     <ruleset>${maven.multiModuleProjectDirectory}/ruleset.xml</ruleset>
                 </rulesets>
+                <linkXRef>false</linkXRef>
                 <includeTests>true</includeTests>
                 <failOnViolation>true</failOnViolation>
                 <failurePriority>1</failurePriority>
             </configuration>
             <executions>
                 <execution>
-                    <phase>verify</phase>
+                    <phase>test</phase>
                     <goals>
                         <goal>check</goal>
                     </goals>
