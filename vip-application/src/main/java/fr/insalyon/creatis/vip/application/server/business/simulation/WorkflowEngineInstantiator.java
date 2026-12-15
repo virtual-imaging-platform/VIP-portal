@@ -12,7 +12,7 @@ public abstract class WorkflowEngineInstantiator {
         RUNNING, COMPLETE, FAILED, TERMINATED, UNKNOWN
     }
 
-    public abstract String launch(String addressWS, String workflowContent, String inputs, String settings, String executorConfig, String proxyFileName)
+    public abstract String launch(String addressWS, String workflowContent, String inputs, String settings, String proxyFileName)
             throws VipException;
 
     public abstract void kill(String addressWS, String workflowID)

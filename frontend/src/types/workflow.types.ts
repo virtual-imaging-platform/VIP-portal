@@ -113,6 +113,7 @@ export const TASK_STATUS_TO_STATE: Record<string, JobState> = {
   STALLED_HELD: 'Stalled',
   STALLED_FINISHING: 'Stalled',
   STALLED_RESUBMITTING: 'Stalled',
+  SWITCHED: 'Failed',
 }
 
 export interface WorkflowListParams {
