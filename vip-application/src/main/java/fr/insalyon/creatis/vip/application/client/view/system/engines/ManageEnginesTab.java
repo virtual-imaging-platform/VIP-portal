@@ -12,21 +12,22 @@ public class ManageEnginesTab extends AbstractManageTab {
 
     private EnginesLayout enginesLayout;
     private EditEngineLayout editLayout;
-    
+
     public ManageEnginesTab() {
 
-        super(ApplicationConstants.ICON_ENGINE, ApplicationConstants.APP_ENGINE, ApplicationConstants.TAB_MANAGE_ENGINE);
-        
+        super(ApplicationConstants.ICON_ENGINE, ApplicationConstants.APP_ENGINE,
+                ApplicationConstants.TAB_MANAGE_ENGINE);
+
         enginesLayout = new EnginesLayout();
         editLayout = new EditEngineLayout();
-        
+
         HLayout hLayout = new HLayout(5);
         hLayout.addMember(enginesLayout);
         hLayout.addMember(editLayout);
-        
+
         vLayout.addMember(hLayout);
     }
-    
+
     public void loadEngines() {
         enginesLayout.loadData();
     }

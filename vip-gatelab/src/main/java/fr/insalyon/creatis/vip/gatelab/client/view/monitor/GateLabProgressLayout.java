@@ -53,7 +53,8 @@ public class GateLabProgressLayout extends ProgressLayout {
                             completed += gateFactor;
                         } else {
                             sb.append(sb.length() == 0 ? "<font color=\"#666666\">Running gate" : ", gate");
-                            sb.append(" (").append(runnedParticles).append(" out of ").append(particles).append(" particles)");
+                            sb.append(" (").append(runnedParticles).append(" out of ").append(particles)
+                                    .append(" particles)");
                             completed += gateFactor * (runnedParticles / particles);
                             active += gateFactor * ((particles - runnedParticles) / particles);
                         }
@@ -62,7 +63,7 @@ public class GateLabProgressLayout extends ProgressLayout {
                         if (processor.getStatus() == ProcessorStatus.Completed) {
                             singleGateCompleted = true;
                         }
-                        
+
                     } else if (processor.getStatus() == ProcessorStatus.Completed) {
                         completed++;
 
@@ -85,15 +86,14 @@ public class GateLabProgressLayout extends ProgressLayout {
                     if (progress == 100) {
                         barLayout.setBackgroundColor(JobStatus.Completed.getColor());
                         barLayout.setWidth100();
-                        statusLabel.setContents("<font color=\"#666666\">Simulation completed! ("
-                                + runnedParticles + " out of " + particles + " particles)</font>");
+                        statusLabel.setContents("<font color=\"#666666\">Simulation completed! (" + runnedParticles
+                                + " out of " + particles + " particles)</font>");
                     } else if (singleGateCompleted) {
                         progress = 100;
                         barLayout.setBackgroundColor(JobStatus.Completed.getColor());
                         barLayout.setWidth100();
                         statusLabel.setContents("<font color=\"#666666\">Simulation completed!</font>");
-                    }
-                    else {
+                    } else {
                         if (status == WorkflowStatus.Killed) {
                             barLayout.setBackgroundColor(JobStatus.Failed.getColor());
                             sb.append(". <b>Simulation killed!</b>");

@@ -1,13 +1,10 @@
 package fr.insalyon.creatis.vip.core.models;
 
-import java.util.Objects;
-
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonKey;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.google.gwt.user.client.rpc.IsSerializable;
-
 import fr.insalyon.creatis.vip.core.server.inter.DataViews;
+import java.util.Objects;
 
 @JsonView(DataViews.User.class)
 public class Group implements IsSerializable {
@@ -18,7 +15,8 @@ public class Group implements IsSerializable {
     private GroupType type;
     private boolean auto;
 
-    public Group() { }
+    public Group() {
+    }
 
     public Group(String name, boolean publicGroup, String type, boolean auto) {
         this(name, publicGroup, GroupType.fromString(type), auto);
@@ -73,14 +71,14 @@ public class Group implements IsSerializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
 
         Group other = (Group) obj;
-        return publicGroup == other.publicGroup &&
-               auto == other.auto &&
-               type == other.type &&
-               Objects.equals(name, other.name);
+        return publicGroup == other.publicGroup && auto == other.auto && type == other.type
+                && Objects.equals(name, other.name);
     }
 
     @Override

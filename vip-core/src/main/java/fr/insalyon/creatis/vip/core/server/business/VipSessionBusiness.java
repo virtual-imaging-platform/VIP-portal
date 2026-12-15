@@ -1,5 +1,16 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
+import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
+import fr.insalyon.creatis.vip.core.client.view.CoreException;
+import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPCheckRemoval;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -7,24 +18,11 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
-import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.client.view.CoreException;
-import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPCheckRemoval;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 /*
     Manages the reads/writes of vip core information in the web session
@@ -35,7 +33,7 @@ import jakarta.servlet.http.HttpSession;
 @Service
 @Transactional
 @VIPCheckRemoval
-public class VipSessionBusiness{
+public class VipSessionBusiness {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -63,21 +61,20 @@ public class VipSessionBusiness{
             // still not there -> no user info available -> no user logged in
             // this should not happen normally in GWT context
             // we clear cookies to avoid blocking account with repeated calls
-            logger.warn("No VIP user found in session {}. Attributes : {}",
-                    session.getId(), enumerationToString(session.getAttributeNames()));
+            logger.error("No VIP user found in session {}. Attributes : {}", session.getId(),
+                    enumerationToString(session.getAttributeNames()));
             sessionBusiness.clearLoginCookies(response);
 
-            return null;
+            throw new CoreException("User not logged in.");
         }
     }
 
-    public Map<Group, GROUP_ROLE> getUserGroupsFromSession(HttpServletRequest request)
-            throws CoreException {
+    public Map<Group, GROUP_ROLE> getUserGroupsFromSession(HttpServletRequest request) throws CoreException {
         HttpSession session = request.getSession();
 
         @SuppressWarnings("unchecked")
-        Supplier<Map<Group, GROUP_ROLE>> groupsSupplier =
-                () -> (Map<Group, GROUP_ROLE>) session.getAttribute(CoreConstants.SESSION_GROUPS);
+        Supplier<Map<Group, GROUP_ROLE>> groupsSupplier = () -> (Map<Group, GROUP_ROLE>) session
+                .getAttribute(CoreConstants.SESSION_GROUPS);
         Map<Group, GROUP_ROLE> groups = groupsSupplier.get();
         if (groups != null) {
             return groups;
@@ -90,20 +87,19 @@ public class VipSessionBusiness{
             return groups;
         }
         // still not there -> error (because no user is logged in)
-        logger.error("No VIP groups found in session {}. Attributes : {}",
-                session.getId(), enumerationToString(session.getAttributeNames()));
+        logger.error("No VIP groups found in session {}. Attributes : {}", session.getId(),
+                enumerationToString(session.getAttributeNames()));
         throw new CoreException("User has no groups defined.");
     }
 
     @VIPCheckRemoval
-    public User resetSessionFromCookie(HttpServletRequest request)
-            throws CoreException {
+    public User resetSessionFromCookie(HttpServletRequest request) throws CoreException {
 
         try {
             Map<String, String> cookies = getCookies(request);
 
-            if ( ! cookies.containsKey(CoreConstants.COOKIES_USER) ||
-                    ! cookies.containsKey(CoreConstants.COOKIES_SESSION)) {
+            if (!cookies.containsKey(CoreConstants.COOKIES_USER)
+                    || !cookies.containsKey(CoreConstants.COOKIES_SESSION)) {
                 return null;
             }
 
@@ -143,7 +139,7 @@ public class VipSessionBusiness{
         }
     }
 
-    private User setUserInSession(String  email, HttpSession session) throws CoreException {
+    private User setUserInSession(String email, HttpSession session) throws CoreException {
         try {
             User user = userBusiness.getUser(email);
             return setUserInSession(user, session);
@@ -152,11 +148,9 @@ public class VipSessionBusiness{
         }
     }
 
-    public User setUserInSession(User user, HttpSession session)
-            throws CoreException {
+    public User setUserInSession(User user, HttpSession session) throws CoreException {
         try {
-            Map<Group, GROUP_ROLE> groups =
-                    userBusiness.getUserGroups(user.getEmail());
+            Map<Group, GROUP_ROLE> groups = userBusiness.getUserGroups(user.getEmail());
             user.setGroups(groups);
 
             session.setAttribute(CoreConstants.SESSION_USER, user);
@@ -176,14 +170,13 @@ public class VipSessionBusiness{
         return st.toString();
     }
 
-    public Boolean isUserConnected(HttpServletRequest request){
+    public Boolean isUserConnected(HttpServletRequest request) {
         HttpSession session = request.getSession();
         User user = (User) session.getAttribute(CoreConstants.SESSION_USER);
         if (user != null) {
             return true;
         }
         Map<String, String> cookies = getCookies(request);
-        return cookies.containsKey(CoreConstants.COOKIES_USER) &&
-                cookies.containsKey(CoreConstants.COOKIES_SESSION);
+        return cookies.containsKey(CoreConstants.COOKIES_USER) && cookies.containsKey(CoreConstants.COOKIES_SESSION);
     }
 }

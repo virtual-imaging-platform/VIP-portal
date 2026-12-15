@@ -1,19 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowDAO;
 import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowsDBDAOException;
 import fr.insalyon.creatis.vip.application.models.AppVersion;
@@ -29,6 +15,18 @@ import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPExternalSafe;
 import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -42,7 +40,8 @@ public class AppVersionBusiness extends CommonBusiness {
     private final WorkflowDAO workflowDAO;
 
     @Autowired
-    public AppVersionBusiness(TagBusiness tagBusiness, ResourceBusiness resourceBusiness, ApplicationDAO applicationDAO, ApplicationBusiness applicationBusiness, GroupBusiness groupBusiness, WorkflowDAO workflowDAO) {
+    public AppVersionBusiness(TagBusiness tagBusiness, ResourceBusiness resourceBusiness, ApplicationDAO applicationDAO,
+            ApplicationBusiness applicationBusiness, GroupBusiness groupBusiness, WorkflowDAO workflowDAO) {
         this.tagBusiness = tagBusiness;
         this.resourceBusiness = resourceBusiness;
         this.applicationBusiness = applicationBusiness;
@@ -53,23 +52,20 @@ public class AppVersionBusiness extends CommonBusiness {
 
     @VIPExternalSafe
     public void add(AppVersion version) throws VipException {
-        assertStringInputNotNullNotBlank(version.getApplicationName(), "applicationName", "Must be present at creation");
+        assertStringInputNotNullNotBlank(version.getApplicationName(), "applicationName",
+                "Must be present at creation");
         assertStringInputNotNullNotBlank(version.getVersion(), "version", "Must be present at creation");
         assertInputIsValid(version.getResources() != null, "resources", "Must be present at creation");
         assertInputIsValid(version.getTags() != null, "tags", "Must be present at creation");
-        Application app = permissions.shouldExist(
-            applicationBusiness.get(version.getApplicationName()),
-            Application.class,
-            version.getApplicationName());
-        permissions.filter((chain) -> chain
-            .admin()
-            .developer(() -> {
-                List<Resource> userResources = resourceBusiness.getUserContextResources();
+        Application app = permissions.shouldExist(applicationBusiness.get(version.getApplicationName()),
+                Application.class, version.getApplicationName());
+        permissions.filter((chain) -> chain.admin().developer(() -> {
+            List<Resource> userResources = resourceBusiness.getUserContextResources();
 
-                for (Resource wantedResource : version.getResources()) {
-                    permissions.checkItemInList(wantedResource, userResources);
-                }
-                permissions.checkOnlyUserPrivateGroups(app.getGroups());
+            for (Resource wantedResource : version.getResources()) {
+                permissions.checkItemInList(wantedResource, userResources);
+            }
+            permissions.checkOnlyUserPrivateGroups(app.getGroups());
         }));
         try {
             applicationDAO.addVersion(version);
@@ -93,18 +89,14 @@ public class AppVersionBusiness extends CommonBusiness {
         assertStringInputNotNullNotBlank(version.getVersion(), "version", "Must be present at update");
         assertInputIsValid(version.getResources() != null, "resources", "Must be present at update");
         assertInputIsValid(version.getTags() != null, "tags", "Must be present at update");
-        AppVersion existingVersion = permissions.shouldExist(
-            get(version.getApplicationName(), version.getVersion()),
-            AppVersion.class,
-            version.getVersion());
+        AppVersion existingVersion = permissions.shouldExist(get(version.getApplicationName(), version.getVersion()),
+                AppVersion.class, version.getVersion());
         Application app = applicationBusiness.get(version.getApplicationName());
 
-        permissions.filter((chain) -> chain
-            .admin()
-            .developer(() -> {
-                // developer can only associate resources at CREATION (on private apps)
-                permissions.checkUnchanged(version.getResources(), existingVersion.getResources());
-                permissions.checkOnlyUserPrivateGroups(app.getGroups());
+        permissions.filter((chain) -> chain.admin().developer(() -> {
+            // developer can only associate resources at CREATION (on private apps)
+            permissions.checkUnchanged(version.getResources(), existingVersion.getResources());
+            permissions.checkOnlyUserPrivateGroups(app.getGroups());
         }));
         try {
             List<String> beforeResourceNames = existingVersion.getResourcesNames();
@@ -113,7 +105,7 @@ public class AppVersionBusiness extends CommonBusiness {
 
             applicationDAO.updateVersion(version);
             for (Resource resource : version.getResources()) {
-                if ( ! beforeResourceNames.removeIf((s) -> s.equals(resource.getName()))) {
+                if (!beforeResourceNames.removeIf((s) -> s.equals(resource.getName()))) {
                     resourceBusiness.associate(resource, version);
                 }
             }
@@ -134,19 +126,16 @@ public class AppVersionBusiness extends CommonBusiness {
 
     @VIPExternalSafe
     public void remove(String applicationName, String version) throws VipException {
-        Application app = permissions.shouldExist(
-            applicationBusiness.getApplication(applicationName),
-            Application.class,
-            applicationName);
+        Application app = permissions.shouldExist(applicationBusiness.getApplication(applicationName),
+                Application.class, applicationName);
         AppVersion appVersion = get(applicationName, version);
 
-        if (appVersion == null) return;
-        permissions.filter((chain) -> chain
-            .admin()
-            .developer(() -> {
-                // same rule than for Application
-                permissions.checkItemInList(app, applicationBusiness.getUserContextApplications());
-                permissions.checkOnlyUserPrivateGroups(app.getGroups());
+        if (appVersion == null)
+            return;
+        permissions.filter((chain) -> chain.admin().developer(() -> {
+            // same rule than for Application
+            permissions.checkItemInList(app, applicationBusiness.getUserContextApplications());
+            permissions.checkOnlyUserPrivateGroups(app.getGroups());
         }));
         try {
             applicationDAO.removeVersion(applicationName, version);
@@ -178,10 +167,8 @@ public class AppVersionBusiness extends CommonBusiness {
     }
 
     public List<Application> getPublicApplications() throws VipException {
-        List<Group> publicAppGroups = groupBusiness.getPublic()
-            .stream()
-            .filter((g) -> g.getType().equals(GroupType.APPLICATION))
-            .collect(Collectors.toList());
+        List<Group> publicAppGroups = groupBusiness.getPublic().stream()
+                .filter((g) -> g.getType().equals(GroupType.APPLICATION)).collect(Collectors.toList());
         Set<Application> apps = new HashSet<>();
 
         for (Group group : publicAppGroups) {
@@ -198,7 +185,8 @@ public class AppVersionBusiness extends CommonBusiness {
         // sort by popularity desc and then name asc
         return apps.stream()
                 .sorted(Comparator.comparingLong((Application a) -> popularity.getOrDefault(a.getName(), 0L)).reversed()
-                        .thenComparing(Application::getName)).collect(Collectors.toList());
+                        .thenComparing(Application::getName))
+                .collect(Collectors.toList());
     }
 
     private Map<String, Long> getApplicationsPopularity() throws VipException {
@@ -207,20 +195,15 @@ public class AppVersionBusiness extends CommonBusiness {
             cal.add(Calendar.YEAR, -1);
             Date oneYearAgo = cal.getTime();
 
-            List<fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow> workflows =
-                    workflowDAO.get(null, null, null, null, oneYearAgo, new Date(), null);
+            List<fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow> workflows = workflowDAO.get(null, null,
+                    null, null, oneYearAgo, new Date(), null);
 
             // group by application name and count distinct users to produce a popularity score for each application
-            return workflows.stream()
-                    .collect(Collectors.groupingBy(
-                            fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow::getApplication,
-                            Collectors.mapping(
-                                    fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow::getUsername,
-                                    Collectors.toSet())))
-                    .entrySet().stream()
-                    .collect(Collectors.toMap(
-                            Map.Entry::getKey,
-                            e -> (long) e.getValue().size()));
+            return workflows.stream().collect(Collectors.groupingBy(
+                    fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow::getApplication,
+                    Collectors.mapping(fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow::getUsername,
+                            Collectors.toSet())))
+                    .entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> (long) e.getValue().size()));
         } catch (WorkflowsDBDAOException ex) {
             throw new VipException(ex);
         }
@@ -244,17 +227,14 @@ public class AppVersionBusiness extends CommonBusiness {
     @VIPExternalSafe
     public AppVersion get(String application, String version) throws VipException {
         try {
-            Application app = permissions.shouldExist(
-                applicationBusiness.get(application),
-                Application.class,
-                application);
+            Application app = permissions.shouldExist(applicationBusiness.get(application), Application.class,
+                    application);
             AppVersion appVersion = applicationDAO.getVersion(app.getName(), version);
 
             if (appVersion != null) {
                 // to avoid permissions leaks
                 appVersion.setResources(new HashSet<>(permissions.filterOnlySame(
-                        resourceBusiness.getByAppVersion(appVersion),
-                        resourceBusiness.getUserContextResources())));
+                        resourceBusiness.getByAppVersion(appVersion), resourceBusiness.getUserContextResources())));
                 appVersion.setTags(new HashSet<>(tagBusiness.getTags(appVersion)));
             }
 
@@ -274,10 +254,8 @@ public class AppVersionBusiness extends CommonBusiness {
                     versions.addAll(applicationDAO.getVersions(app.getName()));
                 }
             } else {
-                Application app = permissions.shouldExist(
-                    applicationBusiness.get(application),
-                    Application.class,
-                    application);
+                Application app = permissions.shouldExist(applicationBusiness.get(application), Application.class,
+                        application);
                 versions = applicationDAO.getVersions(app.getName());
             }
 
@@ -285,9 +263,8 @@ public class AppVersionBusiness extends CommonBusiness {
 
             for (AppVersion v : versions) {
                 // to avoid permissions leaks
-                v.setResources(new HashSet<>(permissions.filterOnlySame(
-                        resourceBusiness.getByAppVersion(v),
-                        userResources)));
+                v.setResources(
+                        new HashSet<>(permissions.filterOnlySame(resourceBusiness.getByAppVersion(v), userResources)));
                 v.setTags(new HashSet<>(tagBusiness.getTags(v)));
             }
 
@@ -297,5 +274,3 @@ public class AppVersionBusiness extends CommonBusiness {
         }
     }
 }
-
-

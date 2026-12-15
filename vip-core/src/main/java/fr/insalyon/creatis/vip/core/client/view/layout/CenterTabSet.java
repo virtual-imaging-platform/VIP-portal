@@ -19,9 +19,9 @@ public class CenterTabSet extends TabSet {
     }
 
     private CenterTabSet() {
-        
+
         this.setTabBarPosition(Side.TOP);
         this.setWidth100();
         this.setHeight100();
-   }
+    }
 }

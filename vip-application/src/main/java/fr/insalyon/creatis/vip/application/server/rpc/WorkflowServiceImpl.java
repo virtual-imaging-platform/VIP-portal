@@ -1,5 +1,21 @@
 package fr.insalyon.creatis.vip.application.server.rpc;
 
+import fr.insalyon.creatis.devtools.FileUtils;
+import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowsDBDAOException;
+import fr.insalyon.creatis.vip.application.client.rpc.WorkflowService;
+import fr.insalyon.creatis.vip.application.models.Activity;
+import fr.insalyon.creatis.vip.application.models.InOutData;
+import fr.insalyon.creatis.vip.application.models.SimulationInput;
+import fr.insalyon.creatis.vip.application.models.Workflow;
+import fr.insalyon.creatis.vip.application.server.business.*;
+import fr.insalyon.creatis.vip.application.server.business.WorkflowLaunchBusiness;
+import fr.insalyon.creatis.vip.application.server.dao.ApplicationInputDAO;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.client.view.CoreException;
+import fr.insalyon.creatis.vip.core.models.Pair;
+import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import fr.insalyon.creatis.vip.core.server.rpc.AbstractRemoteServiceServlet;
+import jakarta.servlet.ServletException;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -8,26 +24,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-
-import fr.insalyon.creatis.vip.application.server.business.*;
-import fr.insalyon.creatis.vip.application.server.business.WorkflowLaunchBusiness;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import fr.insalyon.creatis.devtools.FileUtils;
-import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowsDBDAOException;
-import fr.insalyon.creatis.vip.application.client.rpc.WorkflowService;
-import fr.insalyon.creatis.vip.application.models.Activity;
-import fr.insalyon.creatis.vip.application.models.InOutData;
-import fr.insalyon.creatis.vip.application.models.Workflow;
-import fr.insalyon.creatis.vip.application.models.SimulationInput;
-import fr.insalyon.creatis.vip.application.server.dao.ApplicationInputDAO;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.client.view.CoreException;
-import fr.insalyon.creatis.vip.core.models.Pair;
-import fr.insalyon.creatis.vip.core.server.dao.DAOException;
-import fr.insalyon.creatis.vip.core.server.rpc.AbstractRemoteServiceServlet;
-import jakarta.servlet.ServletException;
 
 public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements WorkflowService {
 
@@ -83,15 +81,16 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
     }
 
     @Override
-    public List<Workflow> getSimulations(String userName, String applicationName,
-                                         String status, Date startDate, Date endDate) throws VipException {
+    public List<Workflow> getSimulations(String userName, String applicationName, String status, Date startDate,
+            Date endDate) throws VipException {
         return listWorkflowsBusiness.refreshRunningWorkflows(
-                    listWorkflowsBusiness.searchWithAdminRightsAndIncludeCurrentUserWorkflows(
-                        userName, applicationName,status, startDate, endDate, null));
+                listWorkflowsBusiness.searchWithAdminRightsAndIncludeCurrentUserWorkflows(userName, applicationName,
+                        status, startDate, endDate, null));
     }
 
     @Override
-    public String getApplicationDescriptorString(String applicationName, String applicationVersion) throws VipException {
+    public String getApplicationDescriptorString(String applicationName, String applicationVersion)
+            throws VipException {
         return boutiquesBusiness.getApplicationDescriptorString(applicationName, applicationVersion);
     }
 
@@ -109,14 +108,14 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
     }
 
     @Override
-    public void launchSimulation(Map<String, String> parametersMap,
-            String applicationName, String applicationVersion,
+    public void launchSimulation(Map<String, String> parametersMap, String applicationName, String applicationVersion,
             String applicationClass, String simulationName) throws VipException {
 
         // fill in overriddenInputs from explicit inputs
 
         trace(logger, "Launching simulation '" + simulationName + "' (" + applicationName + ").");
-        Workflow workflow  = workflowLaunchBusiness.launch(simulationName, applicationName, applicationVersion, parametersMap);
+        Workflow workflow = workflowLaunchBusiness.launch(simulationName, applicationName, applicationVersion,
+                parametersMap);
 
         trace(logger, "Simulation '" + simulationName + "' launched with ID '" + workflow.getID() + "'.");
     }
@@ -129,10 +128,8 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @throws VipException
      */
     @Override
-    public SimulationInput getInputByNameUserApp(String name, String appName)
-        throws VipException {
-        return inputBusiness.getInputByUserAndName(
-                getSessionUser().getEmail(), name, appName);
+    public SimulationInput getInputByNameUserApp(String name, String appName) throws VipException {
+        return inputBusiness.getInputByUserAndName(getSessionUser().getEmail(), name, appName);
     }
 
     /**
@@ -140,10 +137,9 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @param simulationInput
      * @throws VipException
      */
-    public void addSimulationInput(SimulationInput simulationInput)
-            throws VipException {
-        inputBusiness.addSimulationInput(
-                getSessionUser().getEmail(), simulationInput);
+    @Override
+    public void addSimulationInput(SimulationInput simulationInput) throws VipException {
+        inputBusiness.addSimulationInput(getSessionUser().getEmail(), simulationInput);
     }
 
     /**
@@ -151,10 +147,9 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @param simulationInput
      * @throws VipException
      */
-    public void updateSimulationInput(SimulationInput simulationInput)
-            throws VipException {
-        inputBusiness.updateSimulationInput(
-                getSessionUser().getEmail(), simulationInput);
+    @Override
+    public void updateSimulationInput(SimulationInput simulationInput) throws VipException {
+        inputBusiness.updateSimulationInput(getSessionUser().getEmail(), simulationInput);
     }
 
     /**
@@ -163,10 +158,9 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @param applicationName
      * @throws VipException
      */
-    public void removeSimulationInput(String inputName, String applicationName)
-            throws VipException {
-        inputBusiness.removeSimulationInput(
-                getSessionUser().getEmail(), inputName, applicationName);
+    @Override
+    public void removeSimulationInput(String inputName, String applicationName) throws VipException {
+        inputBusiness.removeSimulationInput(getSessionUser().getEmail(), inputName, applicationName);
     }
 
     /**
@@ -175,21 +169,18 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @param applicationName
      * @throws VipException
      */
-    public void removeSimulationInputExample(
-        String inputName, String applicationName)
-        throws VipException {
-        inputBusiness.removeSimulationInputExample(
-                inputName, applicationName);
+    @Override
+    public void removeSimulationInputExample(String inputName, String applicationName) throws VipException {
+        inputBusiness.removeSimulationInputExample(inputName, applicationName);
     }
 
     /**
      *
      * @return @throws VipException
      */
-    public List<SimulationInput> getSimulationInputByUser()
-        throws VipException {
-        return inputBusiness.getSimulationInputByUser(
-                getSessionUser().getEmail());
+    @Override
+    public List<SimulationInput> getSimulationInputByUser() throws VipException {
+        return inputBusiness.getSimulationInputByUser(getSessionUser().getEmail());
     }
 
     /**
@@ -197,10 +188,9 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @param simulationInput
      * @throws VipException
      */
-    public void saveInputsAsExamples(SimulationInput simulationInput)
-        throws VipException {
-        inputBusiness.saveSimulationInputAsExample(
-                simulationInput);
+    @Override
+    public void saveInputsAsExamples(SimulationInput simulationInput) throws VipException {
+        inputBusiness.saveSimulationInputAsExample(simulationInput);
     }
 
     /**
@@ -210,11 +200,9 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @throws VipException
      */
     @Override
-    public List<SimulationInput> getSimulationInputExamples(
-        String applicationName) throws VipException {
+    public List<SimulationInput> getSimulationInputExamples(String applicationName) throws VipException {
 
-        return inputBusiness.getSimulationInputExamples(
-                applicationName);
+        return inputBusiness.getSimulationInputExamples(applicationName);
     }
 
     /**
@@ -241,8 +229,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
             }
             if (sb.length() > 0) {
                 logger.error("Unable to kill the following simulations: {}", sb.toString());
-                throw new VipException("Unable to kill the following "
-                        + "simulations: " + sb.toString());
+                throw new VipException("Unable to kill the following " + "simulations: " + sb.toString());
             }
         } catch (CoreException ex) {
             throw new VipException(ex);
@@ -272,8 +259,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
 
         if (sb.length() > 0) {
             logger.error("Unable to clean the following simulations: {}", sb.toString());
-            throw new VipException("Unable to clean the following "
-                    + "simulations: " + sb.toString());
+            throw new VipException("Unable to clean the following " + "simulations: " + sb.toString());
         }
     }
 
@@ -282,6 +268,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @param simulationIDs
      * @throws VipException
      */
+    @Override
     public void purgeSimulations(List<String> simulationIDs) throws VipException {
         try {
             authenticateSystemAdministrator(logger);
@@ -300,8 +287,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
 
             if (sb.length() > 0) {
                 logger.error("Unable to purge the following simulations: {}", sb.toString());
-                throw new VipException("Unable to purge the following "
-                        + "simulations: " + sb.toString());
+                throw new VipException("Unable to purge the following " + "simulations: " + sb.toString());
             }
         } catch (CoreException ex) {
             throw new VipException(ex);
@@ -324,6 +310,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @param simulationID
      * @throws VipException
      */
+    @Override
     public void cleanWorkflow(String simulationID) throws VipException {
         trace(logger, "Cleaning simulation '" + simulationID + "'.");
         workflowBusiness.clean(simulationID, getSessionUser().getEmail());
@@ -350,8 +337,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
     @Override
     public Map<String, String> relaunchSimulation(String simulationID) throws VipException {
         trace(logger, "Relaunching simulation '" + simulationID + "'.");
-        return workflowBusiness.relaunch(
-                simulationID, getSessionUser().getFolder());
+        return workflowBusiness.relaunch(simulationID, getSessionUser().getFolder());
     }
 
     /**
@@ -360,15 +346,15 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @return
      * @throws VipException
      */
+    @Override
     public Workflow getSimulation(String workflowId) throws VipException {
         return listWorkflowsBusiness.getNotRefreshedWorkflow(workflowId);
     }
 
+    @Override
     public String getFile(String baseDir, String fileName) {
         try {
-            FileReader fr = new FileReader(
-                    server.getWorkflowsPath() + "/"
-                    + baseDir + "/" + fileName);
+            FileReader fr = new FileReader(server.getWorkflowsPath() + "/" + baseDir + "/" + fileName);
 
             BufferedReader br = new BufferedReader(fr);
 
@@ -390,26 +376,24 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
         return null;
     }
 
+    @Override
     public String getFileURL(String baseDir, String fileName) {
-        return "https://" + server.getApacheHost() + ":"
-                + server.getApacheSSLPort()
-                + "/workflows"
-                + baseDir + "/" + fileName;
+        return "https://" + server.getApacheHost() + ":" + server.getApacheSSLPort() + "/workflows" + baseDir + "/"
+                + fileName;
     }
 
+    @Override
     public List<String> getLogs(String baseDir) {
         List<String> list = new ArrayList<String>();
 
-        File folder = new File(server.getWorkflowsPath()
-                + "/" + baseDir);
+        File folder = new File(server.getWorkflowsPath() + "/" + baseDir);
 
         for (File f : folder.listFiles()) {
             if (f.isDirectory()) {
                 list.add(f.getName() + "-#-Folder");
             } else {
                 String fileSize = FileUtils.parseFileSize(f.length());
-                String info = f.getName() + "##" + fileSize
-                        + "##" + new Date(f.lastModified());
+                String info = f.getName() + "##" + fileSize + "##" + new Date(f.lastModified());
                 list.add(info + "-#-File");
             }
         }
@@ -421,12 +405,13 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @param path
      * @throws VipException
      */
+    @Override
     public void deleteLogData(String path) throws VipException {
         workflowBusiness.deleteLogData(path);
     }
 
-    public List<SimulationInput> getWorkflowsInputByUserAndAppName(
-        String user, String appName) {
+    @Override
+    public List<SimulationInput> getWorkflowsInputByUserAndAppName(String user, String appName) {
         try {
             return applicationInputDAO.getWorkflowInputByUserAndAppName(user, appName);
         } catch (DAOException ex) {
@@ -442,6 +427,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @return
      * @throws VipException
      */
+    @Override
     public List<String> getPerformanceStats(List<Workflow> workflowList, int type) throws VipException {
 
         try {
@@ -460,10 +446,8 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      */
     @Override
     public List<InOutData> getOutputData(String simulationID) throws VipException {
-        return workflowBusiness.getOutputData(
-                simulationID, getSessionUser().getFolder());
+        return workflowBusiness.getOutputData(simulationID, getSessionUser().getFolder());
     }
-
 
     /**
      *
@@ -473,8 +457,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      */
     @Override
     public List<InOutData> getInputData(String simulationID) throws VipException {
-        return workflowBusiness.getInputData(
-            simulationID, getSessionUser().getFolder());
+        return workflowBusiness.getInputData(simulationID, getSessionUser().getFolder());
     }
 
     /**
@@ -483,6 +466,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @return
      * @throws VipException
      */
+    @Override
     public List<Activity> getProcessors(String simulationID) throws VipException {
         return workflowBusiness.getProcessors(simulationID);
     }
@@ -503,6 +487,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
      * @param newUser
      * @throws VipException
      */
+    @Override
     public void updateUser(String currentUser, String newUser) throws VipException {
         trace(logger, "Updating user '" + currentUser + "' to '" + newUser + "'.");
         workflowBusiness.updateUser(currentUser, newUser);
@@ -526,8 +511,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
 
             if (sb.length() > 0) {
                 logger.error("Unable to mark completed the following simulations: {}", sb.toString());
-                throw new VipException("Unable to mark completed the following "
-                        + "simulations: " + sb.toString());
+                throw new VipException("Unable to mark completed the following " + "simulations: " + sb.toString());
             }
         } catch (CoreException ex) {
             throw new VipException(ex);
@@ -542,7 +526,7 @@ public class WorkflowServiceImpl extends AbstractRemoteServiceServlet implements
 
     @Override
     public void changeSimulationUser(String simulationId, String user) throws VipException {
-        trace(logger, "Changing user of simulation '" + simulationId + "' to "+user+".");
-        workflowBusiness.changeSimulationUser(simulationId,user);
+        trace(logger, "Changing user of simulation '" + simulationId + "' to " + user + ".");
+        workflowBusiness.changeSimulationUser(simulationId, user);
     }
 }

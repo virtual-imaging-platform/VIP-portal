@@ -1,16 +1,15 @@
 package fr.insalyon.creatis.vip.application.server.dao;
 
-import java.util.List;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Engine;
 import fr.insalyon.creatis.vip.application.models.Resource;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import java.util.List;
 
 public interface ResourceDAO {
-    
+
     public void add(Resource resource) throws DAOException;
 
     public void update(Resource resource) throws DAOException;

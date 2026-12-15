@@ -11,7 +11,7 @@ import com.smartgwt.client.data.fields.DataSourceTextField;
 public class DataUsersLayout extends DataSource {
 
     public DataUsersLayout() {
-        
+
         DataSourceBooleanField confirmedField = new DataSourceBooleanField("confirmed", "Confirmed");
         DataSourceBooleanField accountLocked = new DataSourceBooleanField("accountLocked", "Locked");
         DataSourceTextField email = new DataSourceTextField("email", "Email");
@@ -21,8 +21,6 @@ public class DataUsersLayout extends DataSource {
         setFields(confirmedField, email, name, lastLogin, accountLocked);
 
         setClientOnly(true);
-        
-
 
     }
 }

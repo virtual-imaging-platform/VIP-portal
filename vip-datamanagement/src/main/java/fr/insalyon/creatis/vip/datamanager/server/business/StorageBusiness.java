@@ -1,9 +1,11 @@
 package fr.insalyon.creatis.vip.datamanager.server.business;
 
+import static fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants.GROUP_APPEND;
+import static fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants.USERS_HOME;
+
 import fr.insalyon.creatis.vip.core.client.VipError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
 import fr.insalyon.creatis.vip.core.server.dao.GroupDAO;
 import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPExternalSafe;
@@ -14,14 +16,6 @@ import fr.insalyon.creatis.vip.datamanager.models.VipStoragePath;
 import fr.insalyon.creatis.vip.datamanager.server.DataManagerUtil;
 import fr.insalyon.creatis.vip.datamanager.server.business.LFCPermissionBusiness.LFCAccessType;
 import jakarta.annotation.PostConstruct;
-import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.io.input.ReaderInputStream;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -32,9 +26,13 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.*;
-
-import static fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants.GROUP_APPEND;
-import static fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants.USERS_HOME;
+import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.io.input.ReaderInputStream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -50,14 +48,9 @@ public class StorageBusiness extends CommonBusiness {
     private final VipStoragePathFactory vipStoragePathFactory;
     private ScheduledExecutorService scheduler;
 
-
     @Autowired
-    public StorageBusiness(
-            LFCBusiness lfcBusiness,
-            LFCPermissionBusiness lfcPermissionBusiness,
-            GroupDAO groupDAO,
-            TransferPoolBusiness transferPoolBusiness,
-            DataManagerBusiness dataManagerBusiness,
+    public StorageBusiness(LFCBusiness lfcBusiness, LFCPermissionBusiness lfcPermissionBusiness, GroupDAO groupDAO,
+            TransferPoolBusiness transferPoolBusiness, DataManagerBusiness dataManagerBusiness,
             VipStoragePathFactory vipStoragePathFactory) {
         this.lfcBusiness = lfcBusiness;
         this.lfcPermissionBusiness = lfcPermissionBusiness;
@@ -106,13 +99,13 @@ public class StorageBusiness extends CommonBusiness {
         }
     }
 
-    private Optional<PathInfo> listDirOrGetPathInfo(String pathString, boolean refresh, boolean onlyDir) throws VipException {
+    private Optional<PathInfo> listDirOrGetPathInfo(String pathString, boolean refresh, boolean onlyDir)
+            throws VipException {
         VipStoragePath path = vipStoragePathFactory.create(pathString);
         lfcPermissionBusiness.checkLFCPathPermission(path, LFCAccessType.READ);
 
         if (path.isRootPath()) {
-            List<Data> list = getRootDirectoriesName().stream()
-                    .map(name -> new Data(name, Data.Type.folder, null))
+            List<Data> list = getRootDirectoriesName().stream().map(name -> new Data(name, Data.Type.folder, null))
                     .toList();
             return Optional.of(new PathInfo(Data.Type.folder, list));
         }
@@ -170,7 +163,7 @@ public class StorageBusiness extends CommonBusiness {
         if (path.isRootPath()) {
             return null;
         }
-        if ( ! lfcBusiness.exists(path)) {
+        if (!lfcBusiness.exists(path)) {
             logger.info("{} trying to get modification date of a non-existing resource : {}", getUserEmail(), path);
             throw new VipException(DataManagementError.RESOURCE_NOT_FOUND_ERROR, path);
         }
@@ -182,7 +175,7 @@ public class StorageBusiness extends CommonBusiness {
         VipStoragePath path = vipStoragePathFactory.create(pathString);
         lfcPermissionBusiness.checkLFCPathPermission(path, LFCAccessType.DELETE);
 
-        if ( ! lfcBusiness.exists(path)) {
+        if (!lfcBusiness.exists(path)) {
             logger.info("{} trying to delete a non-existing resource : {}", getUserEmail(), path);
             throw new VipException(DataManagementError.RESOURCE_NOT_FOUND_ERROR, path);
         }
@@ -236,8 +229,8 @@ public class StorageBusiness extends CommonBusiness {
             long fileSize = fileData.getFirst().getLength();
             long maxSize = server.getCarminApiDataTransfertMaxSize();
             if (fileSize > maxSize) {
-                logger.error("{} trying to download a file too big {} ( {} > max {})",
-                        getUserEmail(), path, fileSize, maxSize);
+                logger.error("{} trying to download a file too big {} ( {} > max {})", getUserEmail(), path, fileSize,
+                        maxSize);
                 throw new VipException(DataManagementError.INVALID_DOWNLOAD, path, "File too big");
             }
         }
@@ -246,9 +239,7 @@ public class StorageBusiness extends CommonBusiness {
 
     @VIPExternalSafe
     public PoolOperation getOperation(String operationId) throws VipException {
-        PoolOperation operation = transferPoolBusiness.getOperationById(
-                operationId,
-                getUser().getFolder());
+        PoolOperation operation = transferPoolBusiness.getOperationById(operationId, getUser().getFolder());
         ensureOperationOwnership(operation, operationId);
         return operation;
     }
@@ -258,7 +249,7 @@ public class StorageBusiness extends CommonBusiness {
         PoolOperation operation = transferPoolBusiness.getDownloadPoolOperation(operationId);
         ensureOperationOwnership(operation, operationId);
 
-        if ( ! PoolOperation.Status.Done.equals(operation.getStatus())) {
+        if (!PoolOperation.Status.Done.equals(operation.getStatus())) {
             logger.info("{} trying to download an unfinished operation {}", getUserEmail(), operationId);
             throw new VipException(DataManagementError.INVALID_OPERATION, operationId, "Operation not finished");
         }
@@ -268,9 +259,9 @@ public class StorageBusiness extends CommonBusiness {
 
     private void ensureOperationOwnership(PoolOperation operation, String operationId) throws VipException {
         String currentUserEmail = getUserEmail();
-        if (operation.getUser() == null || ! operation.getUser().equals(currentUserEmail)) {
-            logger.error("Operation {} does not belong to current user {} but to {}",
-                    operationId, currentUserEmail, operation.getUser());
+        if (operation.getUser() == null || !operation.getUser().equals(currentUserEmail)) {
+            logger.error("Operation {} does not belong to current user {} but to {}", operationId, currentUserEmail,
+                    operation.getUser());
             throw new VipException(DataManagementError.OPERATION_PERMISSION_ERROR, operationId);
         }
     }
@@ -278,21 +269,19 @@ public class StorageBusiness extends CommonBusiness {
     private File buildFileFromPoolOperation(PoolOperation operation) throws VipException {
         File file = new File(operation.getDest());
         if (file.isDirectory()) {
-            file = new File(operation.getDest() + "/"
-                    + FilenameUtils.getName(operation.getSource()));
+            file = new File(operation.getDest() + "/" + FilenameUtils.getName(operation.getSource()));
         }
-        if ( ! file.exists()) {
-            logger.error("{} trying to download a non-existing-file {}. Operation : {}", getUserEmail(), file, operation.getId());
+        if (!file.exists()) {
+            logger.error("{} trying to download a non-existing-file {}. Operation : {}", getUserEmail(), file,
+                    operation.getId());
             throw new VipException(DataManagementError.INVALID_OPERATION, operation.getId(), "File not available");
         }
         return file;
     }
 
     @VIPExternalSafe
-    public String submitUploadFromInputStream(
-            String destinationDir,
-            String filename,
-            InputStream inputStream) throws VipException {
+    public String submitUploadFromInputStream(String destinationDir, String filename, InputStream inputStream)
+            throws VipException {
         String cleanFileName = DataManagerUtil.getCleanFilename(filename);
         String destination = Path.of(destinationDir, cleanFileName).toString();
         Optional<String> operationId = uploadFromFromInputStream(destination, inputStream, false, false);
@@ -303,8 +292,7 @@ public class StorageBusiness extends CommonBusiness {
     }
 
     @VIPExternalSafe
-    public void uploadFileOrCreateDirFromInputStream(String pathString, InputStream is)
-            throws VipException {
+    public void uploadFileOrCreateDirFromInputStream(String pathString, InputStream is) throws VipException {
         uploadFromFromInputStream(pathString, is, true, true);
     }
 
@@ -322,9 +310,8 @@ public class StorageBusiness extends CommonBusiness {
 
     // ################## UPLOAD stuff
 
-    private Optional<String> uploadFromFromInputStream(
-            String pathString, InputStream is, boolean createDirIfEmpty, boolean waitForOperationToFinish)
-            throws VipException {
+    private Optional<String> uploadFromFromInputStream(String pathString, InputStream is, boolean createDirIfEmpty,
+            boolean waitForOperationToFinish) throws VipException {
         VipStoragePath destinationPath = vipStoragePathFactory.create(pathString);
         lfcPermissionBusiness.checkLFCPathPermission(destinationPath, LFCAccessType.UPLOAD);
 
@@ -337,8 +324,7 @@ public class StorageBusiness extends CommonBusiness {
             logger.debug("no content in upload, creating dir : {}", pathString);
             lfcBusiness.createDir(destinationPath);
             return Optional.empty();
-        }
-        else if (isFileEmpty) {
+        } else if (isFileEmpty) {
             logger.error("'{}' uploading empty file to '{}'", getUserEmail(), destinationPath);
             throw new VipException(DataManagementError.INVALID_UPLOAD, destinationPath, "File must not be empty");
         }
@@ -353,10 +339,8 @@ public class StorageBusiness extends CommonBusiness {
     private InputStream getBase64InputStream(String base64Content) throws VipException {
         try {
             Base64.Decoder decoder = Base64.getDecoder();
-            InputStream inputStream = ReaderInputStream.builder()
-                    .setReader(new StringReader(base64Content))
-                    .setCharset(StandardCharsets.UTF_8)
-                    .get();
+            InputStream inputStream = ReaderInputStream.builder().setReader(new StringReader(base64Content))
+                    .setCharset(StandardCharsets.UTF_8).get();
             return decoder.wrap(inputStream);
         } catch (IOException e) {
             logger.error("Error getting base64 input stream", e);
@@ -375,8 +359,7 @@ public class StorageBusiness extends CommonBusiness {
             while ((bytesRead = is.read(buffer)) != -1) {
                 totalBytesRead += bytesRead;
                 if (maxSize != null && maxSize > 0 && totalBytesRead > maxSize) {
-                    logger.error("Trying to upload a file too big ({} bytes, max {} bytes)",
-                            totalBytesRead, maxSize);
+                    logger.error("Trying to upload a file too big ({} bytes, max {} bytes)", totalBytesRead, maxSize);
                     throw new VipException(DataManagementError.FILE_TOO_BIG, maxSize);
                 }
                 isFileEmpty = false;
@@ -403,14 +386,16 @@ public class StorageBusiness extends CommonBusiness {
 
     private String buildUniqueLocalUploadPath(String cleanFileName) {
         // DataManagerBusiness.getUploadRootDirectory(false) creates un unique folder
-        return Path.of(dataManagerBusiness.getUploadRootDirectory(false),cleanFileName).toString();
+        return Path.of(dataManagerBusiness.getUploadRootDirectory(false), cleanFileName).toString();
     }
 
-    private void checkUploadIsPossible(VipStoragePath destination, String actionLabel, VipError vipError) throws VipException {
+    private void checkUploadIsPossible(VipStoragePath destination, String actionLabel, VipError vipError)
+            throws VipException {
         checkUploadIsPossible(null, destination, actionLabel, vipError);
     }
 
-    private void checkUploadIsPossible(VipStoragePath destinationDir, VipStoragePath destination, String actionLabel, VipError vipError) throws VipException {
+    private void checkUploadIsPossible(VipStoragePath destinationDir, VipStoragePath destination, String actionLabel,
+            VipError vipError) throws VipException {
         if (destinationDir == null) {
             destinationDir = vipStoragePathFactory.create(destination.getVipPath().getParent());
         }
@@ -423,7 +408,7 @@ public class StorageBusiness extends CommonBusiness {
             logger.info("'{}' {} in a non-existing folder '{}'", getUserEmail(), actionLabel, destination);
             throw new VipException(vipError, destination, "Parent directory does not exist");
         }
-        if ( ! parentInfo.get().equals(Data.Type.folder)) {
+        if (!parentInfo.get().equals(Data.Type.folder)) {
             logger.info("'{}' {} but the parent is a file '{}'", getUserEmail(), actionLabel, destination);
             throw new VipException(vipError, destination, "Parent directory is a file");
         }
@@ -437,14 +422,13 @@ public class StorageBusiness extends CommonBusiness {
 
     // ############### Async stuff
 
-    private void waitForOperationOrTimeout(String operationId)
-            throws VipException {
+    private void waitForOperationOrTimeout(String operationId) throws VipException {
         Callable<Boolean> isDownloadOverCall = () -> isOperationOver(operationId);
 
         Callable<Boolean> waitForDownloadCall = () -> {
             while (true) {
-                Future<Boolean> isDownloadOverFuture =
-                        scheduler.schedule(isDownloadOverCall, getRetryDelay(), TimeUnit.SECONDS);
+                Future<Boolean> isDownloadOverFuture = scheduler.schedule(isDownloadOverCall, getRetryDelay(),
+                        TimeUnit.SECONDS);
                 if (isDownloadOverFuture.get()) {
                     return true;
                 }
@@ -455,8 +439,7 @@ public class StorageBusiness extends CommonBusiness {
         timeoutOperationCompletionFuture(operationId, completionFuture, getTimeout());
     }
 
-    private boolean isOperationOver(String operationId)
-            throws VipException {
+    private boolean isOperationOver(String operationId) throws VipException {
         PoolOperation.Status operationStatus = transferPoolBusiness.getOperationStatus(operationId);
 
         return switch (operationStatus) {
@@ -472,9 +455,8 @@ public class StorageBusiness extends CommonBusiness {
         };
     }
 
-    private void timeoutOperationCompletionFuture(
-            String operationId,
-            Future<Boolean> completionFuture, int timeoutInSeconds) throws VipException {
+    private void timeoutOperationCompletionFuture(String operationId, Future<Boolean> completionFuture,
+            int timeoutInSeconds) throws VipException {
         try {
             completionFuture.get(timeoutInSeconds, TimeUnit.SECONDS);
         } catch (InterruptedException e) {

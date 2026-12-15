@@ -6,28 +6,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.core.env.Environment;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
 import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizationRequestRepository;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.firewall.DefaultHttpFirewall;
 import org.springframework.security.web.firewall.HttpFirewall;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.Arrays;
-import java.util.List;
 
 /**
  * Spring security configuration.
  *
- * Defines Spring security settings for all inbound requests on paths other than /rest/**,
- * which is handled in {@link RestApiSecurityConfig}
+ * Defines Spring security settings for all inbound requests on paths other than /rest/**, which is handled in
+ * {@link RestApiSecurityConfig}
  */
 
 @Configuration
@@ -52,22 +44,20 @@ public class GeneralSecurityConfig {
                 .headers((headers) -> headers.frameOptions((frameOptions) -> frameOptions.sameOrigin()))
                 .csrf((csrf) -> csrf.disable());
         if (oidcLoginConfig.getLoginProviders().size() > 0) {
-            http.oauth2Login((oauth2)->oauth2
+            http.oauth2Login((oauth2) -> oauth2
                     .clientRegistrationRepository(oidcLoginConfig.getClientRegistrationRepository())
-                    .authorizationEndpoint((authorization)->authorization
-                            .baseUri("/oauth2/authorize-client")
+                    .authorizationEndpoint((authorization) -> authorization.baseUri("/oauth2/authorize-client")
                             .authorizationRequestRepository(new HttpSessionOAuth2AuthorizationRequestRepository()))
-                    .tokenEndpoint((token)->token
+                    .tokenEndpoint((token) -> token
                             .accessTokenResponseClient(new RestClientAuthorizationCodeTokenResponseClient()))
-                    .defaultSuccessUrl("/rest/loginOIDC", true)
-                    .failureUrl("/loginFailure"));
+                    .defaultSuccessUrl("/rest/loginOIDC", true).failureUrl("/loginFailure"));
         }
         return http.build();
     }
 
     /*
-        Use the StrictHttpFirewall but allow "//" in url as it is used in gwt rpc calls
-        This should be removed once GWT is out
+     * Use the StrictHttpFirewall but allow "//" in url as it is used in gwt rpc calls This should be removed once GWT
+     * is out
      */
     @Bean
     public HttpFirewall httpFirewall() {

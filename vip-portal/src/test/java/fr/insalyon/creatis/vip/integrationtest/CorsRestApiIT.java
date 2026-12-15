@@ -1,16 +1,15 @@
 package fr.insalyon.creatis.vip.integrationtest;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
-
 import fr.insalyon.creatis.grida.client.GRIDAClientException;
 import fr.insalyon.creatis.vip.api.rest.config.BaseRestApiSpringIT;
 import fr.insalyon.creatis.vip.api.tools.spring.ApikeyRequestPostProcessor;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.integrationtest.ServerMockConfig;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 public class CorsRestApiIT extends BaseRestApiSpringIT {
 
@@ -20,25 +19,20 @@ public class CorsRestApiIT extends BaseRestApiSpringIT {
     /**
      * Axel :
      *
-     * How CORS is handled in spring and spring security :
-     * - CORS config/exceptions can be configured in the spring MVC config (with WebMvcConfigurer),
-     *      this ensures CORS security finely when the request gets to the spring MVC dispatcher,
-     *      but with spring security, spring security must not block the request itself
-     * - Spring security can get automatically CORS config/exceptions from the MVC config (with WebMvcConfigurer)
-     *      BUT it takes it from the ROOT webApplicationContext, not from a child one
-     *      (so not from the SpringRestApiConfig in our case)
-     *      In VIP, when the context was split from 1 big single context to 1 ROOT and 2 children context,
-     *      CORS was then misconfigured because without the proper config, spring security let the GET/POST/ETC requests
-     *      go on but blocks the preflight (OPTION) ones.
-     *      Preflight requests are mandatory in browsers, so this makes CORS fail
+     * How CORS is handled in spring and spring security : - CORS config/exceptions can be configured in the spring MVC
+     * config (with WebMvcConfigurer), this ensures CORS security finely when the request gets to the spring MVC
+     * dispatcher, but with spring security, spring security must not block the request itself - Spring security can get
+     * automatically CORS config/exceptions from the MVC config (with WebMvcConfigurer) BUT it takes it from the ROOT
+     * webApplicationContext, not from a child one (so not from the SpringRestApiConfig in our case) In VIP, when the
+     * context was split from 1 big single context to 1 ROOT and 2 children context, CORS was then misconfigured because
+     * without the proper config, spring security let the GET/POST/ETC requests go on but blocks the preflight (OPTION)
+     * ones. Preflight requests are mandatory in browsers, so this makes CORS fail
      *
-     * The easiest solution I found is to make custom CORS configurations in the spring security filter chain,
-     * let spring security handle everything and not configure anything in spring MVC.
-     * So :
-     * - The "/rest" filter chain has the CORS config with exceptions
-     * - The other filter chains ("/internal" and "/") has the default security (Blocks preflight but let the rest)
-     *   This should not be strict because in the case where the web server is behind a reverse proxy, spring will
-     *   interpret
+     * The easiest solution I found is to make custom CORS configurations in the spring security filter chain, let
+     * spring security handle everything and not configure anything in spring MVC. So : - The "/rest" filter chain has
+     * the CORS config with exceptions - The other filter chains ("/internal" and "/") has the default security (Blocks
+     * preflight but let the rest) This should not be strict because in the case where the web server is behind a
+     * reverse proxy, spring will interpret
      *
      * see @{@link fr.insalyon.creatis.vip.core.server.security.RestApiSecurityConfig}
      * see @{@link fr.insalyon.creatis.vip.core.server.security.GeneralSecurityConfig}
@@ -58,10 +52,8 @@ public class CorsRestApiIT extends BaseRestApiSpringIT {
     // without an Origin header (not CORS), with a valid api key, GET is ok
     @Test
     public void testGetWithoutOrigin() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders
-                        .get("/rest/pipelines")
-                        .with(ApikeyRequestPostProcessor.apikey("testapikey", apikey)))
-                .andDo(MockMvcResultHandlers.print())
+        mockMvc.perform(MockMvcRequestBuilders.get("/rest/pipelines")
+                .with(ApikeyRequestPostProcessor.apikey("testapikey", apikey))).andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist("Access-Control-Allow-Origin"));
     }
@@ -69,20 +61,16 @@ public class CorsRestApiIT extends BaseRestApiSpringIT {
     // without an Origin header (not CORS), with a wrong api key, GET is 401
     @Test
     public void testGetWithBadApiKeyWithoutOrigin() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders
-                        .get("/rest/pipelines")
-                        .with(ApikeyRequestPostProcessor.apikey("testapikey", "WRONGAPIKEY")))
-                .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+        mockMvc.perform(MockMvcRequestBuilders.get("/rest/pipelines")
+                .with(ApikeyRequestPostProcessor.apikey("testapikey", "WRONGAPIKEY")))
+                .andDo(MockMvcResultHandlers.print()).andExpect(MockMvcResultMatchers.status().isUnauthorized())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
     // without an Origin header and without credential, OPTION is not a preflight, so not CORS, and is rejected
     @Test
     public void testPreflightWithoutOrigin() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders
-                        .options("/rest/pipelines"))
-                .andDo(MockMvcResultHandlers.print())
+        mockMvc.perform(MockMvcRequestBuilders.options("/rest/pipelines")).andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist("Access-Control-Allow-Origin"));
     }
@@ -90,11 +78,8 @@ public class CorsRestApiIT extends BaseRestApiSpringIT {
     // with a bad origin, GET should be forbidden by CORS
     @Test
     public void testCORSGetWithBadOrigin() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders
-                        .get("/rest/pipelines")
-                        .header("Origin", "https://bad-url.com")
-                        .with(ApikeyRequestPostProcessor.apikey("testapikey", apikey)))
-                .andDo(MockMvcResultHandlers.print())
+        mockMvc.perform(MockMvcRequestBuilders.get("/rest/pipelines").header("Origin", "https://bad-url.com")
+                .with(ApikeyRequestPostProcessor.apikey("testapikey", apikey))).andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist("Access-Control-Allow-Origin"));
     }
@@ -102,11 +87,8 @@ public class CorsRestApiIT extends BaseRestApiSpringIT {
     // with a bad origin, preflight OPTION should be forbidden by CORS
     @Test
     public void testCORSPreflightWithBadOrigin() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders
-                        .options("/rest/pipelines")
-                        .header("Origin", "https://bad-url.com")
-                        .header("Access-Control-Request-Method", "GET"))
-                .andDo(MockMvcResultHandlers.print())
+        mockMvc.perform(MockMvcRequestBuilders.options("/rest/pipelines").header("Origin", "https://bad-url.com")
+                .header("Access-Control-Request-Method", "GET")).andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist("Access-Control-Allow-Origin"));
     }
@@ -114,28 +96,22 @@ public class CorsRestApiIT extends BaseRestApiSpringIT {
     // with an allowed origin an valid api key, GET should be OK
     @Test
     public void testCORSGetWithOriginOk() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders
-                        .get("/rest/pipelines")
-                        .header("Origin", ServerMockConfig.TEST_CORS_URL)
-                        .with(ApikeyRequestPostProcessor.apikey("testapikey", apikey)))
-                .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.header().string("Access-Control-Allow-Origin", ServerMockConfig.TEST_CORS_URL));
+        mockMvc.perform(MockMvcRequestBuilders.get("/rest/pipelines").header("Origin", ServerMockConfig.TEST_CORS_URL)
+                .with(ApikeyRequestPostProcessor.apikey("testapikey", apikey))).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isOk()).andExpect(MockMvcResultMatchers.header()
+                        .string("Access-Control-Allow-Origin", ServerMockConfig.TEST_CORS_URL));
     }
 
     // with an allowed origin, preflight OPTION should be ok and return CORS info
     // a preflight specify the HTTP method to check, so we test each one
     public void testCORSPreflightWithOriginOk(String method) throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders
-                        .options("/rest/pipelines")
-                        .header("Origin", ServerMockConfig.TEST_CORS_URL)
-                        .header("Access-Control-Request-Method", method))
-                .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.header().string("Access-Control-Allow-Origin", ServerMockConfig.TEST_CORS_URL))
+        mockMvc.perform(MockMvcRequestBuilders.options("/rest/pipelines")
+                .header("Origin", ServerMockConfig.TEST_CORS_URL).header("Access-Control-Request-Method", method))
+                .andDo(MockMvcResultHandlers.print()).andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.header().string("Access-Control-Allow-Origin",
+                        ServerMockConfig.TEST_CORS_URL))
                 .andExpect(MockMvcResultMatchers.header().string("Access-Control-Allow-Methods", method));
     }
-
 
     @Test
     public void testCORSPreflightGETWithOriginOk() throws Exception {
@@ -170,12 +146,11 @@ public class CorsRestApiIT extends BaseRestApiSpringIT {
     // security. Actually, the /internal controllers are not loaded in this test context, only the /rest ones.
     @Test
     public void testCORSGetWithOriginOkButOnInternalApi() throws Exception {
-        buildMockMvc("internal").perform(MockMvcRequestBuilders
-                        .get("/internal/platform")
+        buildMockMvc("internal")
+                .perform(MockMvcRequestBuilders.get("/internal/platform")
                         .header("Origin", ServerMockConfig.TEST_CORS_URL)
                         .with(ApikeyRequestPostProcessor.apikey("testapikey", apikey)))
-                .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andDo(MockMvcResultHandlers.print()).andExpect(MockMvcResultMatchers.status().isUnauthorized())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
@@ -183,22 +158,19 @@ public class CorsRestApiIT extends BaseRestApiSpringIT {
     // not a preflight, so OK
     @Test
     public void testCORSGetWithOriginOkButNonRestApi() throws Exception {
-        buildMockMvc("testservletpath").perform(MockMvcRequestBuilders
-                        .get("/testservletpath/platform")
+        buildMockMvc("testservletpath")
+                .perform(MockMvcRequestBuilders.get("/testservletpath/platform")
                         .header("Origin", ServerMockConfig.TEST_CORS_URL)
                         .with(ApikeyRequestPostProcessor.apikey("testapikey", apikey)))
-                .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andDo(MockMvcResultHandlers.print()).andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
     // Same thing but verify it is ok without CORS
     @Test
     public void testGetWithOriginOkButNonRestApi() throws Exception {
-        buildMockMvc("testservletpath").perform(MockMvcRequestBuilders
-                        .get("/testservletpath/platform"))
-                .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isOk())
+        buildMockMvc("testservletpath").perform(MockMvcRequestBuilders.get("/testservletpath/platform"))
+                .andDo(MockMvcResultHandlers.print()).andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
@@ -206,12 +178,9 @@ public class CorsRestApiIT extends BaseRestApiSpringIT {
     // must use the non-secured /platform endpoint, see previous test why
     @Test
     public void testCORSPreflightWithOriginOkButOnInternalApi() throws Exception {
-        buildMockMvc("internal").perform(MockMvcRequestBuilders
-                        .options("/internal/platform")
-                        .header("Origin", ServerMockConfig.TEST_CORS_URL)
-                        .header("Access-Control-Request-Method", "GET"))
-                .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isForbidden())
+        buildMockMvc("internal").perform(MockMvcRequestBuilders.options("/internal/platform")
+                .header("Origin", ServerMockConfig.TEST_CORS_URL).header("Access-Control-Request-Method", "GET"))
+                .andDo(MockMvcResultHandlers.print()).andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist("Access-Control-Allow-Origin"));
     }
 

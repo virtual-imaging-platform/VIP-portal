@@ -1,18 +1,5 @@
 package fr.insalyon.creatis.vip.api.business;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.Map;
-import java.util.function.Supplier;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.boutiques.model.BoutiquesDescriptor;
 import fr.insalyon.creatis.boutiques.model.Input;
 import fr.insalyon.creatis.vip.api.exception.ApiError;
@@ -29,6 +16,15 @@ import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.Server;
 import fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class PipelineBusiness {
@@ -43,8 +39,7 @@ public class PipelineBusiness {
     private final AppVersionBusiness appVersionBusiness;
 
     @Autowired
-    public PipelineBusiness(
-            Supplier<User> currentUserProvider, Server server, ApplicationBusiness applicationBusiness,
+    public PipelineBusiness(Supplier<User> currentUserProvider, Server server, ApplicationBusiness applicationBusiness,
             BoutiquesBusiness boutiquesBusiness, AppVersionBusiness appVersionBusiness) {
         this.currentUserProvider = currentUserProvider;
         this.server = server;
@@ -53,7 +48,7 @@ public class PipelineBusiness {
         this.appVersionBusiness = appVersionBusiness;
     }
 
-    //*********************** pipeline id format validation **********************************
+    // *********************** pipeline id format validation **********************************
 
     public String getPipelineIdentifier(String applicationName, String applicationVersion) {
         return applicationName + "/" + applicationVersion;
@@ -78,7 +73,6 @@ public class PipelineBusiness {
 
     // *************************** public methods ***********************
 
-
     /**
      * Returns pipeline + parameters without the results-directory param
      */
@@ -92,9 +86,8 @@ public class PipelineBusiness {
     public Pipeline getPipelineWithResultsDirectory(String pipelineId) throws VipException {
         // boutiques must not contain it, we always add it
         Pipeline p = getPipelineFromBoutiquesDescriptor(pipelineId);
-        p.getParameters().add(new PipelineParameter(
-                CoreConstants.RESULTS_DIRECTORY_PARAM_NAME, ParameterType.File, false, false,
-                DataManagerConstants.ROOT + "/" + DataManagerConstants.USERS_HOME, "Results directory"));
+        p.getParameters().add(new PipelineParameter(CoreConstants.RESULTS_DIRECTORY_PARAM_NAME, ParameterType.File,
+                false, false, DataManagerConstants.ROOT + "/" + DataManagerConstants.USERS_HOME, "Results directory"));
         return p;
     }
 
@@ -110,11 +103,8 @@ public class PipelineBusiness {
             List<AppVersion> versions = appVersionBusiness.getVersions(a.getName());
             for (AppVersion av : versions) {
                 if (isApplicationVersionUsableInApi(av)) {
-                    pipelines.add(
-                            new Pipeline(getPipelineIdentifier(
-                                    a.getName(), av.getVersion()),
-                                    a.getName(), av.getVersion())
-                    );
+                    pipelines.add(new Pipeline(getPipelineIdentifier(a.getName(), av.getVersion()), a.getName(),
+                            av.getVersion()));
                 }
             }
         }
@@ -162,8 +152,8 @@ public class PipelineBusiness {
     // ********************* Basic stuff **************************************
 
     /**
-     *  Get the pipeline parameters from the boutiques file
-     *  Warning : this does not include the results-directory parameter
+     * Get the pipeline parameters from the boutiques file Warning : this does not include the results-directory
+     * parameter
      */
     private Pipeline getPipelineFromBoutiquesDescriptor(String pipelineId) throws VipException {
         // download the boutiques file and parse it
@@ -177,9 +167,9 @@ public class PipelineBusiness {
                 continue; // hide overriddenInputs from pipeline visible parameters
             }
             ParameterType type = ParameterType.fromBoutiquesInput(input);
-            PipelineParameter pp = new PipelineParameter(
-                    input.getId(), type, input.getOptional() != null && input.getOptional(),false,
-                    input.getDefaultValue(), input.getDescription());
+            PipelineParameter pp = new PipelineParameter(input.getId(), type,
+                    input.getOptional() != null && input.getOptional(), false, input.getDefaultValue(),
+                    input.getDescription());
             p.getParameters().add(pp);
         }
         // store overriddenInputs in pipeline object to avoid parsing the descriptor again later
@@ -216,12 +206,12 @@ public class PipelineBusiness {
         String version = appVersion.getVersion();
 
         // check it is visible or in white list
-        if ( ! isApplicationVersionUsableInApi(appVersion)) {
+        if (!isApplicationVersionUsableInApi(appVersion)) {
             logger.error("Application {}/{} not visible or in api whitelist", appName, version);
             throw new VipException(ApiError.PIPELINE_NOT_FOUND, getPipelineIdentifier(appName, version));
         }
 
-        // check the user can use it 
+        // check the user can use it
         List<Application> apps = applicationBusiness.getApplications(currentUserProvider.get());
 
         for (Application app : apps) {

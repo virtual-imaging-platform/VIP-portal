@@ -28,10 +28,10 @@ public class SimulationTab extends AbstractSimulationTab {
         tabSet.addTab(chartsTab);
 
         if (CoreModule.user.isSystemAdministrator() || CoreModule.user.isDeveloper()) {
-            
+
             tasksTab = new SummaryTab(simulationID, completed);
             tabSet.addTab(tasksTab);
-            
+
             logsTab = new LogsTab(simulationID);
             tabSet.addTab(logsTab);
         }

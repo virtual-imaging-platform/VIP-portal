@@ -21,8 +21,7 @@ public class PublicationModule extends Module {
         CoreModule.getHomePageActions().put(CoreConstants.HOME_ACTION_SHOW_PUBLICATIONS, new Runnable() {
             @Override
             public void run() {
-                Layout.getInstance().addTab(
-                        PublicationConstants.TAB_PUBLICATION, PublicationTab::new);
+                Layout.getInstance().addTab(PublicationConstants.TAB_PUBLICATION, PublicationTab::new);
             }
         });
     }

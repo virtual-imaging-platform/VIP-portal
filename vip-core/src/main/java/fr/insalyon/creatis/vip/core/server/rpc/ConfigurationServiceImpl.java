@@ -1,16 +1,7 @@
 package fr.insalyon.creatis.vip.core.server.rpc;
 
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationService;
-import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
 import fr.insalyon.creatis.vip.core.client.view.CoreException;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
@@ -19,10 +10,10 @@ import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.UsageStats;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.AuthenticationBusiness;
-import fr.insalyon.creatis.vip.core.server.business.ProxyBusiness;
 import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
 import fr.insalyon.creatis.vip.core.server.business.GroupBusiness;
 import fr.insalyon.creatis.vip.core.server.business.PasswordBusiness;
+import fr.insalyon.creatis.vip.core.server.business.ProxyBusiness;
 import fr.insalyon.creatis.vip.core.server.business.SessionBusiness;
 import fr.insalyon.creatis.vip.core.server.business.TermsOfUseBusiness;
 import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
@@ -31,6 +22,12 @@ import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
 import fr.insalyon.creatis.vip.core.server.inter.GroupInterface;
 import jakarta.servlet.ServletException;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet implements ConfigurationService {
 
@@ -63,7 +60,7 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
         authenticationBusiness = getBean(AuthenticationBusiness.class);
         sessionBusiness = getBean(SessionBusiness.class);
     }
-    
+
     @Override
     public User configure() throws CoreException {
         try {
@@ -84,7 +81,6 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
             throw new CoreException(ex);
         }
     }
-
 
     @Override
     public void signout() throws CoreException {
@@ -124,7 +120,7 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
     @Override
     public void sendResetCode(String email) throws CoreException {
         try {
-            //do not add a trace here: it should be reachable without authentication (#2632)
+            // do not add a trace here: it should be reachable without authentication (#2632)
             emailBusiness.sendResetCode(email);
         } catch (VipException ex) {
             throw new CoreException(ex);
@@ -201,9 +197,9 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
             if (groupInterface != null) {
                 items = groupInterface.getItems(groupName);
             } else {
-                logger.info("No interface is present for GroupInterface !"); 
+                logger.info("No interface is present for GroupInterface !");
             }
-            
+
             return items;
         } catch (VipException e) {
             throw new CoreException(e);
@@ -216,7 +212,7 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
             if (groupInterface != null) {
                 groupInterface.delete(item, groupname);
             } else {
-                logger.info("No interface is present for GroupInterface !"); 
+                logger.info("No interface is present for GroupInterface !");
             }
         } catch (VipException e) {
             throw new CoreException(e);
@@ -226,9 +222,7 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
     @Override
     public User removeUser(String email) throws CoreException {
         try {
-            User user = email != null
-                ? userBusiness.getUser(email)
-                : getSessionUser();
+            User user = email != null ? userBusiness.getUser(email) : getSessionUser();
             if (email != null) {
                 authenticateSystemAdministrator(logger);
             }
@@ -242,15 +236,13 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
     }
 
     @Override
-    public Map<Group, GROUP_ROLE> getUserGroups(String email)
-        throws CoreException {
+    public Map<Group, GROUP_ROLE> getUserGroups(String email) throws CoreException {
         try {
             if (email != null) {
                 authenticateSystemAdministrator(logger);
                 return userBusiness.getUserGroups(email);
             } else {
-                return userBusiness.getUserGroups(
-                        getSessionUser().getEmail());
+                return userBusiness.getUserGroups(getSessionUser().getEmail());
             }
         } catch (VipException ex) {
             throw new CoreException(ex);
@@ -262,10 +254,11 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
      */
     private void authenticateGroupAdministrator(Logger logger, String groupName) throws CoreException {
 
-        try{
+        try {
             authenticateSystemAdministrator(logger);
             return;
-        } catch(CoreException ignored){ } // The user is not a system administrator. Ignore the exception.
+        } catch (CoreException ignored) {
+        } // The user is not a system administrator. Ignore the exception.
 
         User user = getSessionUser();
         Map<Group, GROUP_ROLE> userGroups = getUserGroups(null);
@@ -313,20 +306,12 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
     }
 
     @Override
-    public void updateUser(
-        String email, UserLevel level, CountryCode countryCode,
-        int maxRunningSimulations, Map<String, GROUP_ROLE> groups,
-        boolean locked)
-        throws CoreException {
+    public void updateUser(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations,
+            Map<String, GROUP_ROLE> groups, boolean locked) throws CoreException {
         try {
             authenticateSystemAdministrator(logger);
             trace(logger, "Updating user '" + email + "'.");
-            userBusiness.updateUser(
-                email,
-                level,
-                countryCode,
-                maxRunningSimulations,
-                locked);
+            userBusiness.updateUser(email, level, countryCode, maxRunningSimulations, locked);
             userBusiness.setUserGroups(email, groups);
         } catch (VipException ex) {
             throw new CoreException(ex);
@@ -354,14 +339,10 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
     }
 
     @Override
-    public void updateUserPassword(String currentPassword, String newPassword)
-            throws CoreException {
+    public void updateUserPassword(String currentPassword, String newPassword) throws CoreException {
         try {
             trace(logger, "Updating user password.");
-            passwordBusiness.update(
-                getSessionUser(),
-                currentPassword,
-                newPassword);
+            passwordBusiness.update(getSessionUser(), currentPassword, newPassword);
         } catch (VipException ex) {
             throw new CoreException(ex);
         }
@@ -391,8 +372,7 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
             String newEmail = currentUser.getNextEmail();
             trace(logger, "Confirming email change from " + currentEmail + " to " + newEmail);
             if (code == null || !code.equals(currentUser.getCode())) {
-                logger.error("Wrong validation code for {} : {} vs {}",
-                        currentEmail, code, currentUser.getCode());
+                logger.error("Wrong validation code for {} : {} vs {}", currentEmail, code, currentUser.getCode());
                 throw new CoreException("Wrong validation code");
             }
             userBusiness.updateUserEmail(currentEmail, newEmail);
@@ -424,11 +404,9 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
     }
 
     @Override
-    public void sendContactMail(String category, String subject, String comment)
-            throws CoreException {
+    public void sendContactMail(String category, String subject, String comment) throws CoreException {
         try {
-            emailBusiness.sendContactMail(
-                    getSessionUser(), category, subject, comment);
+            emailBusiness.sendContactMail(getSessionUser(), category, subject, comment);
 
         } catch (VipException ex) {
             throw new CoreException(ex);
@@ -467,8 +445,7 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
     }
 
     @Override
-    public void removeUserFromGroup(String email, String groupName)
-            throws CoreException {
+    public void removeUserFromGroup(String email, String groupName) throws CoreException {
         try {
             if (email != null) {
                 authenticateSystemAdministrator(logger);
@@ -484,8 +461,7 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
     }
 
     @Override
-    public void resetPassword(String email, String code, String password)
-            throws CoreException {
+    public void resetPassword(String email, String code, String password) throws CoreException {
         try {
             logger.info("(" + email + ") Reseting password.");
             passwordBusiness.reset(email, code, password);
@@ -545,8 +521,7 @@ public class ConfigurationServiceImpl extends AbstractRemoteServiceServlet imple
     @Override
     public boolean testLastUpdatePublication() throws CoreException {
         try {
-            return userBusiness.testLastUpdatePublication(
-                    getSessionUser().getEmail());
+            return userBusiness.testLastUpdatePublication(getSessionUser().getEmail());
         } catch (VipException ex) {
             throw new CoreException(ex);
         }

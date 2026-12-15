@@ -38,7 +38,7 @@ public class AbstractComposeWindow extends Window {
         vLayout.setPadding(5);
 
         modal = new ModalWindow(vLayout);
-        
+
         configureRichTextEditor();
 
         this.addItem(vLayout);
@@ -51,7 +51,7 @@ public class AbstractComposeWindow extends Window {
         richTextEditor.setOverflow(Overflow.HIDDEN);
         richTextEditor.setCanDragResize(true);
         richTextEditor.setShowEdges(true);
-        richTextEditor.setControlGroups("fontControls", "formatControls",
-                "styleControls", "editControls", "colorControls", "insertControls");
+        richTextEditor.setControlGroups("fontControls", "formatControls", "styleControls", "editControls",
+                "colorControls", "insertControls");
     }
 }

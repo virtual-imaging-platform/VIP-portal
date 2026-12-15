@@ -32,7 +32,8 @@ public class ManageCachedFilesToolStrip extends ToolStrip {
         refreshButton.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                ManageCachedFilesTab tab = (ManageCachedFilesTab) Layout.getInstance().getTab(DataManagerConstants.TAB_MANAGE_CACHED_FILES);
+                ManageCachedFilesTab tab = (ManageCachedFilesTab) Layout.getInstance()
+                        .getTab(DataManagerConstants.TAB_MANAGE_CACHED_FILES);
                 tab.loadData();
             }
         });
@@ -48,7 +49,8 @@ public class ManageCachedFilesToolStrip extends ToolStrip {
                     public void execute(Boolean value) {
 
                         if (value) {
-                            final ManageCachedFilesTab tab = (ManageCachedFilesTab) Layout.getInstance().getTab(DataManagerConstants.TAB_MANAGE_CACHED_FILES);
+                            final ManageCachedFilesTab tab = (ManageCachedFilesTab) Layout.getInstance()
+                                    .getTab(DataManagerConstants.TAB_MANAGE_CACHED_FILES);
                             List<String> paths = new ArrayList<String>();
 
                             for (ListGridRecord record : tab.getGridSelection()) {
@@ -61,7 +63,8 @@ public class ManageCachedFilesToolStrip extends ToolStrip {
                                 @Override
                                 public void onFailure(Throwable caught) {
                                     modal.hide();
-                                    Layout.getInstance().setWarningMessage("Unable to delete cached files:<br />" + caught.getMessage());
+                                    Layout.getInstance().setWarningMessage(
+                                            "Unable to delete cached files:<br />" + caught.getMessage());
                                 }
 
                                 @Override

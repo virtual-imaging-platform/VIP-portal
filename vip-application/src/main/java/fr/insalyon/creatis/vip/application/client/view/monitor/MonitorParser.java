@@ -33,20 +33,15 @@ public class MonitorParser {
         parsers.add(parser);
     }
 
-    public Layout.TabFactoryAndId parse(
-        final String simulationId,
-        final String simulationName,
-        final String applicationName,
-        final WorkflowStatus status,
-        final Date launchedDate) {
+    public Layout.TabFactoryAndId parse(final String simulationId, final String simulationName,
+            final String applicationName, final WorkflowStatus status, final Date launchedDate) {
 
         for (MonitorParserInterface parser : parsers) {
             if (parser.parse(applicationName)) {
                 return parser.getTab(simulationId, simulationName, status, launchedDate);
             }
         }
-        return new Layout.TabFactoryAndId(
-            () -> new SimulationTab(simulationId, simulationName, status),
-            AbstractSimulationTab.tabIdFrom(simulationId));
+        return new Layout.TabFactoryAndId(() -> new SimulationTab(simulationId, simulationName, status),
+                AbstractSimulationTab.tabIdFrom(simulationId));
     }
 }

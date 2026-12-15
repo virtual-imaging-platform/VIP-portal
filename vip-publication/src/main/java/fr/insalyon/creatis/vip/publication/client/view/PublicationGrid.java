@@ -36,7 +36,6 @@ public class PublicationGrid extends ListGrid {
     private ListGridRecord rollOverRecord;
     private DetailViewer detailViewer;
     DataSource ds;
-   
 
     public PublicationGrid() {
         ds = new Data();
@@ -55,9 +54,11 @@ public class PublicationGrid extends ListGrid {
                     loadImg.addClickHandler(new ClickHandler() {
                         @Override
                         public void onClick(ClickEvent event) {
-                            PublicationLayout.edit(rollOverRecord.getAttribute("id"), rollOverRecord.getAttribute("title"),
-                                    rollOverRecord.getAttribute("type"),
-                                    rollOverRecord.getAttribute("typeName"), rollOverRecord.getAttribute("authors"), rollOverRecord.getAttribute("date"), rollOverRecord.getAttribute("doi"), rollOverRecord.getAttribute("vipApplication"));
+                            PublicationLayout.edit(rollOverRecord.getAttribute("id"),
+                                    rollOverRecord.getAttribute("title"), rollOverRecord.getAttribute("type"),
+                                    rollOverRecord.getAttribute("typeName"), rollOverRecord.getAttribute("authors"),
+                                    rollOverRecord.getAttribute("date"), rollOverRecord.getAttribute("doi"),
+                                    rollOverRecord.getAttribute("vipApplication"));
                         }
                     });
                     final ImgButton deleteImg = WidgetUtil.getImgButton(CoreConstants.ICON_DELETE, "Delete");
@@ -67,21 +68,20 @@ public class PublicationGrid extends ListGrid {
                             final String id = rollOverRecord.getAttribute("id");
                             SC.ask("Do you really want to remove the publication \""
                                     + rollOverRecord.getAttribute("title") + " ?", new BooleanCallback() {
-                                @Override
-                                public void execute(Boolean value) {
-                                    if (value != null && value) {
-                                        remove(Long.parseLong(id));
-                                    }
-                                }
-                            });
+                                        @Override
+                                        public void execute(Boolean value) {
+                                            if (value != null && value) {
+                                                remove(Long.parseLong(id));
+                                            }
+                                        }
+                                    });
 
                         }
                     });
 
-                    
-                        rollOverCanvas.addMember(loadImg);
-                        rollOverCanvas.addMember(deleteImg);
-                    
+                    rollOverCanvas.addMember(loadImg);
+                    rollOverCanvas.addMember(deleteImg);
+
                 }
                 return rollOverCanvas;
             }
@@ -89,26 +89,20 @@ public class PublicationGrid extends ListGrid {
             @Override
             protected Canvas getCellHoverComponent(Record record, Integer rowNum, Integer colNum) {
 
-
                 detailViewer = new DetailViewer();
                 detailViewer.setWidth(400);
                 if (CoreModule.user.isSystemAdministrator()) {
-                    detailViewer.setFields(
-                            new DetailViewerField("title", "Title"),
+                    detailViewer.setFields(new DetailViewerField("title", "Title"),
                             new DetailViewerField("type", "Type"),
                             new DetailViewerField("typeName", "Journal, Conference or Book Name"),
-                            new DetailViewerField("authors", "Authors"),
-                            new DetailViewerField("date", "Date"),
+                            new DetailViewerField("authors", "Authors"), new DetailViewerField("date", "Date"),
                             new DetailViewerField("vipApplication", "VIP Application"),
-                            new DetailViewerField("doi", "Doi"),
-                            new DetailViewerField("vipAuthor", "Owner"));
+                            new DetailViewerField("doi", "Doi"), new DetailViewerField("vipAuthor", "Owner"));
                 } else {
-                    detailViewer.setFields(
-                            new DetailViewerField("title", "Title"),
+                    detailViewer.setFields(new DetailViewerField("title", "Title"),
                             new DetailViewerField("type", "Type"),
                             new DetailViewerField("typeName", "Journal, Conference or Book Name"),
-                            new DetailViewerField("authors", "Authors"),
-                            new DetailViewerField("date", "Date"),
+                            new DetailViewerField("authors", "Authors"), new DetailViewerField("date", "Date"),
                             new DetailViewerField("vipApplication", "VIP Application"),
                             new DetailViewerField("doi", "Doi"));
                 }
@@ -134,13 +128,10 @@ public class PublicationGrid extends ListGrid {
         grid.setAutoFetchData(Boolean.TRUE);
         ListGridField publicationId = new ListGridField("id", "ID");
         ListGridField pubOwner = new ListGridField("vipAuthor", "Owner");
-        grid.setFields(publicationId, new ListGridField("title", "Title"),
-                new ListGridField("type", "Type"),
+        grid.setFields(publicationId, new ListGridField("title", "Title"), new ListGridField("type", "Type"),
                 new ListGridField("typeName", "Journal, Conference or Book Name"),
-                new ListGridField("authors", "Authors"),
-                new ListGridField("date", "Date"),
-                new ListGridField("vipApplication", "VIP Application"),
-                pubOwner);
+                new ListGridField("authors", "Authors"), new ListGridField("date", "Date"),
+                new ListGridField("vipApplication", "VIP Application"), pubOwner);
 
         publicationId.setHidden(true);
 
@@ -155,9 +146,11 @@ public class PublicationGrid extends ListGrid {
             @Override
             public void onCellClick(CellClickEvent event) {
                 if (CoreModule.user.getLevel() == UserLevel.Administrator) {
-                    PublicationLayout.edit(event.getRecord().getAttribute("id"), event.getRecord().getAttribute("title"),
-                            event.getRecord().getAttribute("type"),
-                            event.getRecord().getAttribute("typeName"), event.getRecord().getAttribute("authors"), event.getRecord().getAttribute("date"), event.getRecord().getAttribute("doi"),event.getRecord().getAttribute("vipApplication"));
+                    PublicationLayout.edit(event.getRecord().getAttribute("id"),
+                            event.getRecord().getAttribute("title"), event.getRecord().getAttribute("type"),
+                            event.getRecord().getAttribute("typeName"), event.getRecord().getAttribute("authors"),
+                            event.getRecord().getAttribute("date"), event.getRecord().getAttribute("doi"),
+                            event.getRecord().getAttribute("vipApplication"));
                 }
             }
         });
@@ -168,7 +161,7 @@ public class PublicationGrid extends ListGrid {
         final AsyncCallback<Void> callback = new AsyncCallback<Void>() {
             @Override
             public void onFailure(Throwable caught) {
-               getPubTab().getModal().hide();
+                getPubTab().getModal().hide();
                 Layout.getInstance().setWarningMessage("Unable to remove publication:<br />" + caught.getMessage());
             }
 
@@ -180,7 +173,7 @@ public class PublicationGrid extends ListGrid {
                 loadData();
             }
         };
-       getPubTab().getModal().show("Removing publication '" + "'...", true);
+        getPubTab().getModal().show("Removing publication '" + "'...", true);
 
         PublicationService.Util.getInstance().removePublication(id, callback);
 
@@ -200,7 +193,6 @@ public class PublicationGrid extends ListGrid {
     }
 
     private PublicationTab getPubTab() {
-        return (PublicationTab) Layout.getInstance().
-                getTab(PublicationConstants.TAB_PUBLICATION);
+        return (PublicationTab) Layout.getInstance().getTab(PublicationConstants.TAB_PUBLICATION);
     }
 }

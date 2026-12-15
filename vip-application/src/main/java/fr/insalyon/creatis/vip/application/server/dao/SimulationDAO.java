@@ -9,7 +9,7 @@ import java.util.Map;
 public interface SimulationDAO {
 
     public List<Task> getTasks() throws DAOException;
-    
+
     public List<Task> getTasks(int jobID) throws DAOException;
 
     public Task getTask(String taskID) throws DAOException;

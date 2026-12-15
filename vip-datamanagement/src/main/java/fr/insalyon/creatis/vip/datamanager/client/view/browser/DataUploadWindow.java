@@ -23,9 +23,7 @@ public class DataUploadWindow extends Window {
         this.centerInPage();
         this.setPadding(5);
 
-        this.addItem(new DataUploadHTMLPane(
-                "DataUpload", 
-                GWT.getModuleBaseURL() + "/fileuploadservice", 
+        this.addItem(new DataUploadHTMLPane("DataUpload", GWT.getModuleBaseURL() + "/fileuploadservice",
                 "folderToUpload", baseDir, target, true, true));
     }
 }

@@ -1,13 +1,5 @@
 package fr.insalyon.creatis.vip.datamanager.server.rpc;
 
-import java.io.File;
-import java.util.Date;
-import java.util.List;
-
-import fr.insalyon.creatis.vip.datamanager.server.business.StorageBusiness;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.Server;
@@ -19,8 +11,14 @@ import fr.insalyon.creatis.vip.datamanager.models.Data;
 import fr.insalyon.creatis.vip.datamanager.models.PoolOperation;
 import fr.insalyon.creatis.vip.datamanager.server.business.DataManagerBusiness;
 import fr.insalyon.creatis.vip.datamanager.server.business.LFCBusiness;
+import fr.insalyon.creatis.vip.datamanager.server.business.StorageBusiness;
 import fr.insalyon.creatis.vip.datamanager.server.business.TransferPoolBusiness;
 import jakarta.servlet.ServletException;
+import java.io.File;
+import java.util.Date;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DataManagerServiceImpl extends AbstractRemoteServiceServlet implements DataManagerService {
 
@@ -83,8 +81,7 @@ public class DataManagerServiceImpl extends AbstractRemoteServiceServlet impleme
     }
 
     @Override
-    public void rename(String oldPath, String newPath, boolean extendPath)
-            throws DataManagerException {
+    public void rename(String oldPath, String newPath, boolean extendPath) throws DataManagerException {
         try {
             trace(logger, "Renaming '" + oldPath + "' to '" + newPath + "'");
             lfcBusiness.rename(getSessionUser(), oldPath, newPath, extendPath);
@@ -94,11 +91,10 @@ public class DataManagerServiceImpl extends AbstractRemoteServiceServlet impleme
     }
 
     @Override
-    public void rename(String baseDir, List<String> paths, String newBaseDir,
-            boolean extendPath) throws DataManagerException {
+    public void rename(String baseDir, List<String> paths, String newBaseDir, boolean extendPath)
+            throws DataManagerException {
         try {
-            lfcBusiness.rename(
-                getSessionUser(), baseDir, paths, newBaseDir, extendPath);
+            lfcBusiness.rename(getSessionUser(), baseDir, paths, newBaseDir, extendPath);
         } catch (VipException ex) {
             throw new DataManagerException(ex);
         }
@@ -133,20 +129,17 @@ public class DataManagerServiceImpl extends AbstractRemoteServiceServlet impleme
     public List<PoolOperation> getPoolOperationsByUser() throws DataManagerException {
         try {
             User user = getSessionUser();
-            return transferPoolBusiness.getOperations(
-                    user.getEmail(), new Date(), user.getFolder());
+            return transferPoolBusiness.getOperations(user.getEmail(), new Date(), user.getFolder());
         } catch (VipException ex) {
             throw new DataManagerException(ex);
         }
     }
 
     @Override
-    public List<PoolOperation> getPoolOperationsByUserAndDate(Date startDate)
-            throws DataManagerException {
+    public List<PoolOperation> getPoolOperationsByUserAndDate(Date startDate) throws DataManagerException {
         try {
             User user = getSessionUser();
-            return transferPoolBusiness.getOperations(
-                user.getEmail(), startDate, user.getFolder());
+            return transferPoolBusiness.getOperations(user.getEmail(), startDate, user.getFolder());
         } catch (VipException ex) {
             throw new DataManagerException(ex);
         }
@@ -163,11 +156,9 @@ public class DataManagerServiceImpl extends AbstractRemoteServiceServlet impleme
     }
 
     @Override
-    public PoolOperation getPoolOperationById(String operationId)
-            throws DataManagerException {
+    public PoolOperation getPoolOperationById(String operationId) throws DataManagerException {
         try {
-            return transferPoolBusiness.getOperationById(
-                operationId, getSessionUser().getFolder());
+            return transferPoolBusiness.getOperationById(operationId, getSessionUser().getFolder());
         } catch (VipException ex) {
             throw new DataManagerException(ex);
         }
@@ -221,8 +212,7 @@ public class DataManagerServiceImpl extends AbstractRemoteServiceServlet impleme
     }
 
     @Override
-    public String downloadFiles(List<String> remoteFiles, String packName)
-            throws DataManagerException {
+    public String downloadFiles(List<String> remoteFiles, String packName) throws DataManagerException {
         try {
             trace(logger, "Adding files to transfer queue: " + remoteFiles);
             User user = getSessionUser();
@@ -244,19 +234,15 @@ public class DataManagerServiceImpl extends AbstractRemoteServiceServlet impleme
     }
 
     @Override
-    public void uploadFile(String localFile, String remoteName, String remoteDir)
-            throws DataManagerException {
+    public void uploadFile(String localFile, String remoteName, String remoteDir) throws DataManagerException {
 
-        File f = new File(
-                server.getDataManagerPath() + "/uploads/" + localFile);
-        f.renameTo(new File(
-                server.getDataManagerPath() + "/uploads/" + remoteName));
+        File f = new File(server.getDataManagerPath() + "/uploads/" + localFile);
+        f.renameTo(new File(server.getDataManagerPath() + "/uploads/" + remoteName));
         uploadFile(f.getAbsolutePath(), remoteDir);
     }
 
     @Override
-    public void uploadFile(String localFilePath, String remoteFile)
-            throws DataManagerException {
+    public void uploadFile(String localFilePath, String remoteFile) throws DataManagerException {
         try {
             trace(logger, "Uploading file '" + localFilePath + "' to '" + remoteFile + "'.");
             User user = getSessionUser();

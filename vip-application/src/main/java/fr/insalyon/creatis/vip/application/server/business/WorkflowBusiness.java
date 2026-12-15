@@ -1,21 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.io.File;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import fr.insalyon.creatis.vip.application.models.*;
-import org.apache.commons.io.FileUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Lookup;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.grida.client.GRIDAClient;
 import fr.insalyon.creatis.grida.client.GRIDAClientException;
 import fr.insalyon.creatis.grida.client.GRIDAPoolClient;
@@ -29,6 +13,7 @@ import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.StatsDAO;
 import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowDAO;
 import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowsDBDAOException;
 import fr.insalyon.creatis.vip.application.client.view.monitor.progress.ProcessorStatus;
+import fr.insalyon.creatis.vip.application.models.*;
 import fr.insalyon.creatis.vip.application.server.business.simulation.parser.InputFileParser;
 import fr.insalyon.creatis.vip.application.server.dao.ApplicationDAO;
 import fr.insalyon.creatis.vip.application.server.dao.SimulationStatsDAO;
@@ -39,6 +24,19 @@ import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.datamanager.client.view.DataManagerException;
 import fr.insalyon.creatis.vip.datamanager.server.business.LfcPathsBusiness;
+import java.io.File;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.apache.commons.io.FileUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Lookup;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -61,14 +59,10 @@ public class WorkflowBusiness {
     private final UserBusiness userBusiness;
 
     @Autowired
-    public WorkflowBusiness(
-            Server server, SimulationStatsDAO simulationStatsDAO,
-            WorkflowDAO workflowDAO, ProcessorDAO processorDAO,
-            OutputDAO outputDAO, InputDAO inputDAO, StatsDAO statsDAO,
-            ApplicationDAO applicationDAO,
-            LfcPathsBusiness lfcPathsBusiness, GRIDAPoolClient gridaPoolClient,
-            GRIDAClient gridaClient,
-            WorkflowExecutionBusiness workflowExecutionBusiness,UserBusiness userBusiness) {
+    public WorkflowBusiness(Server server, SimulationStatsDAO simulationStatsDAO, WorkflowDAO workflowDAO,
+            ProcessorDAO processorDAO, OutputDAO outputDAO, InputDAO inputDAO, StatsDAO statsDAO,
+            ApplicationDAO applicationDAO, LfcPathsBusiness lfcPathsBusiness, GRIDAPoolClient gridaPoolClient,
+            GRIDAClient gridaClient, WorkflowExecutionBusiness workflowExecutionBusiness, UserBusiness userBusiness) {
         this.server = server;
         this.simulationStatsDAO = simulationStatsDAO;
         this.workflowDAO = workflowDAO;
@@ -85,12 +79,10 @@ public class WorkflowBusiness {
     }
 
     /*
-    The next dependency cannot be injected by spring in a classic way as
-    it cannot be singleton (spring default scope). A new instance must be
-    created at each use and so we use the prototype scope with lookup methods
-    to inject it.
-    It needs to be injected by spring (and not created with "new") so spring
-    can handle its own dependencies.
+     * The next dependency cannot be injected by spring in a classic way as it cannot be singleton (spring default
+     * scope). A new instance must be created at each use and so we use the prototype scope with lookup methods to
+     * inject it. It needs to be injected by spring (and not created with "new") so spring can handle its own
+     * dependencies.
      */
     @Lookup
     protected InputFileParser getInputFileParser(String currentUserFolder) {
@@ -112,14 +104,13 @@ public class WorkflowBusiness {
         }
     }
 
-    public void clean(String simulationID, String email, boolean deleteFiles)
-            throws VipException {
+    public void clean(String simulationID, String email, boolean deleteFiles) throws VipException {
 
         try {
             fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow workflow = workflowDAO.get(simulationID);
             workflow.setStatus(fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Cleaned);
             workflowDAO.update(workflow);
-            if(deleteFiles){
+            if (deleteFiles) {
                 for (Output output : outputDAO.get(simulationID)) {
                     gridaPoolClient.delete(output.getOutputID().getPath(), email);
                 }
@@ -133,8 +124,8 @@ public class WorkflowBusiness {
         }
     }
 
-    public void clean(String simulationId, String email) throws VipException{
-        clean(simulationId,email,true);
+    public void clean(String simulationId, String email) throws VipException {
+        clean(simulationId, email, true);
     }
 
     public void purge(String simulationID) throws VipException {
@@ -155,17 +146,17 @@ public class WorkflowBusiness {
     }
 
     public Map<String, String> relaunch(String simulationID, String currentUserFolder) throws VipException {
-        List<Map<String, String>> inputMaps = getInputFileParser(currentUserFolder).parse(Path.of(server.getWorkflowsPath() + "/" + simulationID + "/inputs"));
+        List<Map<String, String>> inputMaps = getInputFileParser(currentUserFolder)
+                .parse(Path.of(server.getWorkflowsPath() + "/" + simulationID + "/inputs"));
         if (inputMaps.size() != 1) {
-            throw new VipException("Expected exactly one input map, got " + inputMaps.size() + ", multiple input maps are not supported yet here");
+            throw new VipException("Expected exactly one input map, got " + inputMaps.size()
+                    + ", multiple input maps are not supported yet here");
         }
 
         return inputMaps.getFirst();
     }
 
-
-    public List<InOutData> getOutputData(String simulationID, String currentUserFolder)
-            throws VipException {
+    public List<InOutData> getOutputData(String simulationID, String currentUserFolder) throws VipException {
         List<InOutData> list = new ArrayList<>();
         try {
             for (Output output : outputDAO.get(simulationID)) {
@@ -219,18 +210,17 @@ public class WorkflowBusiness {
                 ProcessorStatus status = ProcessorStatus.Unstarted;
 
                 if (processor.getCompleted() + processor.getQueued() + processor.getFailed() > 0) {
-//                    if (failed > 0) {
-//                        status = ProcessorStatus.Failed;
-//                    } else
+                    // if (failed > 0) {
+                    // status = ProcessorStatus.Failed;
+                    // } else
                     if (processor.getQueued() > 0) {
                         status = ProcessorStatus.Active;
                     } else {
                         status = ProcessorStatus.Completed;
                     }
                 }
-                list.add(new Activity(processor.getProcessorID().getProcessor(),
-                        status, processor.getCompleted(), processor.getQueued(),
-                        processor.getFailed()));
+                list.add(new Activity(processor.getProcessorID().getProcessor(), status, processor.getCompleted(),
+                        processor.getQueued(), processor.getFailed()));
             }
             return list;
 
@@ -240,12 +230,12 @@ public class WorkflowBusiness {
         }
     }
 
-    public List<String> getPerformanceStats(
-            List<Workflow> simulationIDList, int type)
+    public List<String> getPerformanceStats(List<Workflow> simulationIDList, int type)
             throws VipException, WorkflowsDBDAOException {
 
         if (simulationIDList == null || simulationIDList.isEmpty()) {
-            logger.error("Incorrect call of getPerformanceStats : Execution list is null or empty : {}", simulationIDList);
+            logger.error("Incorrect call of getPerformanceStats : Execution list is null or empty : {}",
+                    simulationIDList);
             throw new VipException("Error getting performance stats");
         }
 
@@ -253,10 +243,13 @@ public class WorkflowBusiness {
 
         try {
             switch (type) {
-                case 1: return simulationStatsDAO.getBySimulationID(workflowIDList);
-                case 2: return simulationStatsDAO.getWorkflowsPerUser(workflowIDList);
-                case 3: return simulationStatsDAO.getApplications(workflowIDList);
-                default:
+                case 1 :
+                    return simulationStatsDAO.getBySimulationID(workflowIDList);
+                case 2 :
+                    return simulationStatsDAO.getWorkflowsPerUser(workflowIDList);
+                case 3 :
+                    return simulationStatsDAO.getApplications(workflowIDList);
+                default :
                     logger.error("Unsupported type to get performance stats : {}", type);
                     throw new VipException("Error getting performance stats");
             }
@@ -269,7 +262,7 @@ public class WorkflowBusiness {
         try {
             StringBuilder sb = new StringBuilder();
             for (String input : inputs) {
-                if ( ! gridaClient.exist(lfcPathsBusiness.parseBaseDir(user, input))) {
+                if (!gridaClient.exist(lfcPathsBusiness.parseBaseDir(user, input))) {
                     if (sb.length() > 0) {
                         sb.append(", ");
                     }
@@ -279,8 +272,7 @@ public class WorkflowBusiness {
 
             if (sb.length() > 0) {
                 logger.error("The following data does not exist: " + sb);
-                throw new VipException(
-                        "The following data does not exist: " + sb);
+                throw new VipException("The following data does not exist: " + sb);
             }
         } catch (DataManagerException ex) {
             throw new VipException(ex);
@@ -300,10 +292,9 @@ public class WorkflowBusiness {
         }
     }
 
-    public void updateDescription(String simulationID, String newDescription)
-            throws VipException {
+    public void updateDescription(String simulationID, String newDescription) throws VipException {
         try {
-            fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow w= workflowDAO.get(simulationID);
+            fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow w = workflowDAO.get(simulationID);
             w.setDescription(newDescription);
             workflowDAO.update(w);
         } catch (WorkflowsDBDAOException ex) {
@@ -327,17 +318,9 @@ public class WorkflowBusiness {
     }
 
     private Workflow parseWorkflow(fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow workflow) {
-        return new Workflow(
-                workflow.getId(),
-                workflow.getDescription(),
-                workflow.getApplication(),
-                workflow.getApplicationVersion(),
-                workflow.getUsername(),
-                workflow.getStatus().name(),
-                workflow.getStartedTime(),
-                workflow.getFinishedTime(),
-                workflow.getEngine(),
-                workflow.getTags());
+        return new Workflow(workflow.getId(), workflow.getDescription(), workflow.getApplication(),
+                workflow.getApplicationVersion(), workflow.getUsername(), workflow.getStatus().name(),
+                workflow.getStartedTime(), workflow.getFinishedTime(), workflow.getEngine(), workflow.getTags());
     }
 
     public void markCompleted(String simulationID) throws VipException {

@@ -3,10 +3,9 @@ package fr.insalyon.creatis.vip.datamanager.server.business;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.datamanager.models.VipStoragePath;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
-import java.nio.file.Path;
 
 public class VipStoragePathTest {
 
@@ -30,19 +29,16 @@ public class VipStoragePathTest {
         user.setFolder("test-user");
 
         Assertions.assertEquals(
-            new VipStoragePath(user, Path.of(original), "/users", "/groups", "/voroot").getVipPathString(),
-                expected
-        );
+                new VipStoragePath(user, Path.of(original), "/users", "/groups", "/voroot").getVipPathString(),
+                expected);
     }
 
     public void assertInvalidVipPath(String original) {
         User user = new User();
         user.setFolder("test-user");
 
-        Assertions.assertThrows(
-                VipException.class,
-                () -> new VipStoragePath(user, Path.of(original), "/users", "/groups", "/voroot")
-        );
+        Assertions.assertThrows(VipException.class,
+                () -> new VipStoragePath(user, Path.of(original), "/users", "/groups", "/voroot"));
     }
 
 }

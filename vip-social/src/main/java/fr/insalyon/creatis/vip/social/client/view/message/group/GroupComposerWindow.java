@@ -24,11 +24,11 @@ public class GroupComposerWindow extends AbstractComposeWindow {
     private String groupName;
     private TextItem groupItem;
     private TextItem subjectItem;
-    
+
     public GroupComposerWindow(String groupName) {
 
         super("Compose New Message to '" + groupName + "'");
-        
+
         this.groupName = groupName;
 
         configureForm();
@@ -40,10 +40,10 @@ public class GroupComposerWindow extends AbstractComposeWindow {
         Label sendLabel = WidgetUtil.getLabel("Send Message", SocialConstants.ICON_SEND, 15, Cursor.HAND);
         sendLabel.addClickHandler(new ClickHandler() {
 
+            @Override
             public void onClick(ClickEvent event) {
                 if (form.validate()) {
-                    sendMessage(subjectItem.getValueAsString().trim(),
-                            richTextEditor.getValue());
+                    sendMessage(subjectItem.getValueAsString().trim(), richTextEditor.getValue());
                 }
             }
         });
@@ -53,26 +53,28 @@ public class GroupComposerWindow extends AbstractComposeWindow {
         groupItem = FieldUtil.getTextItem(350, true, "Group", null);
         groupItem.setValue(groupName);
         groupItem.setDisabled(true);
-        
+
         subjectItem = FieldUtil.getTextItem(350, true, "Subject", "[0-9.,A-Za-z-+/_(): ]");
-        
+
         form = FieldUtil.getForm(groupItem, subjectItem);
         form.setWidth(500);
         vLayout.addMember(form);
-        
+
         vLayout.addMember(richTextEditor);
     }
-    
+
     private void sendMessage(String subject, String message) {
-        
+
         SocialServiceAsync service = SocialService.Util.getInstance();
         AsyncCallback<Void> callback = new AsyncCallback<Void>() {
 
+            @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
                 Layout.getInstance().setWarningMessage("Unable to send message:<br />" + caught.getMessage());
             }
 
+            @Override
             public void onSuccess(Void result) {
                 destroy();
                 Layout.getInstance().setNoticeMessage("Message successfully sent.");

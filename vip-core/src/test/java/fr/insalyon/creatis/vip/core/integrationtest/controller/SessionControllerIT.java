@@ -9,15 +9,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
-import org.springframework.test.web.servlet.MvcResult;
-
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.integrationtest.BaseInternalApiSpringIT;
 import fr.insalyon.creatis.vip.core.server.model.AuthenticationCredentials;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.web.servlet.MvcResult;
 
 public class SessionControllerIT extends BaseInternalApiSpringIT {
 
@@ -28,16 +27,12 @@ public class SessionControllerIT extends BaseInternalApiSpringIT {
         user1 = userDAO.get(emailUser1);
 
         // not connected
-        mockMvc.perform(get("/internal/session"))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/internal/session")).andExpect(status().isUnauthorized());
 
         // with user connected
-        mockMvc.perform(get("/internal/session").with(getUserSecurityMock(user1)))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value("super_session"))    
-                .andExpect(jsonPath("$.email").value(emailUser1))
-                .andExpect(jsonPath("$.password").value(nullValue()))
+        mockMvc.perform(get("/internal/session").with(getUserSecurityMock(user1))).andDo(print())
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("super_session"))
+                .andExpect(jsonPath("$.email").value(emailUser1)).andExpect(jsonPath("$.password").value(nullValue()))
                 .andExpect(jsonPath("$.userlevel").value(UserLevel.Beginner.toString()));
     }
 
@@ -50,38 +45,29 @@ public class SessionControllerIT extends BaseInternalApiSpringIT {
         user1 = createUser(emailUser1);
 
         // connection with wrong credentials
-        mockMvc.perform(post("/internal/session")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(mapper.writeValueAsString(credentials)))
-            .andDo(print())
-            .andExpect(status().isUnauthorized())
-            .andExpect(cookie().doesNotExist(CoreConstants.COOKIES_USER))
-            .andExpect(cookie().doesNotExist(CoreConstants.COOKIES_SESSION));
+        mockMvc.perform(post("/internal/session").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(credentials))).andDo(print()).andExpect(status().isUnauthorized())
+                .andExpect(cookie().doesNotExist(CoreConstants.COOKIES_USER))
+                .andExpect(cookie().doesNotExist(CoreConstants.COOKIES_SESSION));
 
         // connection with good password
         credentials.setPassword("testPassword");
-        MvcResult result = mockMvc.perform(post("/internal/session")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(mapper.writeValueAsString(credentials)))
-            .andExpect(status().isOk())
-            // this check that authentication context was properly set since we use the getSession()
-            // method just after need
-            .andExpect(jsonPath("$.id").isNotEmpty())
-            .andExpect(jsonPath("$.email").value(emailUser1))
-            .andExpect(jsonPath("$.password").value(nullValue()))
-            .andExpect(jsonPath("$.userlevel").value(UserLevel.Beginner.toString()))
-            .andExpect(cookie().exists(CoreConstants.COOKIES_USER))
-            .andExpect(cookie().exists(CoreConstants.COOKIES_SESSION))
-            .andReturn();
+        MvcResult result = mockMvc
+                .perform(post("/internal/session").contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(credentials)))
+                .andExpect(status().isOk())
+                // this check that authentication context was properly set since we use the getSession()
+                // method just after need
+                .andExpect(jsonPath("$.id").isNotEmpty()).andExpect(jsonPath("$.email").value(emailUser1))
+                .andExpect(jsonPath("$.password").value(nullValue()))
+                .andExpect(jsonPath("$.userlevel").value(UserLevel.Beginner.toString()))
+                .andExpect(cookie().exists(CoreConstants.COOKIES_USER))
+                .andExpect(cookie().exists(CoreConstants.COOKIES_SESSION)).andReturn();
 
         // try to retrieve session using the cookies generated
-        mockMvc.perform(get("/internal/session")
-            .cookie(result.getResponse().getCookies()))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").isNotEmpty())    
-                .andExpect(jsonPath("$.email").value(emailUser1))
-                .andExpect(jsonPath("$.password").value(nullValue()))
+        mockMvc.perform(get("/internal/session").cookie(result.getResponse().getCookies())).andDo(print())
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").isNotEmpty())
+                .andExpect(jsonPath("$.email").value(emailUser1)).andExpect(jsonPath("$.password").value(nullValue()))
                 .andExpect(jsonPath("$.userlevel").value(UserLevel.Beginner.toString()));
 
         // of course without cookies it fails!
@@ -98,29 +84,20 @@ public class SessionControllerIT extends BaseInternalApiSpringIT {
         user1 = createUser(emailUser1);
 
         // generate session cookies
-        MvcResult result = mockMvc.perform(post("/internal/session")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(mapper.writeValueAsString(credentials)))
-            .andExpect(status().isOk())
-            .andReturn();
+        MvcResult result = mockMvc.perform(post("/internal/session").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(credentials))).andExpect(status().isOk()).andReturn();
 
         // try to destroy session without CSRF Token
-        mockMvc.perform(delete("/internal/session")
-            .cookie(result.getResponse().getCookies()))
+        mockMvc.perform(delete("/internal/session").cookie(result.getResponse().getCookies()))
                 .andExpect(status().isForbidden());
 
         // destroy session with CSRF Token
-        mockMvc.perform(delete("/internal/session")
-            .with(SecurityMockMvcRequestPostProcessors.csrf())
-            .cookie(result.getResponse().getCookies()))
-                .andDo(print())
-                .andExpect(status().isOk());
+        mockMvc.perform(delete("/internal/session").with(SecurityMockMvcRequestPostProcessors.csrf())
+                .cookie(result.getResponse().getCookies())).andDo(print()).andExpect(status().isOk());
 
         // try to reuse the "destroyed" cookies
-        mockMvc.perform(get("/internal/session")
-            .with(SecurityMockMvcRequestPostProcessors.csrf())
-            .cookie(result.getResponse().getCookies()))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/internal/session").with(SecurityMockMvcRequestPostProcessors.csrf())
+                .cookie(result.getResponse().getCookies())).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -132,27 +109,20 @@ public class SessionControllerIT extends BaseInternalApiSpringIT {
         user1 = createUser(emailUser1);
 
         // login user1
-        MvcResult result = mockMvc.perform(post("/internal/session")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(mapper.writeValueAsString(credentials)))
-            .andExpect(status().isOk())
-            .andReturn();
+        MvcResult result = mockMvc.perform(post("/internal/session").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(credentials))).andExpect(status().isOk()).andReturn();
 
         // logout user1
-        mockMvc.perform(delete("/internal/session")
-            .with(SecurityMockMvcRequestPostProcessors.csrf())
-            .cookie(result.getResponse().getCookies()))
-                .andExpect(status().isOk());
+        mockMvc.perform(delete("/internal/session").with(SecurityMockMvcRequestPostProcessors.csrf())
+                .cookie(result.getResponse().getCookies())).andExpect(status().isOk());
 
         user2 = createUser(emailUser2, "2");
         credentials.setUsername(emailUser2);
 
         // login user2 and check session info
-        mockMvc.perform(post("/internal/session")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(mapper.writeValueAsString(credentials)))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.email").value(emailUser2));
+        mockMvc.perform(post("/internal/session").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(credentials))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(emailUser2));
     }
 
 }

@@ -1,17 +1,15 @@
 package fr.insalyon.creatis.vip.application.models;
 
+import com.fasterxml.jackson.annotation.JsonView;
+import com.google.gwt.user.client.rpc.IsSerializable;
+import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.server.inter.DataViews;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import com.fasterxml.jackson.annotation.JsonView;
-import com.google.gwt.user.client.rpc.IsSerializable;
-
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.server.inter.DataViews;
 
 @JsonView(DataViews.User.class)
 public class Resource implements IsSerializable {
@@ -22,7 +20,8 @@ public class Resource implements IsSerializable {
     private List<String> engines;
     private Set<Group> groups;
 
-    public Resource(String name, boolean status, ResourceType type, String configuration, List<String> engines, Set<Group> groups) {
+    public Resource(String name, boolean status, ResourceType type, String configuration, List<String> engines,
+            Set<Group> groups) {
         this.name = name;
         this.status = status;
         this.type = type;
@@ -31,7 +30,8 @@ public class Resource implements IsSerializable {
         this.groups = groups;
     }
 
-    public Resource(String name, boolean status, String type, String configuration, List<String> engines, Set<Group> groups) {
+    public Resource(String name, boolean status, String type, String configuration, List<String> engines,
+            Set<Group> groups) {
         this(name, status, ResourceType.fromString(type), configuration, engines, groups);
     }
 
@@ -39,7 +39,8 @@ public class Resource implements IsSerializable {
         this(name, false, ResourceType.getDefault(), "", new ArrayList<>(), new HashSet<>());
     }
 
-    public Resource() {}
+    public Resource() {
+    }
 
     public String getName() {
         return name;
@@ -95,16 +96,15 @@ public class Resource implements IsSerializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
 
         Resource other = (Resource) obj;
-        return status == other.status &&
-               type == other.type &&
-               Objects.equals(name, other.name) &&
-               Objects.equals(configuration, other.configuration) &&
-               Objects.equals(engines, other.engines) &&
-               Objects.equals(groups, other.groups);
+        return status == other.status && type == other.type && Objects.equals(name, other.name)
+                && Objects.equals(configuration, other.configuration) && Objects.equals(engines, other.engines)
+                && Objects.equals(groups, other.groups);
     }
 
     @Override

@@ -27,34 +27,33 @@ public class PublicExecution implements IsSerializable {
     private List<String> outputIds;
 
     public enum PublicExecutionStatus {
-        REQUESTED,
-        DIRECTORY_CREATED,
-        PUBLISHED;
+        REQUESTED, DIRECTORY_CREATED, PUBLISHED;
     }
-    public PublicExecution() {}
+    public PublicExecution() {
+    }
 
     /**
-     * Only use this constructor for parsing workflowsData and having access to 
-     * getWorkflowsIds, getApplicationsNames, getApplicationsVersions
+     * Only use this constructor for parsing workflowsData and having access to getWorkflowsIds, getApplicationsNames,
+     * getApplicationsVersions
      */
     public PublicExecution(List<WorkflowData> workflowsData) {
         this.workflowsData = workflowsData;
     }
 
     /**
-     * This constructor supposed that workflowsIds, applicationsNames and applicationsVersions are strings
-     * that represent the list with SEPARATOR as delimiter.
-     * Each string must be aligned to others ones (in the same order).
+     * This constructor supposed that workflowsIds, applicationsNames and applicationsVersions are strings that
+     * represent the list with SEPARATOR as delimiter. Each string must be aligned to others ones (in the same order).
      * Outputnames must also be a list represented as a String with SEPARATOR as delimiter.
      */
-    public PublicExecution(String experienceName, String workflowsIds, String applicationsNames, String applicationsVersions,
-            PublicExecutionStatus status, String author, String comments, String outputIds, String doi) {
-        this(experienceName, getWorkflowsDataFromStrings(workflowsIds, applicationsNames, applicationsVersions),
-            status, author, comments, Arrays.asList(outputIds.split(SEPARATOR, -1)), doi);
+    public PublicExecution(String experienceName, String workflowsIds, String applicationsNames,
+            String applicationsVersions, PublicExecutionStatus status, String author, String comments, String outputIds,
+            String doi) {
+        this(experienceName, getWorkflowsDataFromStrings(workflowsIds, applicationsNames, applicationsVersions), status,
+                author, comments, Arrays.asList(outputIds.split(SEPARATOR, -1)), doi);
     }
 
-    public PublicExecution(String experienceName, List<WorkflowData> workflowsData,
-            PublicExecutionStatus status, String author, String comments, List<String> outputIds, String doi) {
+    public PublicExecution(String experienceName, List<WorkflowData> workflowsData, PublicExecutionStatus status,
+            String author, String comments, List<String> outputIds, String doi) {
         this.experienceName = experienceName;
         this.workflowsData = workflowsData;
         this.status = status;
@@ -67,16 +66,34 @@ public class PublicExecution implements IsSerializable {
         this.workflowsData.sort(Comparator.comparing(WorkflowData::getWorkflowId));
     }
 
-    public void setStatus(PublicExecutionStatus status) { this.status = status; }
-    public void setDoi(String doi) { this.doi = doi; }
+    public void setStatus(PublicExecutionStatus status) {
+        this.status = status;
+    }
+    public void setDoi(String doi) {
+        this.doi = doi;
+    }
 
-    public String getExperienceName() { return experienceName; }
-    public String getAuthor() { return author; }
-    public String getComments() { return comments; }
-    public String getDoi() { return doi; }
-    public PublicExecutionStatus getStatus() { return status; }
-    public List<String> getOutputIds() { return outputIds; }
-    public List<WorkflowData> getWorkflowsData() { return workflowsData; }
+    public String getExperienceName() {
+        return experienceName;
+    }
+    public String getAuthor() {
+        return author;
+    }
+    public String getComments() {
+        return comments;
+    }
+    public String getDoi() {
+        return doi;
+    }
+    public PublicExecutionStatus getStatus() {
+        return status;
+    }
+    public List<String> getOutputIds() {
+        return outputIds;
+    }
+    public List<WorkflowData> getWorkflowsData() {
+        return workflowsData;
+    }
 
     public List<String> getWorkflowsIds() {
         return workflowsData.stream().map((w) -> w.getWorkflowId()).collect(Collectors.toList());
@@ -100,11 +117,11 @@ public class PublicExecution implements IsSerializable {
 
         for (String output : outputIds) {
             // splitting workflow-xxxxx-outname
-            if ( ! output.isEmpty()) {
+            if (!output.isEmpty()) {
                 startIndex = output.indexOf('-', 0) + 1;
                 workflowId = output.substring(0, output.indexOf('-', startIndex));
                 outputId = output.substring(output.indexOf('-', startIndex) + 1);
-    
+
                 if (result.get(workflowId) != null) {
                     result.get(workflowId).add(outputId);
                 } else {
@@ -116,16 +133,13 @@ public class PublicExecution implements IsSerializable {
     }
 
     public List<Pair<String, String>> getAppsAndVersions() {
-        return IntStream.range(0, getWorkflowsData().size())
-            .boxed()
-            .map(i -> new Pair<>(
-                getApplicationsNames().get(i),
-                getApplicationsVersions().get(i)
-            ))
-            .collect(Collectors.toList());
-    } 
+        return IntStream.range(0, getWorkflowsData().size()).boxed()
+                .map(i -> new Pair<>(getApplicationsNames().get(i), getApplicationsVersions().get(i)))
+                .collect(Collectors.toList());
+    }
 
-    private static List<WorkflowData> getWorkflowsDataFromStrings(String workflowsIds, String applicationsNames, String applicationsVersions) {
+    private static List<WorkflowData> getWorkflowsDataFromStrings(String workflowsIds, String applicationsNames,
+            String applicationsVersions) {
         List<WorkflowData> results = new ArrayList<>();
         String[] ids = workflowsIds.split(SEPARATOR, -1);
         String[] names = applicationsNames.split(SEPARATOR, -1);
@@ -143,18 +157,17 @@ public class PublicExecution implements IsSerializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
 
         PublicExecution that = (PublicExecution) o;
 
-        return Objects.equals(experienceName, that.experienceName) &&
-               Objects.equals(workflowsData, that.workflowsData) &&
-               status == that.status &&
-               Objects.equals(author, that.author) &&
-               Objects.equals(comments, that.comments) &&
-               Objects.equals(doi, that.doi) &&
-               Objects.equals(outputIds, that.outputIds);
+        return Objects.equals(experienceName, that.experienceName) && Objects.equals(workflowsData, that.workflowsData)
+                && status == that.status && Objects.equals(author, that.author)
+                && Objects.equals(comments, that.comments) && Objects.equals(doi, that.doi)
+                && Objects.equals(outputIds, that.outputIds);
     }
 
     @Override
@@ -162,4 +175,3 @@ public class PublicExecution implements IsSerializable {
         return Objects.hash(experienceName, workflowsData, status, author, comments, doi, outputIds);
     }
 }
-

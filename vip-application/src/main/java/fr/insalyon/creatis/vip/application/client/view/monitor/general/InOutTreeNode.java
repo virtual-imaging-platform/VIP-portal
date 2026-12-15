@@ -8,18 +8,20 @@ import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
  * @author Rafael Silva
  */
 public class InOutTreeNode extends TreeNode {
-    
-    public static enum Icon { Input, Output, Simulation, Other }
-    
+
+    public static enum Icon {
+        Input, Output, Simulation, Other
+    }
+
     public InOutTreeNode(String name, String type, Icon icon) {
-        
+
         setAttribute("name", name);
         setAttribute("type", type);
         setIcon(icon);
     }
-    
+
     private void setIcon(Icon icon) {
-        
+
         if (icon == Icon.Input) {
             setIcon(ApplicationConstants.ICON_TREE_INPUT);
         } else if (icon == Icon.Output) {
@@ -30,7 +32,7 @@ public class InOutTreeNode extends TreeNode {
             setIcon(ApplicationConstants.ICON_TREE_SERVICE);
         }
     }
-    
+
     public String getType() {
         return getAttributeAsString("type");
     }

@@ -1,13 +1,8 @@
 package fr.insalyon.creatis.vip.application.client.rpc;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.user.client.rpc.RemoteService;
 import com.google.gwt.user.client.rpc.ServiceDefTarget;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.models.ApplicationStatus;
@@ -16,6 +11,9 @@ import fr.insalyon.creatis.vip.application.models.Resource;
 import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.Pair;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public interface ApplicationService extends RemoteService {
 
@@ -37,9 +35,9 @@ public interface ApplicationService extends RemoteService {
     public Map<Application, List<AppVersion>> getApplications() throws VipException;
 
     public Map<Application, Set<Resource>> getManageableApplications() throws VipException;
-    
+
     public List<AppVersion> getVersions(String applicationName) throws VipException;
-    
+
     public AppVersion getVersion(String applicationName, String applicationVersion) throws VipException;
 
     public String add(Application application) throws VipException;
@@ -47,7 +45,7 @@ public interface ApplicationService extends RemoteService {
     public String update(Application application) throws VipException;
 
     public String remove(String name) throws VipException;
-    
+
     public void addVersion(AppVersion version) throws VipException;
 
     public void updateVersion(AppVersion version) throws VipException;
@@ -57,19 +55,19 @@ public interface ApplicationService extends RemoteService {
     public String publishVersion(String applicationName, String version) throws VipException;
 
     public List<String>[] getApplicationsAndUsers() throws VipException;
-    
+
     public ApplicationStatus getApplicationStatus() throws VipException;
-    
+
     public String getCitation(String applicationName) throws VipException;
-    
+
     public void addEngine(Engine engine) throws VipException;
-    
+
     public void updateEngine(Engine engine) throws VipException;
-    
+
     public void removeEngine(String engineName) throws VipException;
-    
+
     public List<Engine> getEngines() throws VipException;
-    
+
     public String addResource(Resource resource) throws VipException;
 
     public String removeResource(Resource resource) throws VipException;

@@ -27,8 +27,7 @@ public class SentMessageViewerWindow extends Window {
 
         this.message = message;
 
-        this.setTitle(Canvas.imgHTML(SocialConstants.ICON_MESSAGE_SENT) + " "
-                + message.getTitle());
+        this.setTitle(Canvas.imgHTML(SocialConstants.ICON_MESSAGE_SENT) + " " + message.getTitle());
         this.setCanDragReposition(true);
         this.setCanDragResize(true);
         this.setWidth(700);
@@ -88,11 +87,9 @@ public class SentMessageViewerWindow extends Window {
             }
         }
 
-        mainLayout.addMember(WidgetUtil.getLabel("<strong>" + sb.toString() 
-                + "</strong>: " + message.getTitle(), 15));
+        mainLayout.addMember(WidgetUtil.getLabel("<strong>" + sb.toString() + "</strong>: " + message.getTitle(), 15));
 
-        mainLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">"
-                + message.getPosted() + "</font>", 15));
+        mainLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">" + message.getPosted() + "</font>", 15));
 
         hLayout.addMember(mainLayout);
 

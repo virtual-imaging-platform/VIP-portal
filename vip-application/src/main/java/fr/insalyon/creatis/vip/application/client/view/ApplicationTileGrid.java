@@ -1,10 +1,6 @@
 package fr.insalyon.creatis.vip.application.client.view;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.ApplicationModule;
 import fr.insalyon.creatis.vip.application.client.inter.CustomApplicationModule;
@@ -15,6 +11,8 @@ import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.core.client.view.application.ApplicationsTileGrid;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.models.Pair;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ApplicationTileGrid extends ApplicationsTileGrid {
 
@@ -25,7 +23,8 @@ public class ApplicationTileGrid extends ApplicationsTileGrid {
         applicationNames = new ArrayList<String>();
 
         for (AppVersion version : versions) {
-            addApplication(version.getApplicationName(), version.getVersion(), ApplicationConstants.APP_IMG_APPLICATION);
+            addApplication(version.getApplicationName(), version.getVersion(),
+                    ApplicationConstants.APP_IMG_APPLICATION);
             applicationNames.add(version.getApplicationName() + " " + version.getVersion());
         }
     }
@@ -35,7 +34,8 @@ public class ApplicationTileGrid extends ApplicationsTileGrid {
         final AsyncCallback<Pair<Boolean, String>> callback = new AsyncCallback<>() {
             @Override
             public void onFailure(Throwable caught) {
-                Layout.getInstance().setWarningMessage("Unable to check application avaibility:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to check application avaibility:<br />" + caught.getMessage());
             }
 
             @Override
@@ -65,7 +65,6 @@ public class ApplicationTileGrid extends ApplicationsTileGrid {
         ApplicationService.Util.getInstance().getTags(new AppVersion(appName, appVersion, "", false), callback);
     }
 
-
     private void display(final String applicationName, final String applicationVersion, final List<Tag> tags) {
         String appName = applicationVersion == null ? applicationName : applicationName + " " + applicationVersion;
         CustomApplicationModule custom = retrieveView(tags);
@@ -74,10 +73,8 @@ public class ApplicationTileGrid extends ApplicationsTileGrid {
             if (custom != null) {
                 custom.run(applicationName, applicationVersion, tileName);
             } else {
-                Layout.getInstance().addTab(
-                    ApplicationConstants.getLaunchTabID(applicationName),
-                    () -> new LaunchTab(
-                        applicationName, applicationVersion, tileName));
+                Layout.getInstance().addTab(ApplicationConstants.getLaunchTabID(applicationName),
+                        () -> new LaunchTab(applicationName, applicationVersion, tileName));
             }
         }
     }

@@ -1,11 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.application.server.dao.TagDAO;
@@ -15,11 +9,15 @@ import fr.insalyon.creatis.vip.core.server.business.base.PermissionChain;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPExternalSafe;
 import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
 public class TagBusiness extends CommonBusiness {
-    
+
     private TagDAO tagDAO;
 
     @Autowired
@@ -43,7 +41,7 @@ public class TagBusiness extends CommonBusiness {
     }
 
     public void addOrUpdate(Tag tag) throws VipException {
-        if ( ! exist(tag)) {
+        if (!exist(tag)) {
             add(tag);
         } else {
             update(tag, tag);

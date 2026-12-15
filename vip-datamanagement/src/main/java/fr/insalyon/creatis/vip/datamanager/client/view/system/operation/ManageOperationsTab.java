@@ -108,9 +108,8 @@ public class ManageOperationsTab extends AbstractManageTab {
 
                 List<OperationRecord> dataList = new ArrayList<OperationRecord>();
                 for (PoolOperation o : result) {
-                    dataList.add(new OperationRecord(o.getId(), o.getType().name(),
-                            o.getStatus().name(), o.getSource(), o.getDest(),
-                            o.getRegistration(), o.getUser()));
+                    dataList.add(new OperationRecord(o.getId(), o.getType().name(), o.getStatus().name(), o.getSource(),
+                            o.getDest(), o.getRegistration(), o.getUser()));
                 }
                 grid.setData(dataList.toArray(new OperationRecord[]{}));
                 modal.hide();

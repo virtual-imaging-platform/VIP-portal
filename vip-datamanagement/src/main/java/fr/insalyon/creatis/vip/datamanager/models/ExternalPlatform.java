@@ -8,9 +8,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 public class ExternalPlatform {
 
     public enum Type {
-        GIRDER,
-        SHANOIR,
-        SRM
+        GIRDER, SHANOIR, SRM
     }
 
     private String identifier;

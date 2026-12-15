@@ -1,5 +1,11 @@
 package fr.insalyon.creatis.vip.application.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonView;
+import com.google.gwt.user.client.rpc.IsSerializable;
+import fr.insalyon.creatis.vip.core.server.inter.DataViews;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -7,14 +13,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonView;
-import com.google.gwt.user.client.rpc.IsSerializable;
-
-import fr.insalyon.creatis.vip.core.server.inter.DataViews;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 @JsonView(DataViews.User.class)
 public class AppVersion implements IsSerializable {
@@ -37,8 +35,8 @@ public class AppVersion implements IsSerializable {
     public AppVersion() {
     }
 
-    public AppVersion(String applicationName, String version, String descriptor,
-                      Map<String, String> settings, boolean visible, String source, String note) {
+    public AppVersion(String applicationName, String version, String descriptor, Map<String, String> settings,
+            boolean visible, String source, String note) {
         this.applicationName = applicationName;
         this.version = version;
         this.descriptor = descriptor;
@@ -54,14 +52,14 @@ public class AppVersion implements IsSerializable {
         this(applicationName, version, descriptor, new HashMap<>(), visible, "", "");
     }
 
-    public AppVersion(String applicationName, String version, String descriptor,
-                      String doi, Map<String, String> settings, boolean visible, String source, String note) {
+    public AppVersion(String applicationName, String version, String descriptor, String doi,
+            Map<String, String> settings, boolean visible, String source, String note) {
         this(applicationName, version, descriptor, settings, visible, source, note);
         this.doi = doi;
     }
 
-    public AppVersion(String applicationName, String version, String descriptor,
-                      String doi, boolean visible, String source, String note, Set<Resource> resources, Set<Tag> tags) {
+    public AppVersion(String applicationName, String version, String descriptor, String doi, boolean visible,
+            String source, String note, Set<Resource> resources, Set<Tag> tags) {
         this(applicationName, version, descriptor, new HashMap<>(), visible, source, note);
         this.doi = doi;
         this.resources = resources;
@@ -139,30 +137,16 @@ public class AppVersion implements IsSerializable {
 
         AppVersion other = (AppVersion) o;
 
-        return visible == other.visible &&
-                Objects.equals(applicationName, other.applicationName) &&
-                Objects.equals(version, other.version) &&
-                Objects.equals(descriptor, other.descriptor) &&
-                Objects.equals(doi, other.doi) &&
-                Objects.equals(resources, other.resources) &&
-                Objects.equals(tags, other.tags) &&
-                Objects.equals(settings, other.settings) &&
-                Objects.equals(source, other.source) &&
-                Objects.equals(note, other.note);
+        return visible == other.visible && Objects.equals(applicationName, other.applicationName)
+                && Objects.equals(version, other.version) && Objects.equals(descriptor, other.descriptor)
+                && Objects.equals(doi, other.doi) && Objects.equals(resources, other.resources)
+                && Objects.equals(tags, other.tags) && Objects.equals(settings, other.settings)
+                && Objects.equals(source, other.source) && Objects.equals(note, other.note);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                applicationName,
-                version,
-                descriptor,
-                doi,
-                visible,
-                resources,
-                tags,
-                settings,
-                source,
+        return Objects.hash(applicationName, version, descriptor, doi, visible, resources, tags, settings, source,
                 note);
     }
 }

@@ -13,14 +13,13 @@ import fr.insalyon.creatis.vip.application.client.rpc.WorkflowService;
 import fr.insalyon.creatis.vip.application.client.view.common.AbstractSimulationTab;
 import fr.insalyon.creatis.vip.application.client.view.launch.RelaunchService;
 import fr.insalyon.creatis.vip.application.client.view.monitor.ChangeSimulationUserLayout;
-import fr.insalyon.creatis.vip.application.client.view.monitor.WorkflowStatus;
 import fr.insalyon.creatis.vip.application.client.view.monitor.SimulationTab;
 import fr.insalyon.creatis.vip.application.client.view.monitor.SimulationsTab;
+import fr.insalyon.creatis.vip.application.client.view.monitor.WorkflowStatus;
 import fr.insalyon.creatis.vip.core.client.CoreModule;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.client.view.ModalWindow;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
-
 import java.util.Map;
 
 /**
@@ -37,9 +36,9 @@ public class SimulationsContextMenu extends Menu {
     private String applicationClass;
     private String simulationUser;
 
-    public SimulationsContextMenu(
-            ModalWindow modal, final String simulationID, final String title, final WorkflowStatus status,
-            String applicationName, String applicationVersion, String applicationClass, String simulationUser) {
+    public SimulationsContextMenu(ModalWindow modal, final String simulationID, final String title,
+            final WorkflowStatus status, String applicationName, String applicationVersion, String applicationClass,
+            String simulationUser) {
 
         this.modal = modal;
         this.simulationID = simulationID;
@@ -58,8 +57,7 @@ public class SimulationsContextMenu extends Menu {
         viewItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                Layout.getInstance().addTab(
-                        AbstractSimulationTab.tabIdFrom(simulationID),
+                Layout.getInstance().addTab(AbstractSimulationTab.tabIdFrom(simulationID),
                         () -> new SimulationTab(simulationID, title, status));
             }
         });
@@ -69,8 +67,7 @@ public class SimulationsContextMenu extends Menu {
         killItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                SC.ask("Do you really want to kill this execution ("
-                        + title + ")?", new BooleanCallback() {
+                SC.ask("Do you really want to kill this execution (" + title + ")?", new BooleanCallback() {
                     @Override
                     public void execute(Boolean value) {
                         if (value) {
@@ -86,8 +83,7 @@ public class SimulationsContextMenu extends Menu {
         cleanItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                SC.ask("Do you really want to clean this execution ("
-                        + title + ")?", new BooleanCallback() {
+                SC.ask("Do you really want to clean this execution (" + title + ")?", new BooleanCallback() {
                     @Override
                     public void execute(Boolean value) {
                         if (value) {
@@ -103,8 +99,7 @@ public class SimulationsContextMenu extends Menu {
         purgeItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                SC.ask("Do you really want to purge this execution ("
-                        + title + ")?", new BooleanCallback() {
+                SC.ask("Do you really want to purge this execution (" + title + ")?", new BooleanCallback() {
                     @Override
                     public void execute(Boolean value) {
                         if (value) {
@@ -120,15 +115,15 @@ public class SimulationsContextMenu extends Menu {
         markCompletedItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                SC.ask("Do you really want to mark this execution as completed ("
-                        + title + ")?", new BooleanCallback() {
-                    @Override
-                    public void execute(Boolean value) {
-                        if (value) {
-                            markCompleted();
-                        }
-                    }
-                });
+                SC.ask("Do you really want to mark this execution as completed (" + title + ")?",
+                        new BooleanCallback() {
+                            @Override
+                            public void execute(Boolean value) {
+                                if (value) {
+                                    markCompleted();
+                                }
+                            }
+                        });
             }
         });
 
@@ -153,7 +148,7 @@ public class SimulationsContextMenu extends Menu {
         MenuItemSeparator separator = new MenuItemSeparator();
 
         switch (status) {
-            case Running:
+            case Running :
                 if (CoreModule.user.isSystemAdministrator()) {
                     this.setItems(viewItem, killItem, separator, relauchItem, separator, changeUserItem);
                 } else {
@@ -161,7 +156,7 @@ public class SimulationsContextMenu extends Menu {
                 }
                 break;
 
-            case Completed:
+            case Completed :
                 if (CoreModule.user.isSystemAdministrator()) {
                     this.setItems(viewItem, cleanItem, separator, relauchItem, separator, changeUserItem, separator);
                 } else {
@@ -169,7 +164,7 @@ public class SimulationsContextMenu extends Menu {
                 }
                 break;
 
-            case Cleaned:
+            case Cleaned :
                 if (CoreModule.user.isSystemAdministrator()) {
                     this.setItems(viewItem, purgeItem, separator, changeUserItem);
                 } else {
@@ -177,10 +172,11 @@ public class SimulationsContextMenu extends Menu {
                 }
                 break;
 
-            case Failed:
-            case Killed:
+            case Failed :
+            case Killed :
                 if (CoreModule.user.isSystemAdministrator()) {
-                    this.setItems(viewItem, markCompletedItem, cleanItem, separator, relauchItem, separator, changeUserItem);
+                    this.setItems(viewItem, markCompletedItem, cleanItem, separator, relauchItem, separator,
+                            changeUserItem);
                 } else {
                     this.setItems(viewItem, cleanItem, separator, relauchItem);
                 }
@@ -258,7 +254,8 @@ public class SimulationsContextMenu extends Menu {
             @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
-                Layout.getInstance().setWarningMessage("Unable to mark execution completed:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to mark execution completed:<br />" + caught.getMessage());
             }
 
             @Override
@@ -288,8 +285,8 @@ public class SimulationsContextMenu extends Menu {
                 modal.hide();
                 String tabId = ApplicationConstants.getLaunchTabID(applicationName);
                 Layout.getInstance().removeTab(tabId);
-                RelaunchService.getInstance().relaunch(
-                        applicationName, applicationVersion, applicationClass, simulationName, result, tabId);
+                RelaunchService.getInstance().relaunch(applicationName, applicationVersion, applicationClass,
+                        simulationName, result, tabId);
             }
         };
         WorkflowService.Util.getInstance().relaunchSimulation(simulationID, callback);
@@ -297,8 +294,7 @@ public class SimulationsContextMenu extends Menu {
     }
 
     private void changeUser() {
-        new ChangeSimulationUserLayout(modal, simulationID, simulationName,
-                simulationUser).show();
+        new ChangeSimulationUserLayout(modal, simulationID, simulationName, simulationUser).show();
     }
 
     private SimulationsTab getSimulationsTab() {

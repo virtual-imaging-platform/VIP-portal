@@ -21,7 +21,8 @@ public interface DataManagerServiceAsync {
 
     public void rename(String oldPath, String newPath, boolean extendPath, AsyncCallback<Void> asyncCallback);
 
-    public void rename(String baseDir, List<String> paths, String newBaseDir, boolean extendPath, AsyncCallback<Void> asyncCallback);
+    public void rename(String baseDir, List<String> paths, String newBaseDir, boolean extendPath,
+            AsyncCallback<Void> asyncCallback);
 
     public void getCachedFiles(AsyncCallback<List<DMCachedFile>> asyncCallback);
 

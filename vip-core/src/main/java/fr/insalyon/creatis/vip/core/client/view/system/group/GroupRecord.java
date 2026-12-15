@@ -10,7 +10,8 @@ import fr.insalyon.creatis.vip.core.models.Group;
  */
 public class GroupRecord extends ListGridRecord {
 
-    public GroupRecord() { }
+    public GroupRecord() {
+    }
 
     public GroupRecord(Group group) {
         setAttribute("name", group.getName());

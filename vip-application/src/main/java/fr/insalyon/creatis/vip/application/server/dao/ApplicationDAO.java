@@ -1,12 +1,11 @@
 package fr.insalyon.creatis.vip.application.server.dao;
 
-import java.util.List;
-import java.util.Set;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import java.util.List;
+import java.util.Set;
 
 public interface ApplicationDAO {
 

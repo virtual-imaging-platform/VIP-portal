@@ -1,7 +1,13 @@
 package fr.insalyon.creatis.vip.api.controller.admin;
 
+import fr.insalyon.creatis.vip.api.controller.ApiController;
+import fr.insalyon.creatis.vip.api.exception.ApiError;
+import fr.insalyon.creatis.vip.application.models.Application;
+import fr.insalyon.creatis.vip.application.server.business.ApplicationBusiness;
+import fr.insalyon.creatis.vip.core.client.DefaultError;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import jakarta.validation.Valid;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,14 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-
-import fr.insalyon.creatis.vip.api.controller.ApiController;
-import fr.insalyon.creatis.vip.api.exception.ApiError;
-import fr.insalyon.creatis.vip.application.models.Application;
-import fr.insalyon.creatis.vip.application.server.business.ApplicationBusiness;
-import fr.insalyon.creatis.vip.core.client.DefaultError;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("admin/applications")
@@ -49,7 +47,7 @@ public class ApplicationController extends ApiController {
 
     @RequestMapping(value = "/{applicationId}", method = RequestMethod.PUT)
     public Application createOrUpdateApplication(@PathVariable String applicationId,
-                                                 @RequestBody @Valid Application app) throws VipException {
+            @RequestBody @Valid Application app) throws VipException {
         logMethodInvocation(logger, "createOrUpdateApplication", applicationId);
         if (!applicationId.equals(app.getName())) {
             logger.error("applicationId mismatch: {}!={}", applicationId, app.getName());

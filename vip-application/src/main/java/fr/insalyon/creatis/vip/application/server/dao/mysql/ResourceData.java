@@ -1,20 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.dao.mysql;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.sql.DataSource;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.support.JdbcDaoSupport;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Engine;
 import fr.insalyon.creatis.vip.application.models.Resource;
@@ -22,6 +7,18 @@ import fr.insalyon.creatis.vip.application.server.dao.ResourceDAO;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.support.JdbcDaoSupport;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional
@@ -36,9 +33,8 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
 
     @Override
     public void add(Resource resource) throws DAOException {
-        String query = "INSERT INTO VIPResources (name, status, type, configuration) "
-        +              "VALUES (?,?,?,?)";
-        
+        String query = "INSERT INTO VIPResources (name, status, type, configuration) " + "VALUES (?,?,?,?)";
+
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, resource.getName());
             ps.setBoolean(2, resource.getStatus());
@@ -47,7 +43,8 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
             ps.executeUpdate();
 
         } catch (SQLException e) {
-            if (e.getMessage().contains("Unique index or primary key violation") || e.getMessage().contains("Duplicate entry ")) {
+            if (e.getMessage().contains("Unique index or primary key violation")
+                    || e.getMessage().contains("Duplicate entry ")) {
                 logger.error("A resource named \"{}\" already exists.", resource.getName());
                 throw new DAOException("A resource named " + resource.getName() + " already exists.");
             } else {
@@ -59,8 +56,7 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
 
     @Override
     public void update(Resource resource) throws DAOException {
-        String query = "UPDATE VIPResources SET status = ?, type = ?, configuration = ? "
-        +              "WHERE name = ?";
+        String query = "UPDATE VIPResources SET status = ?, type = ?, configuration = ? " + "WHERE name = ?";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setBoolean(1, resource.getStatus());
@@ -128,15 +124,10 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
 
     @Override
     public List<Resource> getByUser(User user) throws DAOException {
-        String query =  "SELECT r.* FROM VIPResources r "
-        +               "JOIN VIPGroupsResources gr ON r.name = gr.resourcename "
-        +               "JOIN VIPUsersGroups ug ON gr.groupname = ug.groupname "
-        +               "WHERE ug.email = ? "
-        +               "UNION "
-        +               "SELECT r.* FROM VIPResources r "
-        +               "JOIN VIPGroupsResources gr ON r.name = gr.resourcename "
-        +               "JOIN VIPGroups g ON gr.groupname = g.name "
-        +               "WHERE g.auto = true ORDER BY name";
+        String query = "SELECT r.* FROM VIPResources r " + "JOIN VIPGroupsResources gr ON r.name = gr.resourcename "
+                + "JOIN VIPUsersGroups ug ON gr.groupname = ug.groupname " + "WHERE ug.email = ? " + "UNION "
+                + "SELECT r.* FROM VIPResources r " + "JOIN VIPGroupsResources gr ON r.name = gr.resourcename "
+                + "JOIN VIPGroups g ON gr.groupname = g.name " + "WHERE g.auto = true ORDER BY name";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, user.getEmail());
@@ -157,9 +148,8 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
 
     @Override
     public List<Resource> getByEngine(Engine engine) throws DAOException {
-        String query = "SELECT * FROM VIPResources r "
-        +              "JOIN VIPResourcesEngines re ON r.name = re.resourcename "
-        +              "WHERE re.enginename = ? ORDER BY name";
+        String query = "SELECT * FROM VIPResources r " + "JOIN VIPResourcesEngines re ON r.name = re.resourcename "
+                + "WHERE re.enginename = ? ORDER BY name";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, engine.getName());
@@ -181,9 +171,8 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
     @Override
     public List<Resource> getByAppVersion(AppVersion appVersion) throws DAOException {
         String query = "SELECT * FROM VIPResources r "
-        +              "JOIN VIPResourcesAppVersions rav ON r.name = rav.resourcename "
-        +              "WHERE rav.application = ? AND rav.version = ? "
-        +              "ORDER BY name";
+                + "JOIN VIPResourcesAppVersions rav ON r.name = rav.resourcename "
+                + "WHERE rav.application = ? AND rav.version = ? " + "ORDER BY name";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, appVersion.getApplicationName());
@@ -198,18 +187,16 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
             return results;
 
         } catch (SQLException e) {
-            logger.error("Error getting resources for application " 
-                + appVersion.getApplicationName()
-                + " version " + appVersion.getVersion(), e);
+            logger.error("Error getting resources for application " + appVersion.getApplicationName() + " version "
+                    + appVersion.getVersion(), e);
             throw new DAOException(e);
         }
     }
 
     @Override
     public List<Resource> getByGroup(Group group) throws DAOException {
-        String query = "SELECT * FROM VIPResources r "
-        +              "JOIN VIPGroupsResources gr ON r.name = gr.resourcename "
-        +              "WHERE gr.groupname = ? ORDER BY name";
+        String query = "SELECT * FROM VIPResources r " + "JOIN VIPGroupsResources gr ON r.name = gr.resourcename "
+                + "WHERE gr.groupname = ? ORDER BY name";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, group.getName());
@@ -230,9 +217,8 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
 
     @Override
     public void associate(Resource resource, Group group) throws DAOException {
-        String query = "INSERT INTO VIPGroupsResources (resourcename, groupname) "
-        +              "VALUES (?,?)";
-        
+        String query = "INSERT INTO VIPGroupsResources (resourcename, groupname) " + "VALUES (?,?)";
+
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, resource.getName());
             ps.setString(2, group.getName());
@@ -240,7 +226,8 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
 
         } catch (SQLException e) {
             if (e.getMessage().contains("Unique index or primary key violation")) {
-                logger.error("A resource name \"{}\" already exists in this group \"{}\"", resource.getName(), group.getName());
+                logger.error("A resource name \"{}\" already exists in this group \"{}\"", resource.getName(),
+                        group.getName());
             } else {
                 logger.error("Error adding resource " + resource.getName() + " to group " + group.getName(), e);
                 throw new DAOException(e);
@@ -264,20 +251,14 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
     }
 
     private Resource resultsetToResource(ResultSet rs) throws SQLException {
-        return new Resource(
-            rs.getString("name"), 
-            rs.getBoolean("status"), 
-            rs.getString("type"),
-            rs.getString("configuration"),
-            null,
-            null);
+        return new Resource(rs.getString("name"), rs.getBoolean("status"), rs.getString("type"),
+                rs.getString("configuration"), null, null);
     }
 
     @Override
     public void associate(Resource resource, AppVersion appVersion) throws DAOException {
-        String query = "INSERT INTO VIPResourcesAppVersions (resourcename, application, version) "
-        +              "VALUES (?,?,?)";
-        
+        String query = "INSERT INTO VIPResourcesAppVersions (resourcename, application, version) " + "VALUES (?,?,?)";
+
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, resource.getName());
             ps.setString(2, appVersion.getApplicationName());
@@ -286,9 +267,11 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
 
         } catch (SQLException e) {
             if (e.getMessage().contains("Unique index or primary key violation")) {
-                logger.error("A resource \"{}\" is already associated with \"{}\"", resource.getName(), appVersion.getApplicationName() + " " + appVersion.getVersion());
+                logger.error("A resource \"{}\" is already associated with \"{}\"", resource.getName(),
+                        appVersion.getApplicationName() + " " + appVersion.getVersion());
             } else {
-                logger.error("Error associating " + resource.getName() + " to " + appVersion.getApplicationName() + " " + appVersion.getVersion(), e);
+                logger.error("Error associating " + resource.getName() + " to " + appVersion.getApplicationName() + " "
+                        + appVersion.getVersion(), e);
                 throw new DAOException(e);
             }
         }
@@ -305,16 +288,16 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
             ps.executeUpdate();
 
         } catch (SQLException e) {
-            logger.error("Error dissociating resource " + resource.getName() + " from " + appVersion.getApplicationName() + " " + appVersion.getVersion(), e);
+            logger.error("Error dissociating resource " + resource.getName() + " from "
+                    + appVersion.getApplicationName() + " " + appVersion.getVersion(), e);
             throw new DAOException(e);
         }
     }
 
     @Override
     public void associate(Resource resource, Engine engine) throws DAOException {
-        String query = "INSERT INTO VIPResourcesEngines (resourcename, enginename) "
-        +              "VALUES (?,?)";
-        
+        String query = "INSERT INTO VIPResourcesEngines (resourcename, enginename) " + "VALUES (?,?)";
+
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, resource.getName());
             ps.setString(2, engine.getName());
@@ -322,7 +305,8 @@ public class ResourceData extends JdbcDaoSupport implements ResourceDAO {
 
         } catch (SQLException e) {
             if (e.getMessage().contains("Unique index or primary key violation")) {
-                logger.error("A resource \"{}\" is already associated with \"{}\"", resource.getName(), engine.getName());
+                logger.error("A resource \"{}\" is already associated with \"{}\"", resource.getName(),
+                        engine.getName());
             } else {
                 logger.error("Error associating " + resource.getName() + " to " + engine.getName(), e);
                 throw new DAOException(e);

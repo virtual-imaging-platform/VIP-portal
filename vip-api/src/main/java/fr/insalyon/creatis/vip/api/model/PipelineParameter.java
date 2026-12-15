@@ -11,9 +11,11 @@ public class PipelineParameter {
     private Object defaultValue;
     private String description;
 
-    public PipelineParameter(){}
-    
-    public PipelineParameter(String name, ParameterType type, Boolean isOptional, Boolean isReturnedValue, Object defaultValue, String description) {
+    public PipelineParameter() {
+    }
+
+    public PipelineParameter(String name, ParameterType type, Boolean isOptional, Boolean isReturnedValue,
+            Object defaultValue, String description) {
         this.name = name;
         this.type = type;
         this.isOptional = isOptional;

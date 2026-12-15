@@ -1,6 +1,5 @@
 package fr.insalyon.creatis.vip.social.client.view;
 
-import fr.insalyon.creatis.vip.social.client.view.common.AbstractMainLayout;
 import com.smartgwt.client.types.Alignment;
 import com.smartgwt.client.types.Cursor;
 import com.smartgwt.client.types.Overflow;
@@ -13,6 +12,7 @@ import com.smartgwt.client.widgets.layout.VLayout;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
 import fr.insalyon.creatis.vip.social.client.SocialConstants;
+import fr.insalyon.creatis.vip.social.client.view.common.AbstractMainLayout;
 import fr.insalyon.creatis.vip.social.client.view.message.MessageLayout;
 import fr.insalyon.creatis.vip.social.client.view.message.group.GroupsLayout;
 import fr.insalyon.creatis.vip.social.client.view.message.sent.SentMessageLayout;
@@ -43,25 +43,23 @@ public class MenuLayout extends VLayout {
 
         VLayout menuLayout = new VLayout(5);
 
-        menuLayout.addMember(getLabel(SocialConstants.ICON_MESSAGE,
-                SocialConstants.MENU_MESSAGE, new MessageLayout()));
+        menuLayout.addMember(getLabel(SocialConstants.ICON_MESSAGE, SocialConstants.MENU_MESSAGE, new MessageLayout()));
 
-        menuLayout.addMember(getLabel(SocialConstants.ICON_MESSAGE_SENT,
-                SocialConstants.MENU_MESSAGE_SENT, new SentMessageLayout()));
+        menuLayout.addMember(getLabel(SocialConstants.ICON_MESSAGE_SENT, SocialConstants.MENU_MESSAGE_SENT,
+                new SentMessageLayout()));
 
-        menuLayout.addMember(getLabel(SocialConstants.ICON_GROUP, 
-                SocialConstants.MENU_GROUP, new GroupsLayout()));
+        menuLayout.addMember(getLabel(SocialConstants.ICON_GROUP, SocialConstants.MENU_GROUP, new GroupsLayout()));
 
         this.addMember(menuLayout);
     }
 
     private Label getLabel(String icon, String contents, final AbstractMainLayout layout) {
 
-        Label label = WidgetUtil.getLabel("<font color=\"#FFFFFF\">" + contents
-                + "</font>", icon, 12, Cursor.HAND);
+        Label label = WidgetUtil.getLabel("<font color=\"#FFFFFF\">" + contents + "</font>", icon, 12, Cursor.HAND);
 
         label.addClickHandler(new ClickHandler() {
 
+            @Override
             public void onClick(ClickEvent event) {
                 SocialTab socialTab = (SocialTab) Layout.getInstance().getTab(SocialConstants.TAB_SOCIAL);
                 socialTab.setLayout(layout);

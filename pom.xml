@@ -306,6 +306,54 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-pmd-plugin</artifactId>
+            <version>3.28.0</version>
+            <configuration>
+                <rulesets>
+                    <ruleset>${maven.multiModuleProjectDirectory}/ruleset.xml</ruleset>
+                </rulesets>
+                <linkXRef>false</linkXRef>
+                <includeTests>true</includeTests>
+                <failOnViolation>true</failOnViolation>
+                <failurePriority>1</failurePriority>
+            </configuration>
+            <executions>
+                <execution>
+                    <phase>test</phase>
+                    <goals>
+                        <goal>check</goal>
+                    </goals>
+                </execution>
+            </executions>
+        </plugin>
+                            <plugin>
+                    <groupId>com.diffplug.spotless</groupId>
+                    <artifactId>spotless-maven-plugin</artifactId>
+                    <version>3.11.0</version>
+                    <configuration>
+                    <java>
+                        <eclipse>
+                        <file>${maven.multiModuleProjectDirectory}/eclipse-formatter.xml</file>
+                        </eclipse>
+                        <removeUnusedImports/>
+                        <importOrder>
+                        <order></order>
+                        </importOrder>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                    </java>
+                    </configuration>
+                    <executions>
+                    <execution>
+                        <goals>
+                        <goal>check</goal>
+                        </goals>
+                        <phase>verify</phase>
+                    </execution>
+                    </executions>
+                </plugin>
         </plugins>
     </build>
 

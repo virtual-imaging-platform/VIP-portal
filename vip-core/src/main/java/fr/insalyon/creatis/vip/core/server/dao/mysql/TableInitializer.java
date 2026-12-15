@@ -1,5 +1,8 @@
 package fr.insalyon.creatis.vip.core.server.dao.mysql;
 
+import java.sql.SQLException;
+import java.sql.Statement;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,14 +11,9 @@ import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.sql.DataSource;
-import java.sql.SQLException;
-import java.sql.Statement;
-
 /**
- * Utility to simplify table creation. It handle it properly if the table
- * already exists, and supports an optional (but present by default) mysql
- * engine. This allows to use other database for local or testing purposes.
+ * Utility to simplify table creation. It handle it properly if the table already exists, and supports an optional (but
+ * present by default) mysql engine. This allows to use other database for local or testing purposes.
  */
 @Component
 @Transactional
@@ -38,8 +36,7 @@ public class TableInitializer extends JdbcDaoSupport {
         try {
             String suffix = tableEngine.isEmpty() ? "" : " ENGINE=" + tableEngine;
             Statement stat = getConnection().createStatement();
-            stat.executeUpdate("CREATE TABLE " + name + " ("
-                    + columnsDefinition + ")" + suffix);
+            stat.executeUpdate("CREATE TABLE " + name + " (" + columnsDefinition + ")" + suffix);
 
             logger.info("Table " + name + " successfully created.");
             return true;

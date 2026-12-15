@@ -1,8 +1,7 @@
 package fr.insalyon.creatis.vip.application.models;
 
-import java.util.Objects;
-
 import com.google.gwt.user.client.rpc.IsSerializable;
+import java.util.Objects;
 
 public class Engine implements IsSerializable {
 
@@ -10,7 +9,8 @@ public class Engine implements IsSerializable {
     private String endpoint;
     private String status;
 
-    public Engine() {}
+    public Engine() {
+    }
 
     public Engine(String name) {
         this.name = name;
@@ -19,7 +19,7 @@ public class Engine implements IsSerializable {
     public Engine(String name, String endpoint, String status) {
         this.name = name;
         this.endpoint = endpoint;
-        this.status = status ;
+        this.status = status;
     }
 
     public String getName() {
@@ -29,24 +29,25 @@ public class Engine implements IsSerializable {
     public String getEndpoint() {
         return endpoint;
     }
-    
-    public String getStatus(){
+
+    public String getStatus() {
         return status;
     }
-    
-    public void setStatus(String status){
+
+    public void setStatus(String status) {
         this.status = status;
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
-    
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
+
         Engine other = (Engine) obj;
-        return Objects.equals(name, other.name) &&
-               Objects.equals(endpoint, other.endpoint) &&
-               Objects.equals(status, other.status);
+        return Objects.equals(name, other.name) && Objects.equals(endpoint, other.endpoint)
+                && Objects.equals(status, other.status);
     }
 
     @Override

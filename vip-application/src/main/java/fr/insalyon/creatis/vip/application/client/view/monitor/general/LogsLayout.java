@@ -58,22 +58,21 @@ public class LogsLayout extends AbstractFormLayout {
             }
         });
         tileGrid.setData(new ApplicationTileRecord[]{
-                    new ApplicationTileRecord(ApplicationConstants.APP_SIMULATION_OUT, "", ApplicationConstants.APP_IMG_SIMULATION_OUT),
-                    new ApplicationTileRecord(ApplicationConstants.APP_SIMULATION_ERROR, "", ApplicationConstants.APP_IMG_SIMULATION_ERROR)
-                });
-        
+                new ApplicationTileRecord(ApplicationConstants.APP_SIMULATION_OUT, "",
+                        ApplicationConstants.APP_IMG_SIMULATION_OUT),
+                new ApplicationTileRecord(ApplicationConstants.APP_SIMULATION_ERROR, "",
+                        ApplicationConstants.APP_IMG_SIMULATION_ERROR)});
+
         this.addMember(tileGrid);
     }
 
     private void parse(String applicationName) {
 
         if (applicationName.equals(ApplicationConstants.APP_SIMULATION_OUT)) {
-            new ViewerWindow("Execution Output File", simulationID,
-                    "", "workflow", ".out").show();
+            new ViewerWindow("Execution Output File", simulationID, "", "workflow", ".out").show();
 
         } else if (applicationName.equals(ApplicationConstants.APP_SIMULATION_ERROR)) {
-            new ViewerWindow("Execution Error File", simulationID,
-                    "", "workflow", ".err").show();
+            new ViewerWindow("Execution Error File", simulationID, "", "workflow", ".err").show();
         }
     }
 }

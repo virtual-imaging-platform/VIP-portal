@@ -1,18 +1,15 @@
 package fr.insalyon.creatis.vip.datamanager.server.business;
 
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import fr.insalyon.creatis.vip.datamanager.models.UserApiKey;
+import fr.insalyon.creatis.vip.datamanager.server.dao.ApiKeysDAO;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
-import fr.insalyon.creatis.vip.core.server.dao.DAOException;
-import fr.insalyon.creatis.vip.datamanager.models.UserApiKey;
-import fr.insalyon.creatis.vip.datamanager.server.dao.ApiKeysDAO;
 
 @Service
 @Transactional
@@ -35,20 +32,15 @@ public class ApiKeyBusiness {
         }
     }
 
-    public void addOrUpdateApiKey(
-            String storageIdentifier, String userEmail, String apiKey)
-            throws VipException {
+    public void addOrUpdateApiKey(String storageIdentifier, String userEmail, String apiKey) throws VipException {
 
         try {
 
             List<UserApiKey> keys = apiKeysDAO.getByUser(userEmail);
-            UserApiKey newKey =
-                new UserApiKey(storageIdentifier, userEmail, apiKey);
+            UserApiKey newKey = new UserApiKey(storageIdentifier, userEmail, apiKey);
 
             if (keys.stream().anyMatch(
-                    k ->
-                    k.getStorageIdentifier().equals(storageIdentifier)
-                    && k.getUserEmail().equals(userEmail))) {
+                    k -> k.getStorageIdentifier().equals(storageIdentifier) && k.getUserEmail().equals(userEmail))) {
                 apiKeysDAO.updateKey(newKey);
             } else {
                 apiKeysDAO.addKey(newKey);
@@ -58,8 +50,7 @@ public class ApiKeyBusiness {
         }
     }
 
-    public void deleteApiKey(String storageIdentifier, String userEmail)
-            throws VipException {
+    public void deleteApiKey(String storageIdentifier, String userEmail) throws VipException {
 
         try {
             apiKeysDAO.deleteKeyFor(userEmail, storageIdentifier);

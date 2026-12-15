@@ -1,11 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.rpc;
 
-import java.util.List;
-import java.util.Map;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import fr.insalyon.creatis.vip.application.client.rpc.JobService;
 import fr.insalyon.creatis.vip.application.client.view.monitor.job.SimulationFileType;
 import fr.insalyon.creatis.vip.application.client.view.monitor.job.TaskStatus;
@@ -16,6 +10,10 @@ import fr.insalyon.creatis.vip.application.server.business.SimulationBusiness;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.server.rpc.AbstractRemoteServiceServlet;
 import jakarta.servlet.ServletException;
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobService {
 
@@ -32,7 +30,8 @@ public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobS
     /**
      * Gets a list of jobs of a simulation.
      *
-     * @param simulationID Simulation identification
+     * @param simulationID
+     *            Simulation identification
      * @return
      * @throws VipException
      */
@@ -44,38 +43,45 @@ public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobS
     /**
      * Gets a list of tasks of a simulation with determined parameters.
      *
-     * @param simulationID Simulation identification
-     * @param jobID Job identification
+     * @param simulationID
+     *            Simulation identification
+     * @param jobID
+     *            Job identification
      * @return
      * @throws VipException
      */
     @Override
     public List<Task> getTasks(String simulationID, int jobID) throws VipException {
-        return simulationBusiness.getTasks(
-            simulationID, jobID, getSessionUser().getFolder());
+        return simulationBusiness.getTasks(simulationID, jobID, getSessionUser().getFolder());
     }
 
     /**
      * Reads a simulation file.
      *
-     * @param simulationID Simulation identification
-     * @param taskID Task identification
-     * @param fileType Simulation file type
+     * @param simulationID
+     *            Simulation identification
+     * @param taskID
+     *            Task identification
+     * @param fileType
+     *            Simulation file type
      * @return
      * @throws VipException
      */
     @Override
-    public String[] readSimulationFile(String simulationID, String taskID,
-            SimulationFileType fileType) throws VipException {
+    public String[] readSimulationFile(String simulationID, String taskID, SimulationFileType fileType)
+            throws VipException {
         return simulationBusiness.readSimulationFile(simulationID, taskID, fileType);
     }
 
     /**
      * Sends a signal to a task.
      *
-     * @param simulationID Simulation identification
-     * @param taskID Task identification
-     * @param status Simulation
+     * @param simulationID
+     *            Simulation identification
+     * @param taskID
+     *            Task identification
+     * @param status
+     *            Simulation
      */
     @Override
     public void sendTaskSignal(String simulationID, String taskID, String status) throws VipException {
@@ -103,8 +109,7 @@ public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobS
      * @throws VipException
      */
     @Override
-    public String readFile(String simulationID, String folder, String fileName,
-            String extension) throws VipException {
+    public String readFile(String simulationID, String folder, String fileName, String extension) throws VipException {
         return simulationBusiness.readFile(simulationID, folder, fileName, extension);
     }
 
@@ -116,8 +121,7 @@ public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobS
      * @throws VipException
      */
     @Override
-    public List<String> getExecutionPerNumberOfJobs(String simulationID,
-            int binSize) throws VipException {
+    public List<String> getExecutionPerNumberOfJobs(String simulationID, int binSize) throws VipException {
         return simulationBusiness.getExecutionPerNumberOfJobs(simulationID, binSize);
     }
 
@@ -129,8 +133,7 @@ public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobS
      * @throws VipException
      */
     @Override
-    public List<String> getDownloadPerNumberOfJobs(String simulationID,
-            int binSize) throws VipException {
+    public List<String> getDownloadPerNumberOfJobs(String simulationID, int binSize) throws VipException {
         return simulationBusiness.getDownloadPerNumberOfJobs(simulationID, binSize);
     }
 
@@ -142,8 +145,7 @@ public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobS
      * @throws VipException
      */
     @Override
-    public List<String> getUploadPerNumberOfJobs(String simulationID,
-            int binSize) throws VipException {
+    public List<String> getUploadPerNumberOfJobs(String simulationID, int binSize) throws VipException {
         return simulationBusiness.getUploadPerNumberOfJobs(simulationID, binSize);
     }
 
@@ -178,8 +180,7 @@ public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobS
      * @throws VipException
      */
     @Override
-    public Node getNode(String simulationID, String siteName, String nodeName)
-            throws VipException {
+    public Node getNode(String simulationID, String siteName, String nodeName) throws VipException {
 
         return simulationBusiness.getExecutionNode(simulationID, siteName, nodeName);
     }
@@ -192,10 +193,8 @@ public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobS
      * @throws VipException
      */
     @Override
-    public void sendSignal(String simulationID, String jobID, String status)
-            throws VipException {
-        trace(logger, "Sending '" + status + "' signal to '" + jobID
-                + "' (" + simulationID + ").");
+    public void sendSignal(String simulationID, String jobID, String status) throws VipException {
+        trace(logger, "Sending '" + status + "' signal to '" + jobID + "' (" + simulationID + ").");
         simulationBusiness.sendSignal(simulationID, jobID, TaskStatus.valueOf(status));
     }
 
@@ -218,11 +217,9 @@ public class JobServiceImpl extends AbstractRemoteServiceServlet implements JobS
      * @throws VipException
      */
     @Override
-    public void sendSignal(String simulationID, List<String> jobIDs,
-            String status) throws VipException {
+    public void sendSignal(String simulationID, List<String> jobIDs, String status) throws VipException {
 
-        trace(logger, "Sending '" + status + "' signal to '"
-                 + jobIDs.toString() + "' (" + simulationID + ").");
+        trace(logger, "Sending '" + status + "' signal to '" + jobIDs.toString() + "' (" + simulationID + ").");
         simulationBusiness.sendSignal(simulationID, jobIDs, TaskStatus.valueOf(status));
 
     }

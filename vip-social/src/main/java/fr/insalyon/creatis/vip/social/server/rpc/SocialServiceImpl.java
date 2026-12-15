@@ -1,12 +1,5 @@
 package fr.insalyon.creatis.vip.social.server.rpc;
 
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
@@ -17,6 +10,11 @@ import fr.insalyon.creatis.vip.social.models.GroupMessage;
 import fr.insalyon.creatis.vip.social.models.Message;
 import fr.insalyon.creatis.vip.social.server.business.MessageBusiness;
 import jakarta.servlet.ServletException;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class SocialServiceImpl extends AbstractRemoteServiceServlet implements SocialService {
 
@@ -32,6 +30,7 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         userBusiness = getBean(UserBusiness.class);
     }
 
+    @Override
     public List<Message> getMessagesByUser(Date startDate) throws SocialException {
         try {
             return messageBusiness.getMessagesByUser(startDate);
@@ -40,6 +39,7 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         }
     }
 
+    @Override
     public List<Message> getSentMessagesByUser(Date startDate) throws SocialException {
         try {
             return messageBusiness.getSentMessagesByUser(startDate);
@@ -48,8 +48,8 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         }
     }
 
-    public List<GroupMessage> getGroupMessages(String groupName, Date startDate)
-            throws SocialException {
+    @Override
+    public List<GroupMessage> getGroupMessages(String groupName, Date startDate) throws SocialException {
         try {
             return messageBusiness.getGroupMessages(groupName, startDate);
         } catch (VipException ex) {
@@ -57,6 +57,7 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         }
     }
 
+    @Override
     public void markMessageAsRead(long id) throws SocialException {
         try {
             messageBusiness.markAsRead(id);
@@ -65,6 +66,7 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         }
     }
 
+    @Override
     public void removeMessage(long id) throws SocialException {
         try {
             messageBusiness.remove(id);
@@ -73,6 +75,7 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         }
     }
 
+    @Override
     public void removeMessageByReceiver(long id) throws SocialException {
         try {
             messageBusiness.removeByReceiver(id);
@@ -81,6 +84,7 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         }
     }
 
+    @Override
     public void removeGroupMessage(long id) throws SocialException {
         try {
             messageBusiness.removeGroupMessage(id);
@@ -89,6 +93,7 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         }
     }
 
+    @Override
     public List<User> getUsers() throws SocialException {
         try {
             if (isSystemAdministrator()) {
@@ -101,8 +106,8 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         }
     }
 
-    public void sendMessage(String[] recipients, String subject, String message)
-            throws SocialException {
+    @Override
+    public void sendMessage(String[] recipients, String subject, String message) throws SocialException {
         try {
             trace(logger, "Sending message '" + subject + "' to '" + Arrays.asList(recipients) + "'.");
             messageBusiness.sendMessage(recipients, subject, message);
@@ -111,53 +116,46 @@ public class SocialServiceImpl extends AbstractRemoteServiceServlet implements S
         }
     }
 
-    public void sendMessageWithSupportCopy(
-            String[] recipients, String subject, String message)
-            throws SocialException {
+    @Override
+    public void sendMessageWithSupportCopy(String[] recipients, String subject, String message) throws SocialException {
 
         try {
             trace(logger, "Sending message '" + subject + "' to '" + Arrays.asList(recipients) + "'.");
-            messageBusiness.sendMessage(
-                    recipients, subject, message);
+            messageBusiness.sendMessage(recipients, subject, message);
             trace(logger, "Sending message '" + subject + "' to 'vip-support' as copy.");
-            messageBusiness.copyMessageToVipSupport(
-                    recipients, subject, message);
+            messageBusiness.copyMessageToVipSupport(recipients, subject, message);
         } catch (VipException ex) {
             throw new SocialException(ex);
         }
     }
 
-    public void sendMessageToVipSupport(
-            String subject, String message, List<String> workflowID,
+    @Override
+    public void sendMessageToVipSupport(String subject, String message, List<String> workflowID,
             List<String> simulationNames) throws SocialException {
 
-        try{
+        try {
             trace(logger, "Sending message '" + subject + "' to 'vip-support'.");
-            messageBusiness.sendMessageToVipSupport(
-                subject, message, workflowID, simulationNames);
+            messageBusiness.sendMessageToVipSupport(subject, message, workflowID, simulationNames);
         } catch (VipException ex) {
             throw new SocialException(ex);
         }
     }
 
-    public void sendGroupMessage(String groupName, String subject, String message)
-            throws SocialException {
+    @Override
+    public void sendGroupMessage(String groupName, String subject, String message) throws SocialException {
 
         try {
             trace(logger, "Sending message '" + subject + "' to group '" + groupName + "'.");
-            messageBusiness.sendGroupMessage(
-                groupName,
-                subject,
-                message);
+            messageBusiness.sendGroupMessage(groupName, subject, message);
         } catch (VipException ex) {
             throw new SocialException(ex);
         }
     }
 
+    @Override
     public int verifyMessages() throws SocialException {
         try {
-            return messageBusiness.verifyMessages(
-                getSessionUser().getEmail());
+            return messageBusiness.verifyMessages(getSessionUser().getEmail());
         } catch (VipException ex) {
             throw new SocialException(ex);
         }

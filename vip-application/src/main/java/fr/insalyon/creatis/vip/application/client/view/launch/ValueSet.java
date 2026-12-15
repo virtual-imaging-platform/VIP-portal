@@ -14,9 +14,10 @@ public abstract class ValueSet {
     protected final List<String> valuesAsStrings = new ArrayList<>();
 
     /**
-     * 
-     * @param value Object value to convert to String
-     * @return      String representation of value.
+     *
+     * @param value
+     *            Object value to convert to String
+     * @return String representation of value.
      */
     protected String valueAsString(Object value) {
         return (value == null) ? null : value.toString();
@@ -31,31 +32,35 @@ public abstract class ValueSet {
     }
 
     /**
-     * @param index int
-     * @return      Object representing value at provided index
-     * @throws IndexOutOfBoundsException if index is not strictly positive or not less than the number of values in this
+     * @param index
+     *            int
+     * @return Object representing value at provided index
+     * @throws IndexOutOfBoundsException
+     *             if index is not strictly positive or not less than the number of values in this
      * @see #getNValues()
      */
-    public Object getValueNo(int index) throws IndexOutOfBoundsException{
+    public Object getValueNo(int index) throws IndexOutOfBoundsException {
         return this.values.get(index);
     }
 
     /**
-     * @param index int
-     * @return      String representing value at provided index
-     * @throws IndexOutOfBoundsException if index is not strictly positive or not less than the number of values in this
-     * @see #getValueNo(int) 
-     * @see #valueAsString(Object) 
+     * @param index
+     *            int
+     * @return String representing value at provided index
+     * @throws IndexOutOfBoundsException
+     *             if index is not strictly positive or not less than the number of values in this
+     * @see #getValueNo(int)
+     * @see #valueAsString(Object)
      */
-    public String getStringValueNo(int index) throws IndexOutOfBoundsException{
+    public String getStringValueNo(int index) throws IndexOutOfBoundsException {
         return this.valuesAsStrings.get(index);
     }
 
     /**
      * @return int number of values in this
-     * @see #getValueNo(int) 
+     * @see #getValueNo(int)
      */
-    public int getNValues(){
+    public int getNValues() {
         return this.values.size();
     }
 
@@ -67,19 +72,20 @@ public abstract class ValueSet {
     }
 
     /**
-     * @param comparedValueSet ValueSet to compare this to
-     * @return                 boolean: true if comparedValueSet represents the same input values as this. Comparison
-     *                         is based on String representation of values. Return value is always false if
-     *                         comparedValueSet is null
+     * @param comparedValueSet
+     *            ValueSet to compare this to
+     * @return boolean: true if comparedValueSet represents the same input values as this. Comparison is based on String
+     *         representation of values. Return value is always false if comparedValueSet is null
      * @see #valuesAsStrings
      */
     public abstract boolean isEqualTo(ValueSet comparedValueSet);
 
     /**
-     * @param stringValues String to convert to a ValueSet
-     * @return             ValueSet representing the same values
+     * @param stringValues
+     *            String to convert to a ValueSet
+     * @return ValueSet representing the same values
      */
-    public static ValueSet valueSetFactory(String stringValues){
+    public static ValueSet valueSetFactory(String stringValues) {
         if ((stringValues != null) && stringValues.contains("Start: ")) { // Range
             String[] v = stringValues.split("(: | - )");
             return new ValueRange(v[1].trim(), v[3].trim(), v[5].trim());

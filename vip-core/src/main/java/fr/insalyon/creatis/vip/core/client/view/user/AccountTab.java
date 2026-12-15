@@ -19,8 +19,7 @@ public class AccountTab extends Tab {
 
     public AccountTab() {
 
-        this.setTitle(Canvas.imgHTML(CoreConstants.ICON_ACCOUNT) + " "
-                + CoreConstants.APP_ACCOUNT);
+        this.setTitle(Canvas.imgHTML(CoreConstants.ICON_ACCOUNT) + " " + CoreConstants.APP_ACCOUNT);
         this.setID(CoreConstants.TAB_ACCOUNT);
         this.setCanClose(true);
 

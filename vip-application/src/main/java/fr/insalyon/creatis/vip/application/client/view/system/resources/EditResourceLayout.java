@@ -1,14 +1,5 @@
 package fr.insalyon.creatis.vip.application.client.view.system.resources;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.MultipleAppearance;
 import com.smartgwt.client.util.BooleanCallback;
@@ -19,7 +10,6 @@ import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.form.fields.BooleanItem;
 import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.form.fields.TextItem;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationService;
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationServiceAsync;
@@ -36,6 +26,14 @@ import fr.insalyon.creatis.vip.core.client.view.util.FieldUtil;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class EditResourceLayout extends AbstractFormLayout {
 
@@ -86,40 +84,34 @@ public class EditResourceLayout extends AbstractFormLayout {
         groupsList.setMultipleAppearance(MultipleAppearance.PICKLIST);
         groupsList.setWidth(350);
 
-        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
+        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent event) {
+                List<String> groupsNames = Arrays.asList(groupsList.getValues());
+                Set<Group> groups = groupsNames.stream()
+                        .map((name) -> new Group(groupsMap.get(name), false, GroupType.RESOURCE))
+                        .collect(Collectors.toSet());
+                if (nameField.validate() && configurationField.validate()) {
+                    save(new Resource(nameField.getValueAsString().trim(), statusField.getValueAsBoolean(),
+                            typeFieldList.getValueAsString(), configurationField.getValueAsString().trim(),
+                            Arrays.asList(enginesList.getValues()), groups));
+                }
+            }
+        });
+
+        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent event) {
+                SC.ask("Do you really want to remove this resource?", new BooleanCallback() {
                     @Override
-                    public void onClick(ClickEvent event) {
-                        List<String> groupsNames = Arrays.asList(groupsList.getValues());
-                        Set<Group> groups = groupsNames.stream()
-                            .map((name) -> new Group(groupsMap.get(name), false, GroupType.RESOURCE)).collect(Collectors.toSet());
-                        if (nameField.validate() && configurationField.validate()) {
-                            save(new Resource(
-                                nameField.getValueAsString().trim(),
-                                statusField.getValueAsBoolean(),
-                                typeFieldList.getValueAsString(),
-                                configurationField.getValueAsString().trim(),
-                                Arrays.asList(enginesList.getValues()),
-                                groups
-                            ));
+                    public void execute(Boolean value) {
+                        if (value) {
+                            remove(nameField.getValueAsString().trim());
                         }
                     }
                 });
-
-        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE,
-                new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent event) {
-                        SC.ask("Do you really want to remove this resource?", new BooleanCallback() {
-                            @Override
-                            public void execute(Boolean value) {
-                                if (value) {
-                                    remove(nameField.getValueAsString().trim());
-                                }
-                            }
-                        });
-                    }
-                });
+            }
+        });
         removeButton.setDisabled(true);
 
         addField("Name", nameField);
@@ -131,7 +123,8 @@ public class EditResourceLayout extends AbstractFormLayout {
         addButtons(saveButton, removeButton);
     }
 
-    public void setResource(String name, boolean status, String type, String configuration, String[] engines, Map<String, String> groups) {
+    public void setResource(String name, boolean status, String type, String configuration, String[] engines,
+            Map<String, String> groups) {
         if (name != null) {
             this.nameField.setValue(name);
             this.nameField.setDisabled(true);
@@ -188,8 +181,8 @@ public class EditResourceLayout extends AbstractFormLayout {
                 WidgetUtil.resetIButton(saveButton, "Save", CoreConstants.ICON_SAVED);
                 WidgetUtil.resetIButton(removeButton, "Remove", CoreConstants.ICON_DELETE);
                 setResource(null, false, null, null, null, null);
-                ManageResourcesTab tab = (ManageResourcesTab) Layout.getInstance().
-                        getTab(ApplicationConstants.TAB_MANAGE_RESOURCE);
+                ManageResourcesTab tab = (ManageResourcesTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.TAB_MANAGE_RESOURCE);
                 tab.loadResources();
 
                 if (result != null) {
@@ -211,7 +204,7 @@ public class EditResourceLayout extends AbstractFormLayout {
             public void onFailure(Throwable caught) {
                 Layout.getInstance().setWarningMessage("Unable to load engines:<br />" + caught.getMessage());
             }
-    
+
             @Override
             public void onSuccess(List<Engine> result) {
                 String[] data = result.stream().map(Engine::getName).toArray(String[]::new);
@@ -228,17 +221,15 @@ public class EditResourceLayout extends AbstractFormLayout {
             public void onFailure(Throwable caught) {
                 Layout.getInstance().setWarningMessage("Unable to load groups:<br />" + caught.getMessage());
             }
-    
+
             @Override
             public void onSuccess(List<Group> result) {
-                List<Group> data = result.stream()
-                    .filter((g) -> g.getType() == GroupType.RESOURCE)
-                    .collect(Collectors.toList());
+                List<Group> data = result.stream().filter((g) -> g.getType() == GroupType.RESOURCE)
+                        .collect(Collectors.toList());
                 List<String> formatGroups = SystemUtils.formatGroups(new HashSet<>(data));
 
-                groupsMap.putAll(IntStream.range(0, Math.min(formatGroups.size(), data.size()))
-                    .boxed()
-                    .collect(Collectors.toMap(formatGroups::get, (i) -> data.get(i).getName())));
+                groupsMap.putAll(IntStream.range(0, Math.min(formatGroups.size(), data.size())).boxed()
+                        .collect(Collectors.toMap(formatGroups::get, (i) -> data.get(i).getName())));
                 groupsList.setValueMap(formatGroups.stream().toArray(String[]::new));
             }
         };

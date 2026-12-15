@@ -1,7 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.rpc;
 
-import java.util.List;
-
 import fr.insalyon.creatis.vip.application.client.rpc.ReproVipService;
 import fr.insalyon.creatis.vip.application.models.PublicExecution;
 import fr.insalyon.creatis.vip.application.server.business.PublicExecutionBusiness;
@@ -9,6 +7,7 @@ import fr.insalyon.creatis.vip.application.server.business.ReproVipBusiness;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.server.rpc.AbstractRemoteServiceServlet;
 import jakarta.servlet.ServletException;
+import java.util.List;
 
 public class ReproVipServiceImpl extends AbstractRemoteServiceServlet implements ReproVipService {
 
@@ -68,7 +67,8 @@ public class ReproVipServiceImpl extends AbstractRemoteServiceServlet implements
     }
 
     @Override
-    public PublicExecution.PublicExecutionStatus setExecutionPublished(String experienceName, String doi) throws VipException {
+    public PublicExecution.PublicExecutionStatus setExecutionPublished(String experienceName, String doi)
+            throws VipException {
         PublicExecution exec = publicExecutionBusiness.get(experienceName);
 
         exec.setDoi(doi);

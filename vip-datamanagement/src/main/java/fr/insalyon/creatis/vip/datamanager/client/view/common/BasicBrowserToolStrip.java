@@ -41,22 +41,21 @@ public class BasicBrowserToolStrip extends ToolStrip {
         this.addFormItem(pathItem);
 
         // Folder Up Button
-        this.addButton(WidgetUtil.getToolStripButton(
-                DataManagerConstants.ICON_FOLDER_UP, "Folder up", new ClickHandler() {
+        this.addButton(
+                WidgetUtil.getToolStripButton(DataManagerConstants.ICON_FOLDER_UP, "Folder up", new ClickHandler() {
 
-            @Override
-            public void onClick(ClickEvent event) {
-                if (!pathItem.getValueAsString().equals(DataManagerConstants.ROOT)) {
-                    String newPath = pathItem.getValueAsString();
-                    BrowserUtil.loadData(modal, grid, toolStrip,
-                            newPath.substring(0, newPath.lastIndexOf("/")), false);
-                }
-            }
-        }));
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        if (!pathItem.getValueAsString().equals(DataManagerConstants.ROOT)) {
+                            String newPath = pathItem.getValueAsString();
+                            BrowserUtil.loadData(modal, grid, toolStrip, newPath.substring(0, newPath.lastIndexOf("/")),
+                                    false);
+                        }
+                    }
+                }));
 
         // Refresh Button
-        this.addButton(WidgetUtil.getToolStripButton(
-                CoreConstants.ICON_REFRESH, "Refresh", new ClickHandler() {
+        this.addButton(WidgetUtil.getToolStripButton(CoreConstants.ICON_REFRESH, "Refresh", new ClickHandler() {
 
             @Override
             public void onClick(ClickEvent event) {
@@ -65,8 +64,7 @@ public class BasicBrowserToolStrip extends ToolStrip {
         }));
 
         // Home Button
-        this.addButton(WidgetUtil.getToolStripButton(
-                CoreConstants.ICON_HOME, "Home", new ClickHandler() {
+        this.addButton(WidgetUtil.getToolStripButton(CoreConstants.ICON_HOME, "Home", new ClickHandler() {
 
             @Override
             public void onClick(ClickEvent event) {
@@ -75,18 +73,18 @@ public class BasicBrowserToolStrip extends ToolStrip {
         }));
 
         // Add Folder Button
-        this.addButton(WidgetUtil.getToolStripButton(
-                DataManagerConstants.ICON_FOLDER_ADD, "Create Folder", new ClickHandler() {
+        this.addButton(WidgetUtil.getToolStripButton(DataManagerConstants.ICON_FOLDER_ADD, "Create Folder",
+                new ClickHandler() {
 
-            @Override
-            public void onClick(ClickEvent event) {
-                String path = toolStrip.getPath();
-                if (ValidatorUtil.validateRootPath(path, "create a folder in")
-                        && ValidatorUtil.validateUserLevel(path, "create a folder in")) {
-                    new AddFolderWindow(modal, path).show();
-                }
-            }
-        }));
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        String path = toolStrip.getPath();
+                        if (ValidatorUtil.validateRootPath(path, "create a folder in")
+                                && ValidatorUtil.validateUserLevel(path, "create a folder in")) {
+                            new AddFolderWindow(modal, path).show();
+                        }
+                    }
+                }));
     }
 
     public String getPath() {

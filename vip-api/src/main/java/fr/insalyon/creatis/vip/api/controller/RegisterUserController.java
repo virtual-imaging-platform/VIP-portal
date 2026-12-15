@@ -1,7 +1,10 @@
 package fr.insalyon.creatis.vip.api.controller;
 
-import java.sql.Timestamp;
-
+import fr.insalyon.creatis.vip.api.business.ApiUserBusiness;
+import fr.insalyon.creatis.vip.api.model.SignUpUserDTO;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.models.User;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,13 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-
-import fr.insalyon.creatis.vip.api.business.ApiUserBusiness;
-import fr.insalyon.creatis.vip.api.model.SignUpUserDTO;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/register")
@@ -44,13 +40,9 @@ public class RegisterUserController extends ApiController {
      */
     @RequestMapping(method = RequestMethod.POST)
     public ResponseEntity<?> signup(@RequestBody @Valid SignUpUserDTO signUpUser) throws VipException {
-        logMethodInvocation(logger,"signup", signUpUser.getEmail());
-        User user = new User(
-                signUpUser.getFirstName(),
-                signUpUser.getLastName(),
-                signUpUser.getEmail(),
-                signUpUser.getInstitution(),
-                signUpUser.getCountryCode());
+        logMethodInvocation(logger, "signup", signUpUser.getEmail());
+        User user = new User(signUpUser.getFirstName(), signUpUser.getLastName(), signUpUser.getEmail(),
+                signUpUser.getInstitution(), signUpUser.getCountryCode());
         user.setPassword(signUpUser.getPassword());
         this.apiUserBusiness.signup(user, signUpUser.getComments());
         return new ResponseEntity<>(HttpStatus.CREATED);

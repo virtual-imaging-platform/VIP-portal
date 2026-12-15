@@ -1,16 +1,14 @@
 package fr.insalyon.creatis.vip.application.models;
 
+import com.fasterxml.jackson.annotation.JsonView;
+import com.google.gwt.user.client.rpc.IsSerializable;
+import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.server.inter.DataViews;
+import jakarta.validation.constraints.NotBlank;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import com.fasterxml.jackson.annotation.JsonView;
-import com.google.gwt.user.client.rpc.IsSerializable;
-
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.server.inter.DataViews;
-import jakarta.validation.constraints.NotBlank;
 
 @JsonView(DataViews.User.class)
 public class Application implements IsSerializable {
@@ -23,7 +21,8 @@ public class Application implements IsSerializable {
     private Set<Group> groups;
     private String note;
 
-    public Application() {}
+    public Application() {
+    }
 
     public Application(String name, String citation) {
         this(name, null, null, citation, null);
@@ -96,15 +95,15 @@ public class Application implements IsSerializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
 
         Application other = (Application) obj;
-        return Objects.equals(name, other.name) &&
-               Objects.equals(citation, other.citation) &&
-               Objects.equals(owner, other.owner) &&
-               Objects.equals(fullName, other.fullName) &&
-               Objects.equals(groups, other.groups);
+        return Objects.equals(name, other.name) && Objects.equals(citation, other.citation)
+                && Objects.equals(owner, other.owner) && Objects.equals(fullName, other.fullName)
+                && Objects.equals(groups, other.groups);
     }
 
     @Override

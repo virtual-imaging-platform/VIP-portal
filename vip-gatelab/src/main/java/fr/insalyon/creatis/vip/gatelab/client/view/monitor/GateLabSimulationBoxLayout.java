@@ -14,24 +14,18 @@ import java.util.Date;
  */
 public class GateLabSimulationBoxLayout extends SimulationBoxLayout {
 
-    public GateLabSimulationBoxLayout(String id, String name, String applicationName,
-                                      String applicationVersion, String applicationClass, String user,
-                                      WorkflowStatus status, Date date) {
+    public GateLabSimulationBoxLayout(String id, String name, String applicationName, String applicationVersion,
+            String applicationClass, String user, WorkflowStatus status, Date date) {
 
-        super(id, name, applicationName, applicationVersion, applicationClass,
-                user, status, date);
+        super(id, name, applicationName, applicationVersion, applicationClass, user, status, date);
 
         handler.removeHandler();
         mainLayout.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                Layout.getInstance().addTab(
-                    AbstractSimulationTab.tabIdFrom(simulationID),
-                    () -> new GateLabSimulationTab(
-                        simulationID,
-                        simulationName,
-                            workflowStatus,
-                        launchedDate.toString()));
+                Layout.getInstance().addTab(AbstractSimulationTab.tabIdFrom(simulationID),
+                        () -> new GateLabSimulationTab(simulationID, simulationName, workflowStatus,
+                                launchedDate.toString()));
             }
         });
     }

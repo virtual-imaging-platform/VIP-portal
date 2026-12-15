@@ -20,6 +20,6 @@ public interface ReproVipServiceAsync {
 
     void deleteReproVipDirectory(String experienceName, AsyncCallback<PublicExecution.PublicExecutionStatus> callback);
 
-    void setExecutionPublished(String experienceName, String doi, AsyncCallback<PublicExecution.PublicExecutionStatus> asyncCallback);
+    void setExecutionPublished(String experienceName, String doi,
+            AsyncCallback<PublicExecution.PublicExecutionStatus> asyncCallback);
 }
-

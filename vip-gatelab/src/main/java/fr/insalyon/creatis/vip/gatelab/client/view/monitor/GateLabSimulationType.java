@@ -6,6 +6,5 @@ package fr.insalyon.creatis.vip.gatelab.client.view.monitor;
  */
 public enum GateLabSimulationType {
 
-    Static,
-    Dynamic
+    Static, Dynamic
 }

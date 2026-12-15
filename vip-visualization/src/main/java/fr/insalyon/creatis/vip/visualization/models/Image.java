@@ -8,7 +8,8 @@ public class Image implements IsSerializable {
     String relativeURL;
     Integer zdim;
 
-    public Image() {}
+    public Image() {
+    }
 
     public Image(String imageDir, Integer zdim, String relativeURL) {
         this.imageDir = imageDir;
@@ -16,7 +17,7 @@ public class Image implements IsSerializable {
         this.relativeURL = relativeURL;
     }
 
-    public String getRelativeURL(){
+    public String getRelativeURL() {
         return relativeURL;
     }
 

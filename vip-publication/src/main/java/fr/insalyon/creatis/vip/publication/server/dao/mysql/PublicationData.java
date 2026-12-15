@@ -4,19 +4,18 @@ import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.publication.models.Publication;
 import fr.insalyon.creatis.vip.publication.models.PublicationType;
 import fr.insalyon.creatis.vip.publication.server.dao.PublicationDAO;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.sql.DataSource;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 @Repository
 @Transactional
@@ -58,8 +57,7 @@ public class PublicationData extends JdbcDaoSupport implements PublicationDAO {
     public void update(Publication publication) throws DAOException {
         try {
 
-            PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPPublications "
+            PreparedStatement ps = getConnection().prepareStatement("UPDATE " + "VIPPublications "
                     + "SET title=?, date=?, doi=?, authors=?, type=?, typeName=?,vipAuthor=?,vipApplication=? "
                     + "WHERE id=?");
 
@@ -84,8 +82,7 @@ public class PublicationData extends JdbcDaoSupport implements PublicationDAO {
     @Override
     public void remove(Long id) throws DAOException {
         try {
-            PreparedStatement ps = getConnection().prepareStatement("DELETE "
-                    + "FROM VIPPublications WHERE id=?");
+            PreparedStatement ps = getConnection().prepareStatement("DELETE " + "FROM VIPPublications WHERE id=?");
 
             ps.setLong(1, id);
             ps.execute();
@@ -104,16 +101,19 @@ public class PublicationData extends JdbcDaoSupport implements PublicationDAO {
             PreparedStatement ps;
 
             ps = getConnection().prepareStatement("SELECT "
-                    + "id,title,date,doi,authors,type,typeName,VIPAuthor,VipApplication FROM "
-                    + "VIPPublications");
+                    + "id,title,date,doi,authors,type,typeName,VIPAuthor,VipApplication FROM " + "VIPPublications");
 
             ResultSet rs = ps.executeQuery();
 
             List<Publication> publications = new ArrayList<Publication>();
 
             while (rs.next()) {
-                PublicationType type = rs.getString("type") == null ? null : PublicationType.fromValue(rs.getString("type"));
-                publications.add(new Publication(rs.getLong("id"), rs.getString("title"), rs.getString("date"), rs.getString("doi"), rs.getString("authors"), type, rs.getString("typeName"), rs.getString("VIPAuthor"), rs.getString("VIPApplication")));
+                PublicationType type = rs.getString("type") == null
+                        ? null
+                        : PublicationType.fromValue(rs.getString("type"));
+                publications.add(new Publication(rs.getLong("id"), rs.getString("title"), rs.getString("date"),
+                        rs.getString("doi"), rs.getString("authors"), type, rs.getString("typeName"),
+                        rs.getString("VIPAuthor"), rs.getString("VIPApplication")));
             }
 
             rs.close();
@@ -130,17 +130,21 @@ public class PublicationData extends JdbcDaoSupport implements PublicationDAO {
         try {
             PreparedStatement ps;
 
-            ps = getConnection().prepareStatement("SELECT "
-                    + "id,title,date,doi,authors,type,typeName,VIPAuthor, VIPApplication FROM "
-                    + "VIPPublications where id=?");
+            ps = getConnection().prepareStatement(
+                    "SELECT " + "id,title,date,doi,authors,type,typeName,VIPAuthor, VIPApplication FROM "
+                            + "VIPPublications where id=?");
 
             ps.setLong(1, id);
             ResultSet rs = ps.executeQuery();
 
             Publication p = null;
             if (rs.next()) {
-                PublicationType type = rs.getString("type") == null ? null : PublicationType.fromValue(rs.getString("type"));
-                p = new Publication(rs.getLong("id"), rs.getString("title"), rs.getString("date"), rs.getString("doi"), rs.getString("authors"), type, rs.getString("typeName"), rs.getString("VIPAuthor"), rs.getString("VIPApplication"));
+                PublicationType type = rs.getString("type") == null
+                        ? null
+                        : PublicationType.fromValue(rs.getString("type"));
+                p = new Publication(rs.getLong("id"), rs.getString("title"), rs.getString("date"), rs.getString("doi"),
+                        rs.getString("authors"), type, rs.getString("typeName"), rs.getString("VIPAuthor"),
+                        rs.getString("VIPApplication"));
             }
 
             rs.close();

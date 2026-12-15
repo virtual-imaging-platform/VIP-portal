@@ -67,17 +67,16 @@ public class BoutiquesImportLayout extends AbstractFormLayout {
         jsonFileForm.setFields(jsonFileItem);
 
         importButton = new IButton();
-        importButton = WidgetUtil.getIButton("Import", Constants.ICON_IMPORT,
-                new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent event) {
-                        if (!jsonFileItem.validate()) {
-                            Layout.getInstance().setWarningMessage("There is an invalid input");
-                            return;
-                        }
-                        loadJSONFile(jsonFileItem.getValueAsString());
-                    }
-                });
+        importButton = WidgetUtil.getIButton("Import", Constants.ICON_IMPORT, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent event) {
+                if (!jsonFileItem.validate()) {
+                    Layout.getInstance().setWarningMessage("There is an invalid input");
+                    return;
+                }
+                loadJSONFile(jsonFileItem.getValueAsString());
+            }
+        });
 
         modal = new ModalWindow(this);
 
@@ -88,10 +87,10 @@ public class BoutiquesImportLayout extends AbstractFormLayout {
     }
 
     /**
-     * Calls the service method to read the content of a file, and sets it in
-     * the application import tab.
+     * Calls the service method to read the content of a file, and sets it in the application import tab.
      *
-     * @param fileLFN the LFN of the JSON file to parse.
+     * @param fileLFN
+     *            the LFN of the JSON file to parse.
      */
     private void loadJSONFile(String fileLFN) {
         final AsyncCallback<String> callback = new AsyncCallback<String>() {
@@ -106,18 +105,13 @@ public class BoutiquesImportLayout extends AbstractFormLayout {
                 modal.hide();
                 try {
                     BoutiquesApplication boutiquesTool = DisplayTab.parseJSON(jsonFileContent);
-                    DisplayTab displayTab =
-                        (DisplayTab) Layout.getInstance().addTab(
-                            Constants.TAB_ID_BOUTIQUES_APPLICATION,
-                            () -> new DisplayTab(
-                                Constants.ICON_BOUTIQUES,
-                                Constants.TAB_ID_BOUTIQUES_APPLICATION,
-                                Constants.TAB_NAME_BOUTIQUES));
+                    DisplayTab displayTab = (DisplayTab) Layout.getInstance().addTab(
+                            Constants.TAB_ID_BOUTIQUES_APPLICATION, () -> new DisplayTab(Constants.ICON_BOUTIQUES,
+                                    Constants.TAB_ID_BOUTIQUES_APPLICATION, Constants.TAB_NAME_BOUTIQUES));
                     displayTab.setBoutiqueTool(boutiquesTool);
                     displayTab.loadBoutiquesTags(jsonFileContent);
                 } catch (ApplicationImporterException ex) {
-                    Layout.getInstance().setWarningMessage(
-                        "Unable to parse JSON file :" + ex.getMessage());
+                    Layout.getInstance().setWarningMessage("Unable to parse JSON file :" + ex.getMessage());
                 }
             }
         };

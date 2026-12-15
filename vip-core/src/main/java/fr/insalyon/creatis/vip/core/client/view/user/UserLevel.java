@@ -9,10 +9,7 @@ import java.util.List;
  */
 public enum UserLevel {
 
-    Beginner,
-    Advanced,
-    Developer,
-    Administrator;
+    Beginner, Advanced, Developer, Administrator;
 
     public static String[] toStringArray() {
 

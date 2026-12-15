@@ -40,8 +40,8 @@ public class JobsContextMenu extends Menu {
         appOutputItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                new ViewerWindow("Viewing Application Output for Job ID " + job.getID(),
-                        simulationID, "out", job.getFileName(), ".sh.app.out").show();
+                new ViewerWindow("Viewing Application Output for Job ID " + job.getID(), simulationID, "out",
+                        job.getFileName(), ".sh.app.out").show();
             }
         });
 
@@ -50,8 +50,8 @@ public class JobsContextMenu extends Menu {
         appErrorItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                new ViewerWindow("Viewing Application Error for Job ID " + job.getID(),
-                        simulationID, "err", job.getFileName(), ".sh.app.err").show();
+                new ViewerWindow("Viewing Application Error for Job ID " + job.getID(), simulationID, "err",
+                        job.getFileName(), ".sh.app.err").show();
             }
         });
 
@@ -60,8 +60,8 @@ public class JobsContextMenu extends Menu {
         outputItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                new ViewerWindow("Viewing Output File for Job ID " + job.getID(),
-                        simulationID, "out", job.getFileName(), ".sh.out").show();
+                new ViewerWindow("Viewing Output File for Job ID " + job.getID(), simulationID, "out",
+                        job.getFileName(), ".sh.out").show();
             }
         });
 
@@ -70,8 +70,8 @@ public class JobsContextMenu extends Menu {
         errorItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                new ViewerWindow("Viewing Error File for Job ID " + job.getID(),
-                        simulationID, "err", job.getFileName(), ".sh.err").show();
+                new ViewerWindow("Viewing Error File for Job ID " + job.getID(), simulationID, "err", job.getFileName(),
+                        ".sh.err").show();
             }
         });
 
@@ -80,8 +80,8 @@ public class JobsContextMenu extends Menu {
         scriptItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                new ViewerWindow("Viewing Script File for Job ID " + job.getID(),
-                        simulationID, "sh", job.getFileName(), ".sh").show();
+                new ViewerWindow("Viewing Script File for Job ID " + job.getID(), simulationID, "sh", job.getFileName(),
+                        ".sh").show();
             }
         });
 
@@ -89,46 +89,39 @@ public class JobsContextMenu extends Menu {
         nodeItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                new NodeInfoWindow(simulationID, job.getID(),
-                        job.getSiteName(), job.getNodeName()).show();
+                new NodeInfoWindow(simulationID, job.getID(), job.getSiteName(), job.getNodeName()).show();
             }
         });
 
-        MenuItem replicateItem = getSignalItem("Replicate", ApplicationConstants.ICON_TASK_REPLICATE,
-                job.getID(), TaskStatus.REPLICATE);
+        MenuItem replicateItem = getSignalItem("Replicate", ApplicationConstants.ICON_TASK_REPLICATE, job.getID(),
+                TaskStatus.REPLICATE);
 
-        MenuItem killItem = getSignalItem("Kill", ApplicationConstants.ICON_TASK_KILL,
-                job.getID(), TaskStatus.KILL);
+        MenuItem killItem = getSignalItem("Kill", ApplicationConstants.ICON_TASK_KILL, job.getID(), TaskStatus.KILL);
 
-        MenuItem rescheduleItem = getSignalItem("Reschedule", ApplicationConstants.ICON_TASK_RESCHEDULE,
-                job.getID(), TaskStatus.RESCHEDULE);
+        MenuItem rescheduleItem = getSignalItem("Reschedule", ApplicationConstants.ICON_TASK_RESCHEDULE, job.getID(),
+                TaskStatus.RESCHEDULE);
 
         MenuItemSeparator separator = new MenuItemSeparator();
 
         TaskStatus status = TaskStatus.valueOf(job.getStatus());
-        if ((status == TaskStatus.ERROR || status == TaskStatus.COMPLETED
-                || status == TaskStatus.CANCELLED || status == TaskStatus.STALLED)
-                && !job.getMinorStatus().equals("Retrieving Status")) {
+        if ((status == TaskStatus.ERROR || status == TaskStatus.COMPLETED || status == TaskStatus.CANCELLED
+                || status == TaskStatus.STALLED) && !job.getMinorStatus().equals("Retrieving Status")) {
 
-            this.setItems(appOutputItem, appErrorItem, separator,
-                    outputItem, errorItem, separator, scriptItem,
+            this.setItems(appOutputItem, appErrorItem, separator, outputItem, errorItem, separator, scriptItem,
                     separator, nodeItem);
         } else {
-            this.setItems(scriptItem, separator, replicateItem, killItem,
-                    rescheduleItem);
+            this.setItems(scriptItem, separator, replicateItem, killItem, rescheduleItem);
         }
     }
 
-    private MenuItem getSignalItem(final String title, String icon,
-            final String jobID, final TaskStatus status) {
+    private MenuItem getSignalItem(final String title, String icon, final String jobID, final TaskStatus status) {
 
         MenuItem menuItem = new MenuItem("Send " + title + " Signal", icon);
         menuItem.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(MenuItemClickEvent event) {
-                SC.ask("Do you really want to " + title.toLowerCase()
-                        + " this task?", new BooleanCallback() {
-                            @Override
+                SC.ask("Do you really want to " + title.toLowerCase() + " this task?", new BooleanCallback() {
+                    @Override
                     public void execute(Boolean value) {
                         if (value) {
                             sendSignal(jobID, status);

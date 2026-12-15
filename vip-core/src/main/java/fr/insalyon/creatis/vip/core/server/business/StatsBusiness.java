@@ -1,16 +1,14 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.time.LocalDate;
-import java.util.List;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -22,9 +20,7 @@ public class StatsBusiness {
         this.userDAO = userDAO;
     }
 
-
-    public Long getUsersRegisteredNumber(UserSearchCriteria searchCriteria)
-            throws VipException {
+    public Long getUsersRegisteredNumber(UserSearchCriteria searchCriteria) throws VipException {
         try {
             return userDAO.countUsers(searchCriteria);
         } catch (DAOException ex) {
@@ -32,8 +28,7 @@ public class StatsBusiness {
         }
     }
 
-    public List<User> getUsersRegistered(UserSearchCriteria searchCriteria)
-            throws VipException {
+    public List<User> getUsersRegistered(UserSearchCriteria searchCriteria) throws VipException {
         try {
             return userDAO.searchUsers(searchCriteria);
         } catch (DAOException ex) {

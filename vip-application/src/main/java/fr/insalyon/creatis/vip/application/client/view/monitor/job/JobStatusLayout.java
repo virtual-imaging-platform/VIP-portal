@@ -42,8 +42,8 @@ public class JobStatusLayout extends VLayout {
         hLayout.setBackgroundColor("#F7F7F7");
         hLayout.setPadding(5);
 
-        titleLabel = WidgetUtil.getLabel("<b>" + status.getDescription()
-                + "</b> (" + jobsList.size() + ")", 18, Cursor.HAND);
+        titleLabel = WidgetUtil.getLabel("<b>" + status.getDescription() + "</b> (" + jobsList.size() + ")", 18,
+                Cursor.HAND);
         titleLabel.setWidth100();
         titleLabel.addClickHandler(new ClickHandler() {
             @Override

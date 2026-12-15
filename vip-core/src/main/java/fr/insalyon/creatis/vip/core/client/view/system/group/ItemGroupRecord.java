@@ -4,7 +4,7 @@ import com.smartgwt.client.widgets.grid.ListGridRecord;
 
 public class ItemGroupRecord extends ListGridRecord {
 
-    public ItemGroupRecord (String name) {
+    public ItemGroupRecord(String name) {
         setAttribute("item", name);
     }
 }

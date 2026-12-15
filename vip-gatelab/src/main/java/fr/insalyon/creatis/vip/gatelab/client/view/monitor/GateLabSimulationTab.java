@@ -5,8 +5,8 @@ import fr.insalyon.creatis.vip.application.client.view.common.AbstractSimulation
 import fr.insalyon.creatis.vip.application.client.view.monitor.ChartsTab;
 import fr.insalyon.creatis.vip.application.client.view.monitor.JobsTab;
 import fr.insalyon.creatis.vip.application.client.view.monitor.LogsTab;
-import fr.insalyon.creatis.vip.application.client.view.monitor.WorkflowStatus;
 import fr.insalyon.creatis.vip.application.client.view.monitor.SummaryTab;
+import fr.insalyon.creatis.vip.application.client.view.monitor.WorkflowStatus;
 import fr.insalyon.creatis.vip.core.client.CoreModule;
 import fr.insalyon.creatis.vip.gatelab.client.GateLabConstants;
 
@@ -25,7 +25,7 @@ public class GateLabSimulationTab extends AbstractSimulationTab {
     public GateLabSimulationTab(String simulationID, String simulationName, WorkflowStatus status, String date) {
 
         super(simulationID, simulationName, status);
-        
+
         this.setTitle(Canvas.imgHTML(GateLabConstants.ICON_APPLICATION) + " " + simulationName);
 
         generalTab = new GateLabGeneralTab(simulationID, status, date);
@@ -35,12 +35,12 @@ public class GateLabSimulationTab extends AbstractSimulationTab {
         tabSet.addTab(generalTab);
         tabSet.addTab(jobsTab);
         tabSet.addTab(chartsTab);
-        
+
         if (CoreModule.user.isSystemAdministrator()) {
-            
+
             tasksTab = new SummaryTab(simulationID, completed);
             tabSet.addTab(tasksTab);
-            
+
             logsTab = new LogsTab(simulationID);
             tabSet.addTab(logsTab);
         }

@@ -1,16 +1,17 @@
 package fr.insalyon.creatis.vip.core.server;
 
-import java.io.IOException;
-import java.util.Optional;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.insalyon.creatis.vip.core.client.DefaultError;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.server.model.ErrorCodeAndMessage;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.log.LogMessage;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -29,17 +30,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import fr.insalyon.creatis.vip.core.client.DefaultError;
-import fr.insalyon.creatis.vip.core.client.VipError;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.server.model.ErrorCodeAndMessage;
-
 /**
- * New behavior for exception :
- * - if VipException : return code and message for it
- *      - if no code, take generic one and the exception message
- * - if not VipException : log fetch one is causes (if possible) and return code and message for it
- * - if still not VipException in causes, return generic code and root exception message
+ * New behavior for exception : - if VipException : return code and message for it - if no code, take generic one and
+ * the exception message - if not VipException : log fetch one is causes (if possible) and return code and message for
+ * it - if still not VipException in causes, return generic code and root exception message
  */
 @ControllerAdvice
 public class RestExceptionHandler extends ResponseEntityExceptionHandler implements RequestRejectedHandler {
@@ -61,18 +55,14 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler impleme
     }
 
     private ErrorCodeAndMessage getErrorCodeAndMessage(VipException vipException) {
-        return new ErrorCodeAndMessage(
-                vipException.getVipErrorCode(),
-                cleanExceptionMessage(vipException)
-        );
+        return new ErrorCodeAndMessage(vipException.getVipErrorCode(), cleanExceptionMessage(vipException));
     }
 
     private Optional<VipException> fetchVipException(Throwable throwable) {
         if (throwable == null) {
             return Optional.empty();
         }
-        Optional<VipException> vipException = Optional.of(throwable)
-                .filter(VipException.class::isInstance)
+        Optional<VipException> vipException = Optional.of(throwable).filter(VipException.class::isInstance)
                 .map(VipException.class::cast);
 
         if (vipException.isEmpty()) {
@@ -87,11 +77,9 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler impleme
         return vipException.getMessage().replaceAll("<br */>", "");
     }
 
-
     @Override
     @NonNull
-    protected ResponseEntity<Object> handleExceptionInternal(
-            @NonNull Exception ex, Object body, HttpHeaders headers,
+    protected ResponseEntity<Object> handleExceptionInternal(@NonNull Exception ex, Object body, HttpHeaders headers,
             HttpStatusCode status, @NonNull WebRequest request) {
         logger.error("Internal spring exception caught", ex);
         return new ResponseEntity<>(getErrorCodeAndMessage(new VipException(ex)), headers, status);
@@ -99,37 +87,28 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler impleme
 
     @Override
     @NonNull
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            @NonNull MethodArgumentNotValidException ex,
-            @NonNull HttpHeaders headers,
-            @NonNull HttpStatusCode status,
-            @NonNull WebRequest request) {
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(@NonNull MethodArgumentNotValidException ex,
+            @NonNull HttpHeaders headers, @NonNull HttpStatusCode status, @NonNull WebRequest request) {
         // only handle field error
         if (ex.getBindingResult().getFieldError() != null) {
             // only take the first one
             FieldError fieldError = ex.getBindingResult().getFieldError();
             logger.error("Spring validation error catched", ex);
 
-            return new ResponseEntity<>(getErrorCodeAndMessage(
-                    new VipException(DefaultError.BAD_INPUT_FIELD, fieldError.getField(),
-                            fieldError.getDefaultMessage())
-            ), headers, status);
+            return new ResponseEntity<>(getErrorCodeAndMessage(new VipException(DefaultError.BAD_INPUT_FIELD,
+                    fieldError.getField(), fieldError.getDefaultMessage())), headers, status);
         }
         return super.handleMethodArgumentNotValid(ex, headers, status, request);
     }
 
     @Nullable
     @Override
-    protected ResponseEntity<Object> handleHttpMessageNotReadable(
-            HttpMessageNotReadableException ex,
-            HttpHeaders headers,
-            HttpStatusCode status,
-            WebRequest request) {
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         logger.error("Spring/Jackson serialization error caught", ex);
 
-        return new ResponseEntity<>(getErrorCodeAndMessage(
-                new VipException(DefaultError.BAD_INPUT,ex.getMessage())
-        ), headers, status);
+        return new ResponseEntity<>(getErrorCodeAndMessage(new VipException(DefaultError.BAD_INPUT, ex.getMessage())),
+                headers, status);
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -137,12 +116,12 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler impleme
     @ResponseBody
     public ErrorCodeAndMessage handleAllException(Exception e) {
         logger.error("Unexpected exception caught", e);
-        return getErrorCodeAndMessage(
-                fetchVipException(e).orElse(new VipException(e)));
+        return getErrorCodeAndMessage(fetchVipException(e).orElse(new VipException(e)));
     }
 
     @Override
-    public void handle(HttpServletRequest request, HttpServletResponse response, RequestRejectedException requestRejectedException) throws IOException, ServletException {
+    public void handle(HttpServletRequest request, HttpServletResponse response,
+            RequestRejectedException requestRejectedException) throws IOException, ServletException {
         logger.debug("Rejecting request due to: {}", requestRejectedException.getMessage(), requestRejectedException);
         ErrorCodeAndMessage errorCodeAndMessage = getErrorCodeAndMessage(new VipException(requestRejectedException));
         response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

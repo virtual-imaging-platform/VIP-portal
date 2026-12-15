@@ -1,9 +1,13 @@
 package fr.insalyon.creatis.vip.api.controller.processing;
 
+import fr.insalyon.creatis.boutiques.model.BoutiquesDescriptor;
+import fr.insalyon.creatis.vip.api.business.PipelineBusiness;
+import fr.insalyon.creatis.vip.api.controller.ApiController;
+import fr.insalyon.creatis.vip.api.model.Pipeline;
+import fr.insalyon.creatis.vip.core.client.VipException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,12 +15,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import fr.insalyon.creatis.boutiques.model.BoutiquesDescriptor;
-import fr.insalyon.creatis.vip.api.business.PipelineBusiness;
-import fr.insalyon.creatis.vip.api.controller.ApiController;
-import fr.insalyon.creatis.vip.api.model.Pipeline;
-import fr.insalyon.creatis.vip.core.client.VipException;
 
 @RestController
 @RequestMapping("pipelines")
@@ -32,8 +30,7 @@ public class PipelineController extends ApiController {
     }
 
     @RequestMapping
-    public List<Pipeline> listPipelines(
-            @RequestParam(required = false) String studyIdentifier) throws VipException {
+    public List<Pipeline> listPipelines(@RequestParam(required = false) String studyIdentifier) throws VipException {
         logMethodInvocation(logger, "listPipelines", studyIdentifier);
         return pipelineBusiness.listPipelines(studyIdentifier);
     }
@@ -75,14 +72,14 @@ public class PipelineController extends ApiController {
     }
 
     @RequestMapping("{pipelineIdFirstPart}/{pipelineIdSecondPart}")
-    public Pipeline getPipeline(@PathVariable String pipelineIdFirstPart,
-                                @PathVariable String pipelineIdSecondPart) throws VipException {
+    public Pipeline getPipeline(@PathVariable String pipelineIdFirstPart, @PathVariable String pipelineIdSecondPart)
+            throws VipException {
         return getPipeline(pipelineIdFirstPart + "/" + pipelineIdSecondPart);
     }
 
     @RequestMapping(value = "{pipelineIdFirstPart}/{pipelineIdSecondPart}", params = {"format=boutiques"})
     public BoutiquesDescriptor getBoutiquesDescriptor(@PathVariable String pipelineIdFirstPart,
-                                @PathVariable String pipelineIdSecondPart) throws VipException {
+            @PathVariable String pipelineIdSecondPart) throws VipException {
         return getBoutiquesDescriptor(pipelineIdFirstPart + "/" + pipelineIdSecondPart);
     }
 

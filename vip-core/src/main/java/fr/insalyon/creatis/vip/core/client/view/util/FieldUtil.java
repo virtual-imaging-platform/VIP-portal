@@ -26,7 +26,8 @@ public class FieldUtil {
     /**
      * Gets a ListGridField configured to display an icon.
      *
-     * @param name Field name
+     * @param name
+     *            Field name
      * @return List grid field
      */
     public static ListGridField getIconGridField(String name) {
@@ -40,7 +41,7 @@ public class FieldUtil {
         return iconField;
 
     }
-    public static ListGridField getIconGridField(String name,String title) {
+    public static ListGridField getIconGridField(String name, String title) {
 
         ListGridField iconField = new ListGridField(name, title, 30);
         iconField.setAlign(Alignment.CENTER);
@@ -80,7 +81,8 @@ public class FieldUtil {
     /**
      * Gets a DynamicForm with the specified list of items set.
      *
-     * @param items List of form items
+     * @param items
+     *            List of form items
      * @return
      */
     public static DynamicForm getForm(FormItem... items) {
@@ -113,8 +115,10 @@ public class FieldUtil {
     /**
      * Gets a TextItem configured according to the provided parameters.
      *
-     * @param size Field size
-     * @param keyPressFilter Regular expression filter
+     * @param size
+     *            Field size
+     * @param keyPressFilter
+     *            Regular expression filter
      * @return
      */
     public static TextItem getTextItem(int size, String keyPressFilter) {
@@ -129,13 +133,15 @@ public class FieldUtil {
     /**
      * Gets a TextItem configured according to the provided parameters.
      *
-     * @param size Field size
-     * @param keyPressFilter Regular expression filter
-     * @param disabled Whether the text item is disabled
+     * @param size
+     *            Field size
+     * @param keyPressFilter
+     *            Regular expression filter
+     * @param disabled
+     *            Whether the text item is disabled
      * @return
      */
-    public static TextItem getTextItem(int size, String keyPressFilter,
-            boolean disabled) {
+    public static TextItem getTextItem(int size, String keyPressFilter, boolean disabled) {
 
         return getTextItem(size, false, "", keyPressFilter, disabled);
     }
@@ -143,14 +149,17 @@ public class FieldUtil {
     /**
      * Gets a TextItem configured according to the provided parameters.
      *
-     * @param size Field size
-     * @param showTitle If title should be displayed
-     * @param title Title to be displayed
-     * @param keyPressFilter Regular expression filter
+     * @param size
+     *            Field size
+     * @param showTitle
+     *            If title should be displayed
+     * @param title
+     *            Title to be displayed
+     * @param keyPressFilter
+     *            Regular expression filter
      * @return
      */
-    public static TextItem getTextItem(int size, boolean showTitle, String title,
-            String keyPressFilter) {
+    public static TextItem getTextItem(int size, boolean showTitle, String title, String keyPressFilter) {
 
         return getTextItem(size, showTitle, title, keyPressFilter, false);
     }
@@ -158,15 +167,20 @@ public class FieldUtil {
     /**
      * Gets a TextItem configured according to the provided parameters.
      *
-     * @param size Field size
-     * @param showTitle If title should be displayed
-     * @param title Title to be displayed
-     * @param keyPressFilter Regular expression filter
-     * @param disabled Whether the text item is disabled
+     * @param size
+     *            Field size
+     * @param showTitle
+     *            If title should be displayed
+     * @param title
+     *            Title to be displayed
+     * @param keyPressFilter
+     *            Regular expression filter
+     * @param disabled
+     *            Whether the text item is disabled
      * @return
      */
-    public static TextItem getTextItem(int size, boolean showTitle, String title,
-            String keyPressFilter, boolean disabled) {
+    public static TextItem getTextItem(int size, boolean showTitle, String title, String keyPressFilter,
+            boolean disabled) {
 
         TextItem textItem = new TextItem();
         textItem.setTitle(title);
@@ -177,7 +191,7 @@ public class FieldUtil {
         textItem.setRequired(true);
         textItem.setDisabled(disabled);
         textItem.addChangedHandler(new ChangedHandler() {
-            
+
             @Override
             public void onChanged(ChangedEvent event) {
                 event.getItem().validate();
@@ -187,8 +201,8 @@ public class FieldUtil {
         return textItem;
     }
 
-    public static TextItem getTextItem(String size, boolean showTitle, String title,
-            String keyPressFilter, boolean disabled) {
+    public static TextItem getTextItem(String size, boolean showTitle, String title, String keyPressFilter,
+            boolean disabled) {
 
         TextItem textItem = new TextItem();
         textItem.setTitle(title);
@@ -208,8 +222,8 @@ public class FieldUtil {
         return textItem;
     }
 
-    public static TextItem getTextItem(String size, boolean showTitle, String title,
-            String keyPressFilter, boolean disabled, boolean required) {
+    public static TextItem getTextItem(String size, boolean showTitle, String title, String keyPressFilter,
+            boolean disabled, boolean required) {
 
         TextItem textItem = new TextItem();
         textItem.setTitle(title);
@@ -232,10 +246,14 @@ public class FieldUtil {
     /**
      * Gets a PasswordItem configured according to the provided parameters.
      *
-     * @param name Field name
-     * @param title Title to be displayed
-     * @param width Field size
-     * @param length Field maximum length
+     * @param name
+     *            Field name
+     * @param title
+     *            Title to be displayed
+     * @param width
+     *            Field size
+     * @param length
+     *            Field maximum length
      * @return
      */
     public static PasswordItem getPasswordItem(int width, int length) {
@@ -297,8 +315,7 @@ public class FieldUtil {
      * @param clickHandler
      * @return
      */
-    public static ImgButton getImgButton(String imgSrc, String prompt,
-            ClickHandler clickHandler) {
+    public static ImgButton getImgButton(String imgSrc, String prompt, ClickHandler clickHandler) {
 
         ImgButton button = new ImgButton();
         button.setShowDown(false);

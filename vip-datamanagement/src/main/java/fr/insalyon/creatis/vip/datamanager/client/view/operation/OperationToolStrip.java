@@ -33,37 +33,39 @@ public class OperationToolStrip extends ToolStrip {
 
         // Clear Button
         this.addFill();
-        clearButton = WidgetUtil.getToolStripButton("Clear List",
-                DataManagerConstants.OP_ICON_CLEAR,
+        clearButton = WidgetUtil.getToolStripButton("Clear List", DataManagerConstants.OP_ICON_CLEAR,
                 "Remove all operations from this list", new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                SC.ask("Do you want to clear all operations?", new BooleanCallback() {
                     @Override
-                    public void execute(Boolean value) {
+                    public void onClick(ClickEvent event) {
+                        SC.ask("Do you want to clear all operations?", new BooleanCallback() {
+                            @Override
+                            public void execute(Boolean value) {
 
-                        if (value) {
-                            DataManagerServiceAsync service = DataManagerService.Util.getInstance();
-                            AsyncCallback<Void> callback = new AsyncCallback<Void>() {
-                                @Override
-                                public void onFailure(Throwable caught) {
-                                    WidgetUtil.resetToolStripButton(clearButton, "Clear List", DataManagerConstants.OP_ICON_CLEAR);
-                                    Layout.getInstance().setWarningMessage("Unable to remove operations:<br />" + caught.getMessage());
-                                }
+                                if (value) {
+                                    DataManagerServiceAsync service = DataManagerService.Util.getInstance();
+                                    AsyncCallback<Void> callback = new AsyncCallback<Void>() {
+                                        @Override
+                                        public void onFailure(Throwable caught) {
+                                            WidgetUtil.resetToolStripButton(clearButton, "Clear List",
+                                                    DataManagerConstants.OP_ICON_CLEAR);
+                                            Layout.getInstance().setWarningMessage(
+                                                    "Unable to remove operations:<br />" + caught.getMessage());
+                                        }
 
-                                @Override
-                                public void onSuccess(Void result) {
-                                    WidgetUtil.resetToolStripButton(clearButton, "Clear List", DataManagerConstants.OP_ICON_CLEAR);
-                                    OperationLayout.getInstance().clearOperations();
+                                        @Override
+                                        public void onSuccess(Void result) {
+                                            WidgetUtil.resetToolStripButton(clearButton, "Clear List",
+                                                    DataManagerConstants.OP_ICON_CLEAR);
+                                            OperationLayout.getInstance().clearOperations();
+                                        }
+                                    };
+                                    WidgetUtil.setLoadingToolStripButton(clearButton, "Clearing...");
+                                    service.removeUserOperations(callback);
                                 }
-                            };
-                            WidgetUtil.setLoadingToolStripButton(clearButton, "Clearing...");
-                            service.removeUserOperations(callback);
-                        }
+                            }
+                        });
                     }
                 });
-            }
-        });
         this.addButton(clearButton);
     }
 }

@@ -47,48 +47,47 @@ public class EditEngineLayout extends AbstractFormLayout {
         statusPickList.setShowTitle(false);
         statusPickList.setWidth(350);
 
-        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent event) {
-                        if (nameField.validate() & endpointField.validate()) {
+        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent event) {
+                if (nameField.validate() & endpointField.validate()) {
 
-                            save(new Engine(nameField.getValueAsString().trim(),
-                                    endpointField.getValueAsString().trim(), 
-                                    statusPickList.getValueAsString()));
+                    save(new Engine(nameField.getValueAsString().trim(), endpointField.getValueAsString().trim(),
+                            statusPickList.getValueAsString()));
+                }
+            }
+        });
+
+        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent event) {
+                SC.ask("Do you really want to remove this engine?", new BooleanCallback() {
+                    @Override
+                    public void execute(Boolean value) {
+                        if (value) {
+                            remove(nameField.getValueAsString().trim());
                         }
                     }
                 });
-
-        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE,
-                new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent event) {
-                        SC.ask("Do you really want to remove this engine?", new BooleanCallback() {
-                            @Override
-                            public void execute(Boolean value) {
-                                if (value) {
-                                    remove(nameField.getValueAsString().trim());
-                                }
-                            }
-                        });
-                    }
-                });
+            }
+        });
         removeButton.setDisabled(true);
 
         addField("Name", nameField);
         addField("End-Point", endpointField);
         addField("Status", statusPickList);
         addButtons(saveButton, removeButton);
-        
+
         statusPickList.setValueMap(statusList);
     }
 
     /**
      * Sets an engine to edit or creates a blank form.
-     * 
-     * @param name Engine name
-     * @param endpoint Engine endpoint
+     *
+     * @param name
+     *            Engine name
+     * @param endpoint
+     *            Engine endpoint
      */
     public void setEngine(String name, String endpoint, String status) {
 
@@ -111,8 +110,8 @@ public class EditEngineLayout extends AbstractFormLayout {
     }
 
     /**
-     *  Adds or updates an engine.
-     * 
+     * Adds or updates an engine.
+     *
      * @param engine
      */
     private void save(Engine engine) {
@@ -129,7 +128,8 @@ public class EditEngineLayout extends AbstractFormLayout {
     /**
      * Removes an engine.
      *
-     * @param name Engine name
+     * @param name
+     *            Engine name
      */
     private void remove(String name) {
 
@@ -157,8 +157,8 @@ public class EditEngineLayout extends AbstractFormLayout {
                 WidgetUtil.resetIButton(saveButton, "Save", CoreConstants.ICON_SAVED);
                 WidgetUtil.resetIButton(removeButton, "Remove", CoreConstants.ICON_DELETE);
                 setEngine(null, null, null);
-                ManageEnginesTab tab = (ManageEnginesTab) Layout.getInstance().
-                        getTab(ApplicationConstants.TAB_MANAGE_ENGINE);
+                ManageEnginesTab tab = (ManageEnginesTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.TAB_MANAGE_ENGINE);
                 tab.loadEngines();
             }
         };

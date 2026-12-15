@@ -8,8 +8,6 @@ import com.google.gwt.user.client.rpc.IsSerializable;
  */
 public enum TransferType implements IsSerializable {
 
-    LFCToDevice,
-    DeviceToLFC,
-    Synchronization
+    LFCToDevice, DeviceToLFC, Synchronization
 
 }

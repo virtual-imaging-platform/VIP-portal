@@ -12,20 +12,18 @@ import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
 import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
 import fr.insalyon.creatis.vip.core.server.business.Server;
 import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
 import fr.insalyon.creatis.vip.datamanager.server.DataManagerUtil;
 import fr.insalyon.creatis.vip.datamanager.server.business.ExternalPlatformBusiness;
 import fr.insalyon.creatis.vip.datamanager.server.business.LfcPathsBusiness;
+import java.util.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 @Service
 @Transactional
@@ -46,10 +44,10 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
 
     @Autowired
     public WorkflowLaunchBusiness(Server server, WorkflowDAO workflowDAO, AppVersionBusiness appVersionBusiness,
-                                  ExternalPlatformBusiness externalPlatformBusiness,
-                                  LfcPathsBusiness lfcPathsBusiness, ResourceBusiness resourceBusiness,
-                                  EngineBusiness engineBusiness, WorkflowExecutionBusiness workflowExecutionBusiness,
-                                  EmailBusiness emailBusiness, BoutiquesBusiness boutiquesBusiness) {
+            ExternalPlatformBusiness externalPlatformBusiness, LfcPathsBusiness lfcPathsBusiness,
+            ResourceBusiness resourceBusiness, EngineBusiness engineBusiness,
+            WorkflowExecutionBusiness workflowExecutionBusiness, EmailBusiness emailBusiness,
+            BoutiquesBusiness boutiquesBusiness) {
         this.server = server;
         this.workflowDAO = workflowDAO;
         this.appVersionBusiness = appVersionBusiness;
@@ -62,17 +60,20 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
         this.boutiquesBusiness = boutiquesBusiness;
     }
 
-    public Workflow launch(String workflowName, String applicationName, String applicationVersion, Map<String, String> parametersMap) throws VipException {
+    public Workflow launch(String workflowName, String applicationName, String applicationVersion,
+            Map<String, String> parametersMap) throws VipException {
         Workflow workflow = new Workflow(workflowName, applicationName, applicationVersion);
-        Map<String,WorkflowInput> inputsMap = new HashMap<>();
+        Map<String, WorkflowInput> inputsMap = new HashMap<>();
         for (String inputName : parametersMap.keySet()) {
             String valuesStr = parametersMap.get(inputName);
 
             if (valuesStr.contains(ApplicationConstants.SEPARATOR_INPUT)) {
                 String[] values = valuesStr.split(ApplicationConstants.SEPARATOR_INPUT);
                 if (values.length != 3) {
-                    logger.error("Invalid interval input for {}, need 3 values but has {} / [{}]", inputName, values.length, values);
-                    throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, inputName, "An number interval needs 3 values");
+                    logger.error("Invalid interval input for {}, need 3 values but has {} / [{}]", inputName,
+                            values.length, values);
+                    throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, inputName,
+                            "An number interval needs 3 values");
                 }
                 Double start = Double.parseDouble(values[0]);
                 Double stop = Double.parseDouble(values[1]);
@@ -93,7 +94,8 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
         checkWorkflowForLaunch(workflow);
         checkVIPCapacities(getUser(), workflow.getWorkflowName());
 
-        AppVersion appVersion = appVersionBusiness.getVersion(workflow.getApplicationName(), workflow.getApplicationVersion());
+        AppVersion appVersion = appVersionBusiness.getVersion(workflow.getApplicationName(),
+                workflow.getApplicationVersion());
         BoutiquesDescriptor boutiquesDescriptor = boutiquesBusiness.parseBoutiquesString(appVersion.getDescriptor());
 
         // TODO : check boutiques constraint, optional and stuff
@@ -102,23 +104,25 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
         // get the inputs as a list of maps of String -> List<String>
         // from CARMIN it is already like that. from the internal API or GWT, it is just a map of String -> List<String>
         // 3 other things to do :
-        //    - transform the number intervals (start, end, step) into actual values
-        //    - transform the VIP paths into actual/real paths
-        //    - managing custom "vip:overriddenInputs" in boutiques
+        // - transform the number intervals (start, end, step) into actual values
+        // - transform the VIP paths into actual/real paths
+        // - managing custom "vip:overriddenInputs" in boutiques
         List<Map<String, List<String>>> actualInputs = getActualValuesInputs(workflow, boutiquesDescriptor);
 
         List<Resource> resources = resourceBusiness.getAvailableForExecution(getUser(), appVersion);
         if (resources.isEmpty()) {
-            logger.error("No resource available to launch app {}/{} for user {}",
-                    appVersion.getApplicationName(), appVersion.getVersion(), getUserEmail());
-            throw new VipException(ApplicationError.WORKFLOW_LAUNCH_IMPOSSIBLE, "No resource available at the moment !");
+            logger.error("No resource available to launch app {}/{} for user {}", appVersion.getApplicationName(),
+                    appVersion.getVersion(), getUserEmail());
+            throw new VipException(ApplicationError.WORKFLOW_LAUNCH_IMPOSSIBLE,
+                    "No resource available at the moment !");
         }
         Resource resource = resources.getFirst();
         Engine engine = engineBusiness.selectEngine(engineBusiness.getUsableEngines(resource));
 
         String workflowId;
         try {
-            workflowId = workflowExecutionBusiness.launch(workflow.getWorkflowName(), resource, engine, appVersion, actualInputs);
+            workflowId = workflowExecutionBusiness.launch(workflow.getWorkflowName(), resource, engine, appVersion,
+                    actualInputs);
         } catch (Exception e) {
             // this method manage the email sending, and return the exception to make bubble up
             throw sendMailsOnLaunchException(e, engine);
@@ -137,12 +141,12 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
         String mailContent = "An error occured while submitting a workflow";
         VipException exceptionToRethrow;
 
-        if (e instanceof VipException vipEx && ! vipEx.getVipError().equals(DefaultError.GENERIC_ERROR_WITH_MESSAGE)) {
+        if (e instanceof VipException vipEx && !vipEx.getVipError().equals(DefaultError.GENERIC_ERROR_WITH_MESSAGE)) {
             // not default error code, so it's an intended errors, only warning by mail
             logger.warn("Error occurred during workflow submission. Not disabling, sending mail to admins");
             exceptionToRethrow = vipEx;
         } else {
-            if ( e instanceof VipException vipEx) {
+            if (e instanceof VipException vipEx) {
                 exceptionToRethrow = vipEx;
             } else {
                 logger.error("Unexpected exception while launching a workflow", e);
@@ -155,7 +159,9 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
             try {
                 engineBusiness.update(engine);
             } catch (VipException ex) {
-                logger.error("Error updating the engine {} after a exec failed. Ignoring as there is already an exception going on", engine.getName(), ex);
+                logger.error(
+                        "Error updating the engine {} after a exec failed. Ignoring as there is already an exception going on",
+                        engine.getName(), ex);
                 mailContent += "\n(Also, there was an error updating the engine, see logs)";
                 // ignoring as there is already an exception going on
             }
@@ -164,27 +170,20 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
         try {
             emailBusiness.sendEmailToAdmins(mailSubject, mailContent, true, getUser().getEmail());
         } catch (VipException ex) {
-            logger.error("Error sending the email informing of an execution launch error. Ignoring as there is already an exception going on", ex);
+            logger.error(
+                    "Error sending the email informing of an execution launch error. Ignoring as there is already an exception going on",
+                    ex);
             // ignoring as there is already an exception going on
         }
         return exceptionToRethrow;
     }
 
     private void addWorkflowInDb(Workflow workflow, Engine engine) throws VipException {
-        fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow dbWorkflow =
-                new fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow(
-                        workflow.getID(),
-                        getUser().getFullName(),
-                        fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Running,
-                        workflow.getStartDate(),
-                        null,
-                        workflow.getWorkflowName(),
-                        workflow.getApplicationName(),
-                        workflow.getApplicationVersion(),
-                        null,
-                        engine.getEndpoint(),
-                        null
-                );
+        fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow dbWorkflow = new fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.Workflow(
+                workflow.getID(), getUser().getFullName(),
+                fr.insalyon.creatis.moteur.plugins.workflowsdb.bean.WorkflowStatus.Running, workflow.getStartDate(),
+                null, workflow.getWorkflowName(), workflow.getApplicationName(), workflow.getApplicationVersion(), null,
+                engine.getEndpoint(), null);
         try {
             workflowDAO.add(dbWorkflow);
         } catch (WorkflowsDBDAOException e) {
@@ -197,28 +196,30 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
         assertInputIsValid(workflow.getID() == null, "id", "Must be null on launch");
         assertStringInputNotNullNotBlank(workflow.getWorkflowName(), "workflowName", "Must be present on launch");
         assertStringInputNotNullNotBlank(workflow.getApplicationName(), "applicationName", "Must be present on launch");
-        assertStringInputNotNullNotBlank(workflow.getApplicationVersion(), "applicationVersion", "Must be present on launch");
+        assertStringInputNotNullNotBlank(workflow.getApplicationVersion(), "applicationVersion",
+                "Must be present on launch");
         assertInputIsValid(workflow.getUserId() == null, "userId", "Must be null on launch");
-        assertInputIsValid(workflow.getStatus() == null || workflow.getStatus() == WorkflowStatus.Queued,
-                "status", "Must be null or QUEUD on launch");
+        assertInputIsValid(workflow.getStatus() == null || workflow.getStatus() == WorkflowStatus.Queued, "status",
+                "Must be null or QUEUD on launch");
         // inputs must contain results-dir. Return if ok. Throw error an the end of the method if not
         if (workflow instanceof CarminWorkflow carminWorkflow) {
-            assertInputIsValid(carminWorkflow.getInputsMapsList() != null && ! carminWorkflow.getInputsMapsList().isEmpty(),
+            assertInputIsValid(
+                    carminWorkflow.getInputsMapsList() != null && !carminWorkflow.getInputsMapsList().isEmpty(),
                     "inputs", "Must be present on launch");
             if (carminWorkflow.getInputsMapsList().stream()
                     .allMatch(i -> i.containsKey(CoreConstants.RESULTS_DIRECTORY_PARAM_NAME))) {
                 return;
             }
         } else {
-            assertInputIsValid(workflow.getInputs() != null,
-                    "inputs", "Must be present on launch");
-            if ( workflow.getInputs().containsKey(CoreConstants.RESULTS_DIRECTORY_PARAM_NAME)) {
+            assertInputIsValid(workflow.getInputs() != null, "inputs", "Must be present on launch");
+            if (workflow.getInputs().containsKey(CoreConstants.RESULTS_DIRECTORY_PARAM_NAME)) {
                 return;
             }
         }
         // Must have return if res-dir if present : throw error
         logger.error("results-directory absent for new workflow to launch");
-        throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, CoreConstants.RESULTS_DIRECTORY_PARAM_NAME, "Must be present on launch");
+        throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, CoreConstants.RESULTS_DIRECTORY_PARAM_NAME,
+                "Must be present on launch");
     }
 
     private void checkVIPCapacities(User user, String workflowName) throws VipException {
@@ -234,21 +235,21 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
 
         if (runningSimulations >= server.getMaxPlatformRunningSimulations()) {
             logger.warn("Unable to launch execution '{}': max number of"
-                            + " running workflows reached in the platform : {}",
-                    workflowName, runningSimulations);
+                    + " running workflows reached in the platform : {}", workflowName, runningSimulations);
             throw new VipException(ApplicationError.PLATFORM_MAX_EXECS);
         } else if (runningWorkflows >= user.getMaxRunningSimulations()) {
-            logger.warn("Unable to launch execution '{}': max number of "
+            logger.warn(
+                    "Unable to launch execution '{}': max number of "
                             + "running workflows reached ({}/{}) for user '{}'.",
-                    workflowName, runningWorkflows,
-                    user.getMaxRunningSimulations(), user);
+                    workflowName, runningWorkflows, user.getMaxRunningSimulations(), user);
             throw new VipException(ApplicationError.USER_MAX_EXECS, runningWorkflows);
         }
     }
-    private List<Map<String, List<String>>> getActualValuesInputs(Workflow workflow, BoutiquesDescriptor boutiquesDescriptor) throws VipException {
+    private List<Map<String, List<String>>> getActualValuesInputs(Workflow workflow,
+            BoutiquesDescriptor boutiquesDescriptor) throws VipException {
         if (workflow instanceof CarminWorkflow carminWorkflow) {
             List<Map<String, List<String>>> actualValuesInputs = new ArrayList<>();
-            for (Map<String,WorkflowInput> inputsMap : carminWorkflow.getInputsMapsList()) {
+            for (Map<String, WorkflowInput> inputsMap : carminWorkflow.getInputsMapsList()) {
                 actualValuesInputs.add(getActualValuesInputs(inputsMap, boutiquesDescriptor));
             }
             return actualValuesInputs;
@@ -258,14 +259,15 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
 
     }
 
-    private Map<String, List<String>> getActualValuesInputs(Map<String,WorkflowInput> inputsMap, BoutiquesDescriptor boutiquesDescriptor) throws VipException {
+    private Map<String, List<String>> getActualValuesInputs(Map<String, WorkflowInput> inputsMap,
+            BoutiquesDescriptor boutiquesDescriptor) throws VipException {
         Map<String, String> overriddenInputs = boutiquesBusiness.getOverriddenInputs(boutiquesDescriptor);
         Map<String, List<String>> actualValuesInputsMap = new HashMap<>();
 
         for (String inputName : inputsMap.keySet()) {
             WorkflowInput workflowInput = inputsMap.get(inputName);
             List<String> data = getInputActualValues(inputName, workflowInput, boutiquesDescriptor);
-            if ( ! data.isEmpty()) {
+            if (!data.isEmpty()) {
                 actualValuesInputsMap.put(inputName, data);
             }
         }
@@ -277,14 +279,16 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
                     actualValuesInputsMap.put(key, actualValuesInputsMap.get(value));
                 } else {
                     logger.error("Overriding a missing parameter {}", value);
-                    throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, value, "Missing but needed to override another parameter");
+                    throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, value,
+                            "Missing but needed to override another parameter");
                 }
             }
         }
         return actualValuesInputsMap;
     }
 
-    private List<String> getInputActualValues(String inputName, WorkflowInput workflowInput, BoutiquesDescriptor boutiquesDescriptor) throws VipException {
+    private List<String> getInputActualValues(String inputName, WorkflowInput workflowInput,
+            BoutiquesDescriptor boutiquesDescriptor) throws VipException {
         Input.Type inputType;
         if (CoreConstants.RESULTS_DIRECTORY_PARAM_NAME.equals(inputName)) {
             inputType = Input.Type.FILE;
@@ -292,7 +296,8 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
             Optional<Input> boutiqueInput = boutiquesBusiness.getInput(boutiquesDescriptor, inputName);
             if (boutiqueInput.isEmpty()) {
                 logger.error("Launching with an unknown descriptor input : {}", inputName);
-                throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, inputName, "Missing in application descriptor");
+                throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, inputName,
+                        "Missing in application descriptor");
             }
             inputType = boutiqueInput.get().getType();
         }
@@ -300,8 +305,10 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
         if (workflowInput.isInterval()) {
             List<Double> interval = workflowInput.getInterval();
             if (interval.size() != 3) {
-                logger.error("Invalid interval input for {}, need 3 values but has {} / [{}]", inputName, interval.size(), interval);
-                throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, inputName, "An number interval needs 3 values");
+                logger.error("Invalid interval input for {}, need 3 values but has {} / [{}]", inputName,
+                        interval.size(), interval);
+                throw new VipException(ApplicationError.INVALID_WORKFLOW_INPUT, inputName,
+                        "An number interval needs 3 values");
             }
             for (double d = interval.get(0); d <= interval.get(1); d += interval.get(2)) {
                 data.add(d + "");
@@ -321,22 +328,21 @@ public class WorkflowLaunchBusiness extends CommonBusiness {
 
         parameterValue = parameterValue.trim();
 
-        ExternalPlatformBusiness.ParseResult parseResult = externalPlatformBusiness
-                .parseParameter(parameterName, parameterValue, getUser());
+        ExternalPlatformBusiness.ParseResult parseResult = externalPlatformBusiness.parseParameter(parameterName,
+                parameterValue, getUser());
         if (parseResult.isUri) {
             // The uri has been generated
             return parseResult.result;
         }
         // not an external platform parameter, use legacy format
         String parsedPath = lfcPathsBusiness.parseBaseDir(getUser(), parameterValue);
-        if ( ! getUser().isSystemAdministrator()) {
+        if (!getUser().isSystemAdministrator()) {
             checkFolderACL(parameterName, parsedPath);
         }
         return (server.useLocalFilesInInputs() ? "file:" : "lfn:") + parsedPath;
     }
 
-    private void checkFolderACL(String parameterName, String path)
-            throws VipException {
+    private void checkFolderACL(String parameterName, String path) throws VipException {
         if (path.startsWith(server.getDataManagerUsersHome())) {
 
             path = path.replace(server.getDataManagerUsersHome() + "/", "");

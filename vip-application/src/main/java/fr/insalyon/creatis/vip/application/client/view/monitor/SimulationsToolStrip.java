@@ -39,8 +39,7 @@ public class SimulationsToolStrip extends ToolStrip {
         this.setWidth100();
 
         // Refresh Button
-        this.addButton(WidgetUtil.getToolStripButton("Refresh",
-                CoreConstants.ICON_REFRESH, null, new ClickHandler() {
+        this.addButton(WidgetUtil.getToolStripButton("Refresh", CoreConstants.ICON_REFRESH, null, new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
                 getSimulationsTab().loadData();
@@ -48,147 +47,151 @@ public class SimulationsToolStrip extends ToolStrip {
         }));
 
         // Search Button
-        this.addButton(WidgetUtil.getToolStripButton("Search",
-                ApplicationConstants.ICON_SEARCH, null, new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                getSimulationsTab().expandSearchSection();
-            }
-        }));
+        this.addButton(
+                WidgetUtil.getToolStripButton("Search", ApplicationConstants.ICON_SEARCH, null, new ClickHandler() {
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        getSimulationsTab().expandSearchSection();
+                    }
+                }));
 
         // Kill Executions Button
-        this.addButton(WidgetUtil.getToolStripButton("Kill Executions",
-                ApplicationConstants.ICON_KILL, null, new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                SC.ask("Do you really want to kill the selected running executions?", new BooleanCallback() {
+        this.addButton(WidgetUtil.getToolStripButton("Kill Executions", ApplicationConstants.ICON_KILL, null,
+                new ClickHandler() {
                     @Override
-                    public void execute(Boolean value) {
-                        if (value) {
-                            killSimulations();
-                        }
+                    public void onClick(ClickEvent event) {
+                        SC.ask("Do you really want to kill the selected running executions?", new BooleanCallback() {
+                            @Override
+                            public void execute(Boolean value) {
+                                if (value) {
+                                    killSimulations();
+                                }
+                            }
+                        });
                     }
-                });
-            }
-        }));
+                }));
 
         // Clean Executions Button
-        this.addButton(WidgetUtil.getToolStripButton("Clean Executions",
-                ApplicationConstants.ICON_CLEAN, null, new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                SC.confirm("Do you really want to clean the selected completed/killed executions?", new BooleanCallback() {
+        this.addButton(WidgetUtil.getToolStripButton("Clean Executions", ApplicationConstants.ICON_CLEAN, null,
+                new ClickHandler() {
                     @Override
-                    public void execute(Boolean value) {
-                        if (value) {
-                            cleanSimulations();
-                        }
+                    public void onClick(ClickEvent event) {
+                        SC.confirm("Do you really want to clean the selected completed/killed executions?",
+                                new BooleanCallback() {
+                                    @Override
+                                    public void execute(Boolean value) {
+                                        if (value) {
+                                            cleanSimulations();
+                                        }
+                                    }
+                                });
                     }
-                });
-            }
-        }));
+                }));
 
         // Report issue Button
         this.addButton(WidgetUtil.getToolStripButton("Report Issue About This Execution",
                 ApplicationConstants.ICON_REPORT_ISSUE, null, new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                ListGridRecord[] records = getSimulationsTab().getGridSelection();
-                List<String> simulationIDs = new ArrayList<String>();
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        ListGridRecord[] records = getSimulationsTab().getGridSelection();
+                        List<String> simulationIDs = new ArrayList<String>();
 
-                List<String> simulationNames = new ArrayList<String>();
-                for (ListGridRecord record : records) {
-                    SimulationRecord data = (SimulationRecord) record;
+                        List<String> simulationNames = new ArrayList<String>();
+                        for (ListGridRecord record : records) {
+                            SimulationRecord data = (SimulationRecord) record;
 
-                    simulationIDs.add(data.getSimulationId());
-                    simulationNames.add(data.getSimulationName());
-                }
-                sendMailToVIP(simulationIDs, simulationNames);
-            }
-        }));
+                            simulationIDs.add(data.getSimulationId());
+                            simulationNames.add(data.getSimulationName());
+                        }
+                        sendMailToVIP(simulationIDs, simulationNames);
+                    }
+                }));
 
         // ReproVIP Button
         this.addSeparator();
         this.addButton(WidgetUtil.getToolStripButton("Make execution(s) public",
                 ApplicationConstants.ICON_MAKE_EXEC_PUBLIC, null, new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                makeExecutionsPublic();
-            }
-        }));
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        makeExecutionsPublic();
+                    }
+                }));
 
         if (CoreModule.user.isSystemAdministrator()) {
             this.addSeparator();
             // Purge Executions
-            this.addButton(WidgetUtil.getToolStripButton("Purge Executions",
-                    CoreConstants.ICON_CLEAR, null, new ClickHandler() {
-                @Override
-                public void onClick(ClickEvent event) {
-                    SC.ask("Do you really want to purge the selected cleaned executions?", new BooleanCallback() {
+            this.addButton(WidgetUtil.getToolStripButton("Purge Executions", CoreConstants.ICON_CLEAR, null,
+                    new ClickHandler() {
                         @Override
-                        public void execute(Boolean value) {
-                            if (value) {
-                                purgeSimulations();
-                            }
+                        public void onClick(ClickEvent event) {
+                            SC.ask("Do you really want to purge the selected cleaned executions?",
+                                    new BooleanCallback() {
+                                        @Override
+                                        public void execute(Boolean value) {
+                                            if (value) {
+                                                purgeSimulations();
+                                            }
+                                        }
+                                    });
                         }
-                    });
-                }
-            }));
+                    }));
 
             // kill Simulation With Reason
-            this.addButton(WidgetUtil.getToolStripButton("Kill Execution With Reason",
-                    ApplicationConstants.ICON_KILLWR, null, new ClickHandler() {
-                @Override
-                public void onClick(ClickEvent event) {
-                    SC.ask("Do you really want to kill the selected running executions?", new BooleanCallback() {
+            this.addButton(WidgetUtil.getToolStripButton("Kill Execution With Reason", ApplicationConstants.ICON_KILLWR,
+                    null, new ClickHandler() {
                         @Override
-                        public void execute(Boolean value) {
-                            if (value) {
-                                killSimulationWithReason();
-                            }
+                        public void onClick(ClickEvent event) {
+                            SC.ask("Do you really want to kill the selected running executions?",
+                                    new BooleanCallback() {
+                                        @Override
+                                        public void execute(Boolean value) {
+                                            if (value) {
+                                                killSimulationWithReason();
+                                            }
+                                        }
+                                    });
                         }
-                    });
-                }
-            }));
+                    }));
 
             // Mark Simulation as Completed
             this.addButton(WidgetUtil.getToolStripButton("Mark Executions Completed",
                     ApplicationConstants.ICON_MARK_COMPLETED, null, new ClickHandler() {
-                @Override
-                public void onClick(ClickEvent event) {
-                    SC.ask("Do you really want to mark as completed the selected killed executions?", new BooleanCallback() {
                         @Override
-                        public void execute(Boolean value) {
-                            if (value) {
-                                markSimulationsCompleted();
-                            }
+                        public void onClick(ClickEvent event) {
+                            SC.ask("Do you really want to mark as completed the selected killed executions?",
+                                    new BooleanCallback() {
+                                        @Override
+                                        public void execute(Boolean value) {
+                                            if (value) {
+                                                markSimulationsCompleted();
+                                            }
+                                        }
+                                    });
                         }
-                    });
-                }
-            }));
+                    }));
 
             // Stats Button
             this.addSeparator();
-            this.addButton(WidgetUtil.getToolStripButton("Performance Statistics",
-                    ApplicationConstants.ICON_CHART, null, new ClickHandler() {
-                @Override
-                public void onClick(ClickEvent event) {
-                    StatsTab statsTab = (StatsTab) Layout.getInstance().addTab(
-                        ApplicationConstants.TAB_STATS, StatsTab::new);
-                    statsTab.setSimulationsList(getSimulationsTab().getSimulationsList());
-                }
-            }));
+            this.addButton(WidgetUtil.getToolStripButton("Performance Statistics", ApplicationConstants.ICON_CHART,
+                    null, new ClickHandler() {
+                        @Override
+                        public void onClick(ClickEvent event) {
+                            StatsTab statsTab = (StatsTab) Layout.getInstance().addTab(ApplicationConstants.TAB_STATS,
+                                    StatsTab::new);
+                            statsTab.setSimulationsList(getSimulationsTab().getSimulationsList());
+                        }
+                    }));
         }
 
         // Status Button
         this.addFill();
-        this.addButton(WidgetUtil.getToolStripButton("System Load",
-                ApplicationConstants.ICON_STATUS, "Current status of the system.", new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                new SystemLoadLayout(event.getX(), event.getY()).show();
-            }
-        }));
+        this.addButton(WidgetUtil.getToolStripButton("System Load", ApplicationConstants.ICON_STATUS,
+                "Current status of the system.", new ClickHandler() {
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        new SystemLoadLayout(event.getX(), event.getY()).show();
+                    }
+                }));
     }
 
     /**
@@ -261,12 +264,12 @@ public class SimulationsToolStrip extends ToolStrip {
                 public void onSuccess(Void result) {
                     modal.hide();
                     getSimulationsTab().loadData();
-                    openWindowToSendMail("Your " + "\""+applicationName+"\"" + " execution",
-                            "Dear " + user + ",<br /><br />"
-                                    + " I had to kill your " + "\""+ applicationName+ "\"" + " execution "
-                                    + "\""+ simulationName+ "\""+ " submitted on " + date
+                    openWindowToSendMail("Your " + "\"" + applicationName + "\"" + " execution",
+                            "Dear " + user + ",<br /><br />" + " I had to kill your " + "\"" + applicationName + "\""
+                                    + " execution " + "\"" + simulationName + "\"" + " submitted on " + date
                                     + " because all the jobs were failing with the following error:"
-                                    + "<br /><br /><br /><br />", user);
+                                    + "<br /><br /><br /><br />",
+                            user);
                 }
             };
             service.killSimulations(simulationIDs, callback);
@@ -286,8 +289,8 @@ public class SimulationsToolStrip extends ToolStrip {
             SimulationRecord data = (SimulationRecord) record;
             WorkflowStatus status = WorkflowStatus.valueOf(data.getStatus());
 
-            if (status == WorkflowStatus.Completed
-                    || status == WorkflowStatus.Killed || status == WorkflowStatus.Failed) {
+            if (status == WorkflowStatus.Completed || status == WorkflowStatus.Killed
+                    || status == WorkflowStatus.Failed) {
 
                 simulationIDs.add(data.getSimulationId());
             }
@@ -364,7 +367,8 @@ public class SimulationsToolStrip extends ToolStrip {
             @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
-                Layout.getInstance().setWarningMessage("Unable to mark executions completed:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to mark executions completed:<br />" + caught.getMessage());
             }
 
             @Override
@@ -394,8 +398,8 @@ public class SimulationsToolStrip extends ToolStrip {
                     return;
                 } else {
                     authors.add(data.getUser());
-                    workflowsData.add(new WorkflowData(
-                        data.getSimulationId(), data.getApplication(), data.getApplicationVersion()));
+                    workflowsData.add(new WorkflowData(data.getSimulationId(), data.getApplication(),
+                            data.getApplicationVersion()));
                 }
             }
             final List<String> workflowsIds = new PublicExecution(workflowsData).getWorkflowsIds();
@@ -406,18 +410,20 @@ public class SimulationsToolStrip extends ToolStrip {
                 }
                 @Override
                 public void onSuccess(Boolean ok) {
-                    if ( ! ok) {
+                    if (!ok) {
                         SC.warn("These execution(s) can not be made public. Please contact VIP support for further details.");
                     } else {
-                        SC.ask("Do you really want to make these execution(s) public: (" + String.join(", ", workflowsIds) + ")?\n", new BooleanCallback() {
-                            @Override
-                            public void execute(Boolean value) {
-                                if (value) {
-                                    Layout.getInstance().addTab(ApplicationConstants.TAB_MAKE_EXECUTION_PUBLIC, 
-                                        () -> new MakeExecutionPublicTab(workflowsData, String.join(", ", authors)));
-                                }
-                            }
-                        });
+                        SC.ask("Do you really want to make these execution(s) public: ("
+                                + String.join(", ", workflowsIds) + ")?\n", new BooleanCallback() {
+                                    @Override
+                                    public void execute(Boolean value) {
+                                        if (value) {
+                                            Layout.getInstance().addTab(ApplicationConstants.TAB_MAKE_EXECUTION_PUBLIC,
+                                                    () -> new MakeExecutionPublicTab(workflowsData,
+                                                            String.join(", ", authors)));
+                                        }
+                                    }
+                                });
                     }
                 }
             };
@@ -429,7 +435,7 @@ public class SimulationsToolStrip extends ToolStrip {
         return (SimulationsTab) Layout.getInstance().getTab(ApplicationConstants.TAB_MONITOR);
     }
 
-    private void openWindowToSendMail(String subjectValue, String message,String userFullName) {
+    private void openWindowToSendMail(String subjectValue, String message, String userFullName) {
         MessageComposerWindow messageWindow = new MessageComposerWindow();
         messageWindow.show();
         messageWindow.setSubjectValue(subjectValue);
@@ -439,7 +445,8 @@ public class SimulationsToolStrip extends ToolStrip {
     }
 
     private void sendMailToVIP(List<String> workflowID, List<String> simulationNames) {
-        MessageComposerWindowToReportIssue messageWindow = new MessageComposerWindowToReportIssue(workflowID, simulationNames);
+        MessageComposerWindowToReportIssue messageWindow = new MessageComposerWindowToReportIssue(workflowID,
+                simulationNames);
         messageWindow.show();
     }
 }

@@ -13,7 +13,8 @@ public class HomeParser extends ApplicationParser {
     @Override
     public void loadApplications() {
 
-        if (CoreModule.user.isSystemAdministrator()|| CoreModule.user.isDeveloper() || CoreModule.user.hasGroupAccess(Constants.APPLICATION_IMPORTER_GROUP)) {
+        if (CoreModule.user.isSystemAdministrator() || CoreModule.user.isDeveloper()
+                || CoreModule.user.hasGroupAccess(Constants.APPLICATION_IMPORTER_GROUP)) {
             addApplication(Constants.APP_APPLICATION_IMPORTER, Constants.APP_IMG_IMPORTER);
         }
     }
@@ -21,9 +22,8 @@ public class HomeParser extends ApplicationParser {
     @Override
     public boolean parse(String applicationName, String applicationVersion) {
 
-        if (applicationName.equals(Constants.APP_APPLICATION_IMPORTER)) {
-            Layout.getInstance().addTab(
-                Constants.TAB_ID_BOUTIQUES, ImportTab::new);
+        if (Constants.APP_APPLICATION_IMPORTER.equals(applicationName)) {
+            Layout.getInstance().addTab(Constants.TAB_ID_BOUTIQUES, ImportTab::new);
             return true;
         }
         return false;

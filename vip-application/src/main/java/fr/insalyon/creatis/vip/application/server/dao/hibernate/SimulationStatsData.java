@@ -10,7 +10,8 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Selection;
-
+import java.util.ArrayList;
+import java.util.List;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -18,9 +19,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Repository
 public class SimulationStatsData implements SimulationStatsDAO {
@@ -146,8 +144,7 @@ public class SimulationStatsData implements SimulationStatsDAO {
 
             selections.add(root.get("username"));
             selections.add(expression.alias("nbWfls"));
-            criteriaQuery.multiselect(selections)
-                .groupBy(root.get("username"));
+            criteriaQuery.multiselect(selections).groupBy(root.get("username"));
 
             criteriaQuery.orderBy(criteriaBuilder.desc(expression));
 
@@ -183,11 +180,10 @@ public class SimulationStatsData implements SimulationStatsDAO {
 
             selections.add(root.get("application"));
             selections.add(expression.alias("nbWfls"));
-            criteriaQuery.multiselect(selections)
-                .groupBy(root.get("application"));
+            criteriaQuery.multiselect(selections).groupBy(root.get("application"));
 
             criteriaQuery.orderBy(criteriaBuilder.desc(expression));
-            
+
             List<Object[]> results = session.createQuery(criteriaQuery).getResultList();
 
             for (Object[] row : results) {

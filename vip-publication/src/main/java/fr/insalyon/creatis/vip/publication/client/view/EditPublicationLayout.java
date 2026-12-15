@@ -8,20 +8,18 @@ import com.smartgwt.client.widgets.form.fields.ComboBoxItem;
 import com.smartgwt.client.widgets.form.fields.TextItem;
 import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.VLayout;
-
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationService;
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationServiceAsync;
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
-import fr.insalyon.creatis.vip.publication.client.rpc.PublicationService;
-import fr.insalyon.creatis.vip.publication.models.Publication;
-import fr.insalyon.creatis.vip.publication.models.PublicationType;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.client.view.common.AbstractFormLayout;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.FieldUtil;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
-
+import fr.insalyon.creatis.vip.publication.client.rpc.PublicationService;
+import fr.insalyon.creatis.vip.publication.models.Publication;
+import fr.insalyon.creatis.vip.publication.models.PublicationType;
 import java.util.*;
 
 /**
@@ -52,7 +50,6 @@ public class EditPublicationLayout extends AbstractFormLayout {
     }
 
     private void configure() {
-
 
         publicationDate = new ComboBoxItem();
         publicationDate.setWidth(80);
@@ -85,7 +82,8 @@ public class EditPublicationLayout extends AbstractFormLayout {
         v.addMember(FieldUtil.getForm(publicationType));
         VLayout v2 = new VLayout(5);
         v2.setWidth(250);
-        v2.addMember(WidgetUtil.getLabel("<b>" + "<font color=red>*</font>" + " Journal, Conference or Book Name" + "</b>", 15));
+        v2.addMember(WidgetUtil
+                .getLabel("<b>" + "<font color=red>*</font>" + " Journal, Conference or Book Name" + "</b>", 15));
         v2.addMember(FieldUtil.getForm(publicationTypeName));
         HLayout h = new HLayout(5);
         h.addMember(v);
@@ -97,30 +95,25 @@ public class EditPublicationLayout extends AbstractFormLayout {
         addField("<font color=red>*</font>" + " VIP Application used", vipApplication);
         addField("Doi", doiField);
 
-        saveButton = WidgetUtil.getIButton("Add", CoreConstants.ICON_ADD,
-                event -> {
-                    if (titleField.getValueAsString() != null
-                            && publicationTypeName.getValueAsString() != null
-                            && authorsField.getValueAsString() != null
-                            && ! vipApplication.getValueAsString().equals(DEFAULT_PUBLICATION_APPLICATION_LABEL)) {
-                        save(new Publication(idPub,
-                                titleField.getValueAsString(),
-                                publicationDate.getValueAsString().substring(0, 4),
-                                doiField.getValueAsString(),
-                                authorsField.getValueAsString(),
-                                publicationType.getValueAsString(),
-                                publicationTypeName.getValueAsString(),
-                                vipApplication.getValueAsString()));
-                    } else {
-                        Layout.getInstance().setWarningMessage("All the mandatory fields are not filled in", 5);
-                    }
-                });
+        saveButton = WidgetUtil.getIButton("Add", CoreConstants.ICON_ADD, event -> {
+            if (titleField.getValueAsString() != null && publicationTypeName.getValueAsString() != null
+                    && authorsField.getValueAsString() != null
+                    && !vipApplication.getValueAsString().equals(DEFAULT_PUBLICATION_APPLICATION_LABEL)) {
+                save(new Publication(idPub, titleField.getValueAsString(),
+                        publicationDate.getValueAsString().substring(0, 4), doiField.getValueAsString(),
+                        authorsField.getValueAsString(), publicationType.getValueAsString(),
+                        publicationTypeName.getValueAsString(), vipApplication.getValueAsString()));
+            } else {
+                Layout.getInstance().setWarningMessage("All the mandatory fields are not filled in", 5);
+            }
+        });
 
         addButtons(saveButton);
 
     }
 
-    public void setPublication(String id, String title, String type, String nameType, String authors, String date, String doi, String vipApplication) {
+    public void setPublication(String id, String title, String type, String nameType, String authors, String date,
+            String doi, String vipApplication) {
 
         if (title != null) {
             idPub = Long.valueOf(id);
@@ -133,7 +126,6 @@ public class EditPublicationLayout extends AbstractFormLayout {
             this.doiField.setValue(doi);
             this.authorsField.setValue(authors);
             this.vipApplication.setValue(vipApplication);
-
 
         } else {
             this.newPublication = true;
@@ -165,16 +157,18 @@ public class EditPublicationLayout extends AbstractFormLayout {
         return new AsyncCallback<Void>() {
             @Override
             public void onFailure(Throwable caught) {
-                Layout.getInstance().setWarningMessage("Unable to " + text + " publication:<br />" + caught.getMessage());
-                WidgetUtil.resetIButton(saveButton, text, ("Add".equals(text)) ? CoreConstants.ICON_ADD : CoreConstants.ICON_EDIT);
+                Layout.getInstance()
+                        .setWarningMessage("Unable to " + text + " publication:<br />" + caught.getMessage());
+                WidgetUtil.resetIButton(saveButton, text,
+                        ("Add".equals(text)) ? CoreConstants.ICON_ADD : CoreConstants.ICON_EDIT);
             }
 
             @Override
             public void onSuccess(Void result) {
 
                 setPublication(null, null, null, null, null, null, null, null);
-                PublicationTab pubTab = (PublicationTab) Layout.getInstance().
-                        getTab(PublicationConstants.TAB_PUBLICATION);
+                PublicationTab pubTab = (PublicationTab) Layout.getInstance()
+                        .getTab(PublicationConstants.TAB_PUBLICATION);
                 pubTab.loadPublication();
             }
         };
@@ -214,8 +208,6 @@ public class EditPublicationLayout extends AbstractFormLayout {
     }
 
     private String[] publicationTypeOptions() {
-        return Arrays.stream(PublicationType.values())
-                .map(PublicationType::toString)
-                .toArray(String[]::new);
+        return Arrays.stream(PublicationType.values()).map(PublicationType::toString).toArray(String[]::new);
     }
 }

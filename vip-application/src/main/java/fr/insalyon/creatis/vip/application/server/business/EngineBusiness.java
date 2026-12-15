@@ -1,13 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowDAO;
 import fr.insalyon.creatis.moteur.plugins.workflowsdb.dao.WorkflowsDBDAOException;
 import fr.insalyon.creatis.vip.application.models.Engine;
@@ -15,6 +7,12 @@ import fr.insalyon.creatis.vip.application.models.Resource;
 import fr.insalyon.creatis.vip.application.server.dao.EngineDAO;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -66,7 +64,7 @@ public class EngineBusiness {
         try {
             return engineDAO.getByResource(resource);
         } catch (DAOException e) {
-        throw new VipException(e);
+            throw new VipException(e);
         }
     }
 
@@ -78,10 +76,7 @@ public class EngineBusiness {
         if (engines.isEmpty()) {
             engines = get();
         }
-        return engines
-            .stream()
-            .filter((e) -> e.getStatus().equals("enabled"))
-            .collect(Collectors.toList());
+        return engines.stream().filter((e) -> e.getStatus().equals("enabled")).collect(Collectors.toList());
     }
 
     public Engine selectEngine(List<Engine> availableEngines) throws VipException {
@@ -91,7 +86,7 @@ public class EngineBusiness {
         try {
             for (Engine engine : availableEngines) {
                 long runningWorkflows = workflowDAO.getNumberOfRunningPerEngine(engine.getEndpoint());
-                if (runningWorkflows < min && ! engine.getEndpoint().isEmpty()) {
+                if (runningWorkflows < min && !engine.getEndpoint().isEmpty()) {
                     min = runningWorkflows;
                     selectEngine = engine;
                 }

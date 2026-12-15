@@ -1,33 +1,29 @@
 package fr.insalyon.creatis.vip.core.server.rpc;
 
-import java.util.Map;
-
+import com.google.gwt.user.client.rpc.SerializationException;
+import com.google.gwt.user.server.rpc.RPCRequest;
+import com.google.gwt.user.server.rpc.jakarta.RemoteServiceServlet;
+import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
+import fr.insalyon.creatis.vip.core.client.view.CoreException;
+import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.business.Server;
+import fr.insalyon.creatis.vip.core.server.business.VipSessionBusiness;
 import fr.insalyon.creatis.vip.core.server.security.session.SessionAuthenticationProvider;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 
-import com.google.gwt.user.client.rpc.SerializationException;
-import com.google.gwt.user.server.rpc.RPCRequest;
-import com.google.gwt.user.server.rpc.jakarta.RemoteServiceServlet;
-
-import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.client.view.CoreException;
-import fr.insalyon.creatis.vip.core.server.business.Server;
-import fr.insalyon.creatis.vip.core.server.business.VipSessionBusiness;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
-
 /**
  * Parent for all vip GWT RPC servlet.
  *
- * Includes the mechanism to access spring managed beans in all subclasses,
- * as the Server bean here.
+ * Includes the mechanism to access spring managed beans in all subclasses, as the Server bean here.
  */
 public abstract class AbstractRemoteServiceServlet extends RemoteServiceServlet {
 
@@ -41,15 +37,14 @@ public abstract class AbstractRemoteServiceServlet extends RemoteServiceServlet 
     @Override
     public void init() throws ServletException {
         super.init();
-        applicationContext =
-                WebApplicationContextUtils.findWebApplicationContext(getServletContext());
+        applicationContext = WebApplicationContextUtils.findWebApplicationContext(getServletContext());
         server = applicationContext.getBean(Server.class);
         vipSessionBusiness = getBean(VipSessionBusiness.class);
         sessionAuthenticationProvider = getBean(SessionAuthenticationProvider.class);
     }
 
     /*
-        allows spring beans injection in all subclass
+     * allows spring beans injection in all subclass
      */
     protected final <T> T getBean(Class<T> requiredType) {
         return applicationContext.getBean(requiredType);
@@ -83,16 +78,11 @@ public abstract class AbstractRemoteServiceServlet extends RemoteServiceServlet 
     @Override
     public String processCall(RPCRequest rpcRequest) throws SerializationException {
         try {
-            // normally it should not happen, but in case of a weird user browser session or cookies, ignore if no
-            // user is found
-            User user = getSessionUser();
-            if (user != null) {
-                // To set up the user in spring security to make it accessible through the Supplier<User> used in
-                // updated business's
-                // Necessary from GWT context, as spring security is not activated there
-                SecurityContextHolder.getContext().setAuthentication(
-                        sessionAuthenticationProvider.createAuthenticationFromUser(user));
-            }
+            // To set up the user in spring security to make it accessible through the Supplier<User> used in updated
+            // business's
+            // Necessary from GWT context, as spring security is not activated there
+            SecurityContextHolder.getContext()
+                    .setAuthentication(sessionAuthenticationProvider.createAuthenticationFromUser(getSessionUser()));
         } catch (CoreException e) {
             doUnexpectedFailure(e);
         }
@@ -139,11 +129,11 @@ public abstract class AbstractRemoteServiceServlet extends RemoteServiceServlet 
             throw new CoreException("The user has no group administrator rights.");
         }
     }
-    
+
     protected boolean isSystemAdministrator() throws CoreException {
         return getSessionUser().isSystemAdministrator();
     }
-    
+
     protected boolean isGroupAdministrator() throws CoreException {
         return getSessionUser().isGroupAdmin();
     }

@@ -17,7 +17,7 @@ public class GateLabGeneralTab extends AbstractCornerTab {
 
     private GateLabGeneralLayout generalLayout;
     private GateLabDownloadsLayout downloadLayout;
-    
+
     public GateLabGeneralTab(String simulationID, WorkflowStatus status, String date) {
 
         this.setTitle(Canvas.imgHTML(ApplicationConstants.ICON_GENERAL));
@@ -27,19 +27,18 @@ public class GateLabGeneralTab extends AbstractCornerTab {
         vLayout.setWidth100();
         vLayout.setHeight100();
         vLayout.setOverflow(Overflow.AUTO);
-        
+
         generalLayout = new GateLabGeneralLayout(simulationID, status, date);
         vLayout.addMember(generalLayout);
-        
+
         downloadLayout = new GateLabDownloadsLayout(simulationID);
         vLayout.addMember(downloadLayout);
-        
-        if (CoreModule.user.isSystemAdministrator()
-                || CoreModule.user.isGroupAdmin()) {
+
+        if (CoreModule.user.isSystemAdministrator() || CoreModule.user.isGroupAdmin()) {
             vLayout.addMember(new LogsLayout(simulationID));
         }
-        
-        //TODO: Stop and Merge
+
+        // TODO: Stop and Merge
 
         this.setPane(vLayout);
     }

@@ -1,17 +1,8 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.util.*;
-import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.vip.application.models.Application;
-import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.application.server.dao.ApplicationDAO;
+import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
@@ -22,6 +13,13 @@ import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPExternalSafe;
 import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import java.util.*;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -45,18 +43,16 @@ public class ApplicationBusiness extends CommonBusiness {
         // must have name and groups
         assertStringInputNotNullNotBlank(app.getName(), "name", "Must be present at creation");
         assertInputIsValid(app.getGroups() != null, "groups", "Must be present at creation");
-        permissions.filter((chain) -> chain
-            .admin()
-            .developer(() -> {
-                // developers can only assign from private groups they belong to
-                // at application creation
-                permissions.checkOnlyUserPrivateGroups(app.getGroups());
-                // dev cannot set the owner to someone else
-                if (app.getOwner() != null && ! app.getOwner().equals(getUserEmail())) {
-                    logger.error("{} cannot set application owner to {}", getUserEmail(), app.getOwner());
-                    throw new VipException(DefaultError.BAD_INPUT_FIELD, "owner", "Cannot set someone else");
-                }
-            }));
+        permissions.filter((chain) -> chain.admin().developer(() -> {
+            // developers can only assign from private groups they belong to
+            // at application creation
+            permissions.checkOnlyUserPrivateGroups(app.getGroups());
+            // dev cannot set the owner to someone else
+            if (app.getOwner() != null && !app.getOwner().equals(getUserEmail())) {
+                logger.error("{} cannot set application owner to {}", getUserEmail(), app.getOwner());
+                throw new VipException(DefaultError.BAD_INPUT_FIELD, "owner", "Cannot set someone else");
+            }
+        }));
         if (app.getOwner() == null) {
             app.setOwner(getUserEmail());
         }
@@ -74,16 +70,15 @@ public class ApplicationBusiness extends CommonBusiness {
     @VIPExternalSafe
     public void remove(String name) throws VipException {
         Application app = get(name);
-        if (app == null) return;
+        if (app == null)
+            return;
 
-        permissions.filter((chain) -> chain
-            .admin()
-            .developer(() -> {
-                // this is related to developers
-                // they can only remove application from private groups they belong to
-                permissions.checkItemInList(app, getUserContextApplications());
-                permissions.checkOnlyUserPrivateGroups(app.getGroups());
-            }));
+        permissions.filter((chain) -> chain.admin().developer(() -> {
+            // this is related to developers
+            // they can only remove application from private groups they belong to
+            permissions.checkItemInList(app, getUserContextApplications());
+            permissions.checkOnlyUserPrivateGroups(app.getGroups());
+        }));
         try {
             logger.trace("Removing application: {}", name);
             applicationDAO.remove(name);
@@ -100,20 +95,18 @@ public class ApplicationBusiness extends CommonBusiness {
         assertInputIsValid(app.getGroups() != null, "groups", "Must be present at update");
         Application existingApp = permissions.shouldExist(get(app.getName()), Application.class, app.getName());
 
-        permissions.filter((chain) -> chain
-            .admin()
-            .developer(() -> {
-                // developer can only associate group at CREATION
-                permissions.checkUnchanged(app.getGroups(), existingApp.getGroups());
-                // edition only on application from privates groups
-                permissions.checkOnlyUserPrivateGroups(existingApp.getGroups());
-                // dev cannot change the owner
-                if ( ! app.getOwner().equals(existingApp.getOwner())) {
-                    logger.error("{} cannot change application owner from {} to {}",
-                            getUserEmail(), existingApp.getOwner(), app.getOwner());
-                    throw new VipException(DefaultError.BAD_INPUT_FIELD, "owner", "Cannot be changed by developper");
-                }
-            }));
+        permissions.filter((chain) -> chain.admin().developer(() -> {
+            // developer can only associate group at CREATION
+            permissions.checkUnchanged(app.getGroups(), existingApp.getGroups());
+            // edition only on application from privates groups
+            permissions.checkOnlyUserPrivateGroups(existingApp.getGroups());
+            // dev cannot change the owner
+            if (!app.getOwner().equals(existingApp.getOwner())) {
+                logger.error("{} cannot change application owner from {} to {}", getUserEmail(), existingApp.getOwner(),
+                        app.getOwner());
+                throw new VipException(DefaultError.BAD_INPUT_FIELD, "owner", "Cannot be changed by developper");
+            }
+        }));
         try {
             Set<String> beforeGroupsNames = existingApp.getGroupsNames();
 
@@ -135,8 +128,7 @@ public class ApplicationBusiness extends CommonBusiness {
     public Application get(String name) throws VipException {
         List<Application> apps = getUserContextApplications();
 
-        return apps.stream().filter((app) -> name.equals(app.getName()))
-            .findFirst().orElse(null);
+        return apps.stream().filter((app) -> name.equals(app.getName())).findFirst().orElse(null);
     }
 
     @VIPExternalSafe
@@ -188,10 +180,8 @@ public class ApplicationBusiness extends CommonBusiness {
         // if you perform this function as an Admin you will only get
         // applications of groups you belong to.
         // notes: use getApplications() to retrieve everything in DB
-        List<Group> userGroups = groupBusiness.getOrLoadUserGroups(user)
-            .stream()
-            .filter((g) -> g.getType().equals(GroupType.APPLICATION))
-            .collect(Collectors.toList());
+        List<Group> userGroups = groupBusiness.getOrLoadUserGroups(user).stream()
+                .filter((g) -> g.getType().equals(GroupType.APPLICATION)).collect(Collectors.toList());
         List<Application> result = new ArrayList<>();
         Set<String> appNames = new HashSet<>();
 

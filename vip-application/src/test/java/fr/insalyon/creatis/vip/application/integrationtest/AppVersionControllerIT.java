@@ -7,14 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Set;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.models.Resource;
@@ -25,7 +17,12 @@ import fr.insalyon.creatis.vip.core.integrationtest.BaseInternalApiSpringIT;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
 import fr.insalyon.creatis.vip.core.models.User;
-
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 
 public class AppVersionControllerIT extends BaseInternalApiSpringIT {
 
@@ -86,36 +83,28 @@ public class AppVersionControllerIT extends BaseInternalApiSpringIT {
 
         // basic user (=forbidden)
         mockMvc.perform(post("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(basicUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // developer with application in public and private group (=forbidden)
         mockMvc.perform(post("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(developperUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // developer with application in private group (=ok)
         mockMvc.perform(post("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(developperUser2))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(developperUser2)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().isOk());
 
         // admin (=ok), actually an update since version already exist
         mockMvc.perform(post("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().isOk());
     }
 
@@ -126,18 +115,14 @@ public class AppVersionControllerIT extends BaseInternalApiSpringIT {
 
         // create before
         mockMvc.perform(post("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().isOk());
 
         // basic user (=forbidden)
         mockMvc.perform(put("/internal/applications/" + app.getName() + "/versions/" + version.getVersion())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(basicUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
@@ -146,19 +131,15 @@ public class AppVersionControllerIT extends BaseInternalApiSpringIT {
         copy.setResources(Set.of(new Resource("super_resource")));
 
         mockMvc.perform(put("/internal/applications/" + app.getName() + "/versions/" + version.getVersion())
-                .with(getUserSecurityMock(developperUser2))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(copy)))
+                .with(getUserSecurityMock(developperUser2)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(copy)))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // developer with application in private group (=ok)
         mockMvc.perform(put("/internal/applications/" + app.getName() + "/versions/" + version.getVersion())
-                .with(getUserSecurityMock(developperUser2))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(developperUser2)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().isOk());
     }
 
@@ -169,44 +150,34 @@ public class AppVersionControllerIT extends BaseInternalApiSpringIT {
 
         // create before
         mockMvc.perform(post("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().isOk());
 
         // basic user (=forbidden)
         mockMvc.perform(delete("/internal/applications/" + app.getName() + "/versions/" + version.getVersion())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(basicUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // developer with application in public and private group (=forbidden)
         mockMvc.perform(delete("/internal/applications/" + app.getName() + "/versions/" + version.getVersion())
-                .with(getUserSecurityMock(developperUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(developperUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()));
 
         // developer with application in private group (=ok)
         mockMvc.perform(delete("/internal/applications/" + app.getName() + "/versions/" + version.getVersion())
-                .with(getUserSecurityMock(developperUser2))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(developperUser2)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().isOk());
 
         // admin, should fail since application deleted!
         mockMvc.perform(delete("/internal/applications/" + app.getName() + "/versions/" + version.getVersion())
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.NOT_FOUND.getCode()));
     }
@@ -218,26 +189,21 @@ public class AppVersionControllerIT extends BaseInternalApiSpringIT {
 
         // create before
         mockMvc.perform(post("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version)))
+                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version)))
                 .andExpect(status().isOk());
 
         // not existing version
-        mockMvc.perform(get("/internal/applications/" + app.getName() + "/versions/dwqdwq")
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
+        mockMvc.perform(
+                get("/internal/applications/" + app.getName() + "/versions/dwqdwq").with(getUserSecurityMock(basicUser))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.errorCode").value(DefaultError.NOT_FOUND.getCode()));
 
         // user in the group (=ok)
         mockMvc.perform(get("/internal/applications/" + app.getName() + "/versions/" + version.getVersion())
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk());
+                .with(getUserSecurityMock(basicUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk());
     }
 
     // since the behavior is almost the same and based on /applications
@@ -251,32 +217,24 @@ public class AppVersionControllerIT extends BaseInternalApiSpringIT {
 
         // create versions
         mockMvc.perform(post("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version1)))
+                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version1)))
                 .andExpect(status().isOk());
         mockMvc.perform(post("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(adminUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(version2)))
+                .with(getUserSecurityMock(adminUser)).with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(version2)))
                 .andExpect(status().isOk());
 
         // user in the group (=ok)
-        mockMvc.perform(get("/internal/applications/" + app.getName() + "/versions")
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(2));
+        mockMvc.perform(
+                get("/internal/applications/" + app.getName() + "/versions").with(getUserSecurityMock(basicUser))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(2));
 
         // user in the group (=ok), but with no versions to retrieve
-        mockMvc.perform(get("/internal/applications/" + app2.getName() + "/versions")
-                .with(getUserSecurityMock(basicUser))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(0));
+        mockMvc.perform(
+                get("/internal/applications/" + app2.getName() + "/versions").with(getUserSecurityMock(basicUser))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(0));
     }
 }

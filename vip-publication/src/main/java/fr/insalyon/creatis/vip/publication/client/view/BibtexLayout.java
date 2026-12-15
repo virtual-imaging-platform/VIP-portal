@@ -36,61 +36,56 @@ public class BibtexLayout extends AbstractFormLayout {
         textAreaItem.setWidth(500);
         textAreaItem.setHeight("100%");
 
-        saveButton = WidgetUtil.getIButton("Add", CoreConstants.ICON_ADD,
-                new ClickHandler() {
+        saveButton = WidgetUtil.getIButton("Add", CoreConstants.ICON_ADD, new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-            
-                final AsyncCallback<List<Publication>> callback = new AsyncCallback<List<Publication>>() {
-            @Override
-            public void onFailure(Throwable caught) {
-               
-                Layout.getInstance().setWarningMessage("Unable to parse publication:<br />" + caught.getMessage());
-            }
 
-            @Override
-            public void onSuccess(List<Publication> result) {
-               for(Publication p:result){
-               save(p);
-               }
-                
-              
-            }
-        };
-     
-        PublicationService.Util.getInstance().parseBibtexText(textAreaItem.getValueAsString(), callback);
-                
-              
+                final AsyncCallback<List<Publication>> callback = new AsyncCallback<List<Publication>>() {
+                    @Override
+                    public void onFailure(Throwable caught) {
+
+                        Layout.getInstance()
+                                .setWarningMessage("Unable to parse publication:<br />" + caught.getMessage());
+                    }
+
+                    @Override
+                    public void onSuccess(List<Publication> result) {
+                        for (Publication p : result) {
+                            save(p);
+                        }
+
+                    }
+                };
+
+                PublicationService.Util.getInstance().parseBibtexText(textAreaItem.getValueAsString(), callback);
+
             }
         });
 
         addFieldResponsiveHeight("Add your bibtex base here:", textAreaItem);
         addButtons(saveButton);
-        
-        
 
     }
-     private void save(Publication pub) {
+    private void save(Publication pub) {
 
-            PublicationService.Util.getInstance().addPublication(pub, getCallback("add"));
-       
+        PublicationService.Util.getInstance().addPublication(pub, getCallback("add"));
+
     }
-    
-    
+
     private AsyncCallback<Void> getCallback(final String text) {
 
         return new AsyncCallback<Void>() {
             @Override
             public void onFailure(Throwable caught) {
-                Layout.getInstance().setWarningMessage("Unable to " + text + " publication:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to " + text + " publication:<br />" + caught.getMessage());
             }
 
             @Override
             public void onSuccess(Void result) {
 
-                
-                PublicationTab pubTab = (PublicationTab) Layout.getInstance().
-                        getTab(PublicationConstants.TAB_PUBLICATION);
+                PublicationTab pubTab = (PublicationTab) Layout.getInstance()
+                        .getTab(PublicationConstants.TAB_PUBLICATION);
                 pubTab.loadPublication();
             }
         };

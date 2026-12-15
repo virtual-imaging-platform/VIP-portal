@@ -77,17 +77,21 @@ public class SearchStackSection extends SectionStackSection {
             @Override
             public void onClick(ClickEvent event) {
 
-                SimulationsTab simulationsTab = (SimulationsTab) Layout.getInstance().getTab(ApplicationConstants.TAB_MONITOR);
+                SimulationsTab simulationsTab = (SimulationsTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.TAB_MONITOR);
 
                 String userText = userItem.getValueAsString();
-                simulationsTab.setUser(userText == null || userText.isEmpty() || userText.equals("All") ? null : userText);
+                simulationsTab
+                        .setUser(userText == null || userText.isEmpty() || userText.equals("All") ? null : userText);
 
                 String simuText = simulationItem.getValueAsString();
-                simulationsTab.setApp(simuText == null || simuText.isEmpty() || simuText.equals("All") ? null : simuText);
+                simulationsTab
+                        .setApp(simuText == null || simuText.isEmpty() || simuText.equals("All") ? null : simuText);
 
                 String statusText = statusItem.getValueAsString();
-                simulationsTab.setStatus(statusText == null || statusText.isEmpty() || statusText.equals("All") ? null : statusText);
-                
+                simulationsTab.setStatus(
+                        statusText == null || statusText.isEmpty() || statusText.equals("All") ? null : statusText);
+
                 Date startDateValue = startDateItem.getValueAsDate();
                 simulationsTab.setStartDate(startDateValue == null ? null : startDateValue);
 
@@ -109,8 +113,7 @@ public class SearchStackSection extends SectionStackSection {
             }
         });
 
-        form.setFields(userItem, startDateItem, simulationItem,
-                endDateItem, statusItem);
+        form.setFields(userItem, startDateItem, simulationItem, endDateItem, statusItem);
     }
 
     private void loadData() {
@@ -120,7 +123,8 @@ public class SearchStackSection extends SectionStackSection {
             @Override
             public void onFailure(Throwable caught) {
                 WidgetUtil.resetIButton(searchButton, "Search", null);
-                Layout.getInstance().setWarningMessage("Unable to get users and applications lists:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to get users and applications lists:<br />" + caught.getMessage());
             }
 
             @Override
@@ -141,7 +145,7 @@ public class SearchStackSection extends SectionStackSection {
                 }
                 simulationItem.setValueMap(simulationMap);
                 simulationItem.setValue("All");
-                                
+
                 LinkedHashMap<String, String> statusMap = new LinkedHashMap<String, String>();
                 statusMap.put("All", "All");
                 statusMap.put(WorkflowStatus.Completed.name(), WorkflowStatus.Completed.name());

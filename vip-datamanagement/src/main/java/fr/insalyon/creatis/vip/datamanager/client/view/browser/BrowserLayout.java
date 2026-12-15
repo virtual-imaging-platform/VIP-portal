@@ -13,13 +13,9 @@ import com.smartgwt.client.widgets.grid.events.CellDoubleClickEvent;
 import com.smartgwt.client.widgets.grid.events.CellDoubleClickHandler;
 import com.smartgwt.client.widgets.layout.VLayout;
 import fr.insalyon.creatis.vip.core.client.view.ModalWindow;
-import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants;
 import fr.insalyon.creatis.vip.datamanager.client.view.common.BrowserUtil;
 import fr.insalyon.creatis.vip.datamanager.client.view.operation.OperationLayout;
-
-import java.util.Arrays;
-import java.util.List;
 
 /**
  *
@@ -94,8 +90,7 @@ public class BrowserLayout extends VLayout {
                 event.cancel();
                 if (event.getColNum() != 0) {
                     DataRecord data = (DataRecord) event.getRecord();
-                    new BrowserContextMenu(modal,
-                            toolStrip.getPath(), data).showContextMenu();
+                    new BrowserContextMenu(modal, toolStrip.getPath(), data).showContextMenu();
                 }
             }
         });
@@ -126,7 +121,7 @@ public class BrowserLayout extends VLayout {
     }
 
     public void uploadComplete(String result) {
-        
+
         if (dataUploadWindow != null) {
             dataUploadWindow.destroy();
             dataUploadWindow = null;
@@ -135,7 +130,8 @@ public class BrowserLayout extends VLayout {
 
         AsyncCallback<Void> callback = new AsyncCallback<Void>() {
             @Override
-            public void onFailure(Throwable caught) {} // cannot be called
+            public void onFailure(Throwable caught) {
+            } // cannot be called
 
             @Override
             public void onSuccess(Void v) {

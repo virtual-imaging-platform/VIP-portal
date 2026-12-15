@@ -95,7 +95,7 @@ public class SummaryTab extends AbstractCornerTab {
         vLayout.addMember(detailGrid);
 
         this.setPane(vLayout);
-        
+
         if (completed) {
             loadData();
         }
@@ -104,24 +104,34 @@ public class SummaryTab extends AbstractCornerTab {
     private void buildPlot() {
 
         PlotOptions plotOptions = PlotOptions.create();
-        plotOptions.setGlobalSeriesOptions(GlobalSeriesOptions.create()
-                .setBarsSeriesOptions(BarSeriesOptions.create()
-                .setShow(true).setLineWidth(1).setBarWidth(1)
-                .setAlignment(BarSeriesOptions.BarAlignment.CENTER))
-                .setMultipleBars(true));
+        plotOptions
+                .setGlobalSeriesOptions(GlobalSeriesOptions
+                        .create().setBarsSeriesOptions(BarSeriesOptions.create().setShow(true).setLineWidth(1)
+                                .setBarWidth(1).setAlignment(BarSeriesOptions.BarAlignment.CENTER))
+                        .setMultipleBars(true));
         plotOptions.setLegendOptions(LegendOptions.create().setShow(true));
         plotOptions.setMultipleBars(true);
         plotOptions.addXAxisOptions(com.googlecode.gflot.client.options.AxisOptions.create().setShow(false));
         plotOptions.addYAxisOptions(com.googlecode.gflot.client.options.AxisOptions.create().setLabel("Jobs"));
 
         PlotModel model = new PlotModel();
-        submittedSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.SUCCESSFULLY_SUBMITTED.getDescription() + "</font>", TaskStatus.SUCCESSFULLY_SUBMITTED.getColor()));
-        queuedSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.QUEUED.getDescription() + "</font>", TaskStatus.QUEUED.getColor()));
-        runningSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.RUNNING.getDescription() + "</font>", TaskStatus.RUNNING.getColor()));
-        completedSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.COMPLETED.getDescription() + "</font>", TaskStatus.COMPLETED.getColor()));
-        failedSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.ERROR.getDescription() + "</font>", TaskStatus.ERROR.getColor()));
-        cancelledSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.CANCELLED.getDescription() + "</font>", TaskStatus.CANCELLED.getColor()));
-        stalledSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.STALLED.getDescription() + "</font>", TaskStatus.STALLED.getColor()));
+        submittedSeries = model.addSeries(
+                Series.of("<font size=\"1\">" + TaskStatus.SUCCESSFULLY_SUBMITTED.getDescription() + "</font>",
+                        TaskStatus.SUCCESSFULLY_SUBMITTED.getColor()));
+        queuedSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.QUEUED.getDescription() + "</font>",
+                TaskStatus.QUEUED.getColor()));
+        runningSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.RUNNING.getDescription() + "</font>",
+                TaskStatus.RUNNING.getColor()));
+        completedSeries = model
+                .addSeries(Series.of("<font size=\"1\">" + TaskStatus.COMPLETED.getDescription() + "</font>",
+                        TaskStatus.COMPLETED.getColor()));
+        failedSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.ERROR.getDescription() + "</font>",
+                TaskStatus.ERROR.getColor()));
+        cancelledSeries = model
+                .addSeries(Series.of("<font size=\"1\">" + TaskStatus.CANCELLED.getDescription() + "</font>",
+                        TaskStatus.CANCELLED.getColor()));
+        stalledSeries = model.addSeries(Series.of("<font size=\"1\">" + TaskStatus.STALLED.getDescription() + "</font>",
+                TaskStatus.STALLED.getColor()));
 
         plot = new SimplePlot(model, plotOptions);
         plot.setWidth(550);
@@ -225,48 +235,47 @@ public class SummaryTab extends AbstractCornerTab {
 
                 List<JobRecord> dataList = new ArrayList<JobRecord>();
                 for (Task task : result) {
-                    dataList.add(new JobRecord(task.getId(), task.getStatus().name(),
-                            task.getCommand(), task.getFileName(), task.getExitCode(),
-                            task.getSiteName(), task.getNodeName(), task.getParameters(),
-                            task.getMinorStatus()));
+                    dataList.add(new JobRecord(task.getId(), task.getStatus().name(), task.getCommand(),
+                            task.getFileName(), task.getExitCode(), task.getSiteName(), task.getNodeName(),
+                            task.getParameters(), task.getMinorStatus()));
 
                     switch (task.getStatus()) {
-                        case SUCCESSFULLY_SUBMITTED:
+                        case SUCCESSFULLY_SUBMITTED :
                             submitted++;
                             break;
-                        case QUEUED:
+                        case QUEUED :
                             queued++;
                             break;
-                        case RUNNING:
-                        case KILL:
-                        case KILL_REPLICA:
-                        case REPLICATE:
-                        case REPLICATING:
-                        case REPLICATED:
-                        case RESCHEDULE:
+                        case RUNNING :
+                        case KILL :
+                        case KILL_REPLICA :
+                        case REPLICATE :
+                        case REPLICATING :
+                        case REPLICATED :
+                        case RESCHEDULE :
                             running++;
                             break;
-                        case COMPLETED:
+                        case COMPLETED :
                             completed++;
                             break;
-                        case ERROR:
-                        case UNHOLD_ERROR:
-                        case ERROR_HELD:
-                        case ERROR_FINISHING:
-                        case ERROR_RESUBMITTING:
+                        case ERROR :
+                        case UNHOLD_ERROR :
+                        case ERROR_HELD :
+                        case ERROR_FINISHING :
+                        case ERROR_RESUBMITTING :
                             failed++;
                             break;
-                        case CANCELLED:
-                        case CANCELLED_REPLICA:
-                        case DELETED:
-                        case DELETED_REPLICA:
+                        case CANCELLED :
+                        case CANCELLED_REPLICA :
+                        case DELETED :
+                        case DELETED_REPLICA :
                             cancelled++;
                             break;
-                        case STALLED:
-                        case UNHOLD_STALLED:
-                        case STALLED_HELD:
-                        case STALLED_FINISHING:
-                        case STALLED_RESUBMITTING:
+                        case STALLED :
+                        case UNHOLD_STALLED :
+                        case STALLED_HELD :
+                        case STALLED_FINISHING :
+                        case STALLED_RESUBMITTING :
                             stalled++;
                             break;
                     }
@@ -275,13 +284,13 @@ public class SummaryTab extends AbstractCornerTab {
                 detailModal.hide();
 
                 summaryGrid.setData(new SummaryRecord[]{
-                    new SummaryRecord(TaskStatus.SUCCESSFULLY_SUBMITTED.getDescription(), submitted),
-                    new SummaryRecord(TaskStatus.QUEUED.getDescription(), queued),
-                    new SummaryRecord(TaskStatus.RUNNING.getDescription(), running),
-                    new SummaryRecord(TaskStatus.COMPLETED.getDescription(), completed),
-                    new SummaryRecord(TaskStatus.ERROR.getDescription(), failed),
-                    new SummaryRecord(TaskStatus.CANCELLED.getDescription(), cancelled),
-                    new SummaryRecord(TaskStatus.STALLED.getDescription(), stalled),});
+                        new SummaryRecord(TaskStatus.SUCCESSFULLY_SUBMITTED.getDescription(), submitted),
+                        new SummaryRecord(TaskStatus.QUEUED.getDescription(), queued),
+                        new SummaryRecord(TaskStatus.RUNNING.getDescription(), running),
+                        new SummaryRecord(TaskStatus.COMPLETED.getDescription(), completed),
+                        new SummaryRecord(TaskStatus.ERROR.getDescription(), failed),
+                        new SummaryRecord(TaskStatus.CANCELLED.getDescription(), cancelled),
+                        new SummaryRecord(TaskStatus.STALLED.getDescription(), stalled),});
 
                 if (queuedSeries.getData().isEmpty()) {
                     submittedSeries.add(DataPoint.of(1, submitted));

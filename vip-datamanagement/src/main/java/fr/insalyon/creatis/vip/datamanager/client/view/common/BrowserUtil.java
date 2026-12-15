@@ -1,14 +1,10 @@
 package fr.insalyon.creatis.vip.datamanager.client.view.common;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.ListGridFieldType;
 import com.smartgwt.client.types.SortDirection;
 import com.smartgwt.client.widgets.grid.ListGrid;
 import com.smartgwt.client.widgets.grid.ListGridField;
-
 import fr.insalyon.creatis.vip.core.client.CoreModule;
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationService;
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationServiceAsync;
@@ -21,6 +17,8 @@ import fr.insalyon.creatis.vip.datamanager.client.rpc.DataManagerService;
 import fr.insalyon.creatis.vip.datamanager.client.rpc.DataManagerServiceAsync;
 import fr.insalyon.creatis.vip.datamanager.client.view.browser.DataRecord;
 import fr.insalyon.creatis.vip.datamanager.models.Data;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -59,14 +57,19 @@ public class BrowserUtil {
     /**
      * Loads the data from a path to the grid and updates the tool strip.
      *
-     * @param modal Modal window object
-     * @param grid List grid
-     * @param toolStrip Browser tool strip
-     * @param path Grid path
-     * @param refresh Not to use cached data
+     * @param modal
+     *            Modal window object
+     * @param grid
+     *            List grid
+     * @param toolStrip
+     *            Browser tool strip
+     * @param path
+     *            Grid path
+     * @param refresh
+     *            Not to use cached data
      */
-    public static void loadData(final ModalWindow modal, final ListGrid grid,
-            final BasicBrowserToolStrip toolStrip, final String path, boolean refresh) {
+    public static void loadData(final ModalWindow modal, final ListGrid grid, final BasicBrowserToolStrip toolStrip,
+            final String path, boolean refresh) {
 
         if (!path.equals(DataManagerConstants.ROOT)) {
 
@@ -90,13 +93,8 @@ public class BrowserUtil {
                             }
                             replicas += replica;
                         }
-                        dataList.add(new DataRecord(
-                                data.getType(),
-                                data.getName(),
-                                (long) data.getLength(),
-                                data.getModificationDate(),
-                                replicas,
-                                data.getPermissions()));
+                        dataList.add(new DataRecord(data.getType(), data.getName(), (long) data.getLength(),
+                                data.getModificationDate(), replicas, data.getPermissions()));
                     }
                     toolStrip.setPath(path);
                     grid.setData(dataList.toArray(new DataRecord[]{}));
@@ -126,8 +124,8 @@ public class BrowserUtil {
                     records.add(new DataRecord(Data.Type.folder, DataManagerConstants.TRASH_HOME));
 
                     for (Group group : result) {
-                        records.add(new DataRecord(Data.Type.folder, group.getName()
-                                + DataManagerConstants.GROUP_APPEND));
+                        records.add(
+                                new DataRecord(Data.Type.folder, group.getName() + DataManagerConstants.GROUP_APPEND));
                     }
 
                     if (CoreModule.user.isSystemAdministrator()) {

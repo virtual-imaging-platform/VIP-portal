@@ -35,7 +35,7 @@ public class GroupLayout extends AbstractFormLayout {
         messageLabel = WidgetUtil.getLabel("", 15);
         messageLabel.setBackgroundColor("#F79191");
         this.addMember(messageLabel);
-        
+
         vLayout = new VLayout(5);
         vLayout.setWidth100();
         vLayout.setHeight100();
@@ -51,9 +51,9 @@ public class GroupLayout extends AbstractFormLayout {
     private void loadData() {
 
         final ArrayList<String> groups = new ArrayList<String>();
-        
+
         final ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
-        
+
         final AsyncCallback<List<Group>> cbPublicGroups = new AsyncCallback<List<Group>>() {
 
             @Override
@@ -64,9 +64,8 @@ public class GroupLayout extends AbstractFormLayout {
             @Override
             public void onSuccess(List<Group> result) {
                 for (Group group : result) {
-                    if( ! groups.contains(group.getName()) && ! group.isAuto())
-                        vLayout.addMember(new GroupBoxLayout(group.getName(),
-                                group.isPublicGroup(), GROUP_ROLE.None));
+                    if (!groups.contains(group.getName()) && !group.isAuto())
+                        vLayout.addMember(new GroupBoxLayout(group.getName(), group.isPublicGroup(), GROUP_ROLE.None));
                 }
             }
         };
@@ -79,16 +78,18 @@ public class GroupLayout extends AbstractFormLayout {
 
             @Override
             public void onSuccess(Map<Group, GROUP_ROLE> result) {
-                
+
                 for (Group group : result.keySet()) {
-                    if ( ! group.isAuto()) {
-                        vLayout.addMember(new GroupBoxLayout(group.getName(),
-                        group.isPublicGroup(), result.get(group)));
+                    if (!group.isAuto()) {
+                        vLayout.addMember(
+                                new GroupBoxLayout(group.getName(), group.isPublicGroup(), result.get(group)));
                         groups.add(group.getName());
                     }
-                } if (result.isEmpty()) {
+                }
+                if (result.isEmpty()) {
                     messageLabel.setVisible(true);
-                    messageLabel.setContents("You are not a member of any group. The following public groups will grant you access to applications. Please choose a group to be able to access the home tab directly at your next login.");
+                    messageLabel.setContents(
+                            "You are not a member of any group. The following public groups will grant you access to applications. Please choose a group to be able to access the home tab directly at your next login.");
                 } else {
                     messageLabel.setVisible(false);
                 }

@@ -44,7 +44,7 @@ public class GroupsLayout extends VLayout {
         this.setWidth100();
         this.setHeight100();
         this.setOverflow(Overflow.AUTO);
-        
+
         configureGrid();
         this.addMember(new GroupsToolStrip());
         this.addMember(grid);
@@ -67,26 +67,26 @@ public class GroupsLayout extends VLayout {
                     rollOverCanvas.setWidth(50);
                     rollOverCanvas.setHeight(22);
 
-                    rollOverCanvas.addMember(FieldUtil.getImgButton(
-                            CoreConstants.ICON_EDIT, "Edit", new ClickHandler() {
+                    rollOverCanvas
+                            .addMember(FieldUtil.getImgButton(CoreConstants.ICON_EDIT, "Edit", new ClickHandler() {
 
-                        @Override
-                        public void onClick(ClickEvent event) {
-                            edit(rollOverRecord.getAttribute("name"),
-                                    rollOverRecord.getAttributeAsBoolean("isPublic"),
-                                    rollOverRecord.getAttributeAsString("type"),
-                                    rollOverRecord.getAttributeAsBoolean("auto"));
-                        }
-                    }));
+                                @Override
+                                public void onClick(ClickEvent event) {
+                                    edit(rollOverRecord.getAttribute("name"),
+                                            rollOverRecord.getAttributeAsBoolean("isPublic"),
+                                            rollOverRecord.getAttributeAsString("type"),
+                                            rollOverRecord.getAttributeAsBoolean("auto"));
+                                }
+                            }));
 
-                    rollOverCanvas.addMember(FieldUtil.getImgButton(
-                            CoreConstants.ICON_DELETE, "Delete", new ClickHandler() {
+                    rollOverCanvas
+                            .addMember(FieldUtil.getImgButton(CoreConstants.ICON_DELETE, "Delete", new ClickHandler() {
 
-                        @Override
-                        public void onClick(ClickEvent event) {
-                            remove(rollOverRecord.getAttribute("name"));
-                        }
-                    }));
+                                @Override
+                                public void onClick(ClickEvent event) {
+                                    remove(rollOverRecord.getAttribute("name"));
+                                }
+                            }));
                 }
                 return rollOverCanvas;
             }
@@ -107,7 +107,7 @@ public class GroupsLayout extends VLayout {
 
         ListGridField autoField = new ListGridField("auto", "Auto");
         autoField.setType(ListGridFieldType.BOOLEAN);
-        
+
         grid.setFields(isPublicField, typeField, autoField, new ListGridField("name", "Group Name"));
         grid.setSortField("name");
         grid.setSortDirection(SortDirection.ASCENDING);
@@ -115,8 +115,7 @@ public class GroupsLayout extends VLayout {
 
             @Override
             public void onCellDoubleClick(CellDoubleClickEvent event) {
-                edit(event.getRecord().getAttribute("name"),
-                        event.getRecord().getAttributeAsBoolean("isPublic"),
+                edit(event.getRecord().getAttribute("name"), event.getRecord().getAttributeAsBoolean("isPublic"),
                         event.getRecord().getAttributeAsString("type"),
                         event.getRecord().getAttributeAsBoolean("auto"));
             }
@@ -173,7 +172,7 @@ public class GroupsLayout extends VLayout {
 
     private void edit(String name, boolean isPublic, String type, boolean auto) {
 
-        ((ManageGroupsTab) Layout.getInstance().getTab(
-                CoreConstants.TAB_MANAGE_GROUPS)).setGroup(name, isPublic, type, auto);
+        ((ManageGroupsTab) Layout.getInstance().getTab(CoreConstants.TAB_MANAGE_GROUPS)).setGroup(name, isPublic, type,
+                auto);
     }
 }

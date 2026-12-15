@@ -9,7 +9,8 @@ public class StorageOperationResponse {
     private String operationId;
     private String status;
 
-    public StorageOperationResponse() {}
+    public StorageOperationResponse() {
+    }
 
     public StorageOperationResponse(String operationId, String status) {
         this.operationId = operationId;

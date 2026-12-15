@@ -109,16 +109,12 @@ public class TimelineLayout extends VLayout {
                             }
                         }
                         if (!exists) {
-                            if(simulation.getStatus()!= WorkflowStatus.Cleaned ||  CoreModule.user.isSystemAdministrator()) {
-                                simulationsLayout.addMember(TimelineParser.getInstance().parse(
-                                        simulation.getID(),
-                                        simulation.getWorkflowName(),
-                                        simulation.getApplicationName(),
-                                        simulation.getApplicationVersion(),
-                                        "",
-                                        simulation.getUserFullName(),
-                                        simulation.getStatus(),
-                                        simulation.getStartDate()), position);
+                            if (simulation.getStatus() != WorkflowStatus.Cleaned
+                                    || CoreModule.user.isSystemAdministrator()) {
+                                simulationsLayout.addMember(TimelineParser.getInstance().parse(simulation.getID(),
+                                        simulation.getWorkflowName(), simulation.getApplicationName(),
+                                        simulation.getApplicationVersion(), "", simulation.getUserFullName(),
+                                        simulation.getStatus(), simulation.getStartDate()), position);
                             }
                         }
                     }
@@ -142,19 +138,15 @@ public class TimelineLayout extends VLayout {
             public void onSuccess(List<Workflow> result) {
 
                 setLoading(false);
-                if (!result.isEmpty()) {    
+                if (!result.isEmpty()) {
                     simulationsLayout.removeChild(loadMoreLabel);
                     for (Workflow simulation : result) {
-                        if(simulation.getStatus()!= WorkflowStatus.Cleaned ||  CoreModule.user.isSystemAdministrator()) {
-                            simulationsLayout.addMember(TimelineParser.getInstance().parse(
-                                    simulation.getID(),
-                                    simulation.getWorkflowName(),
-                                    simulation.getApplicationName(),
-                                    simulation.getApplicationVersion(),
-                                    "",
-                                    simulation.getUserFullName(),
-                                    simulation.getStatus(),
-                                    simulation.getStartDate()));
+                        if (simulation.getStatus() != WorkflowStatus.Cleaned
+                                || CoreModule.user.isSystemAdministrator()) {
+                            simulationsLayout.addMember(TimelineParser.getInstance().parse(simulation.getID(),
+                                    simulation.getWorkflowName(), simulation.getApplicationName(),
+                                    simulation.getApplicationVersion(), "", simulation.getUserFullName(),
+                                    simulation.getStatus(), simulation.getStartDate()));
                         }
                     }
                     simulationsLayout.addMember(loadMoreLabel);
@@ -163,7 +155,8 @@ public class TimelineLayout extends VLayout {
                 }
             }
         };
-        Date lastDate = ((SimulationBoxLayout) simulationsLayout.getChildren()[simulationsLayout.getChildren().length - 2]).getLaunchedDate();
+        Date lastDate = ((SimulationBoxLayout) simulationsLayout.getChildren()[simulationsLayout.getChildren().length
+                - 2]).getLaunchedDate();
         WorkflowServiceImpl.Util.getInstance().getSimulations(lastDate, callback);
         setLoading(true);
     }
@@ -180,11 +173,11 @@ public class TimelineLayout extends VLayout {
             loadMoreLabel.setDisabled(false);
         }
     }
-   
+
     public void update() {
         loadData();
     }
-    
+
     public void terminate() {
         timer.cancel();
         destroy();

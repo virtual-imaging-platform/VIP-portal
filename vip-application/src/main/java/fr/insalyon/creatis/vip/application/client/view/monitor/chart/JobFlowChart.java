@@ -122,8 +122,7 @@ public class JobFlowChart extends AbstractChart {
             sequentialTime += input + execution + output;
             waitingTime += queued;
 
-            int count = creation + queued + input + execution + output
-                    + checkpointInit + checkpointUpload;
+            int count = creation + queued + input + execution + output + checkpointInit + checkpointUpload;
             if (count > max) {
                 max = count;
             }
@@ -137,12 +136,10 @@ public class JobFlowChart extends AbstractChart {
         chartLayout.addMember(plot);
         chartLayout.addMember(getRowDataImg());
 
-        grid.setData(new PropertyRecord[]{
-            new PropertyRecord("Makespan (s)", max + ""),
-            new PropertyRecord("Cumulated CPU time (s)", cpuTime + ""),
-            new PropertyRecord("Speed-up", (cpuTime / (float) max) + ""),
-            new PropertyRecord("Efficiency", (cpuTime / (float) sequentialTime) + ""),
-            new PropertyRecord("Mean Waiting Time (s)", (waitingTime / (float) data.size()) + "")
-        });
+        grid.setData(new PropertyRecord[]{new PropertyRecord("Makespan (s)", max + ""),
+                new PropertyRecord("Cumulated CPU time (s)", cpuTime + ""),
+                new PropertyRecord("Speed-up", (cpuTime / (float) max) + ""),
+                new PropertyRecord("Efficiency", (cpuTime / (float) sequentialTime) + ""),
+                new PropertyRecord("Mean Waiting Time (s)", (waitingTime / (float) data.size()) + "")});
     }
 }

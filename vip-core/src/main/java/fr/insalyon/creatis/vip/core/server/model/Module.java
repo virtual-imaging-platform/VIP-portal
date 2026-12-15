@@ -4,11 +4,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum Module {
-    PROCESSING("Processing"),
-    DATA("Data"),
-    ADVANCED_DATA("AdvancedData"),
-    MANAGEMENT("Management"),
-    COMMERCIAL("Commercial");
+    PROCESSING("Processing"), DATA("Data"), ADVANCED_DATA("AdvancedData"), MANAGEMENT("Management"), COMMERCIAL(
+            "Commercial");
 
     private String label;
 

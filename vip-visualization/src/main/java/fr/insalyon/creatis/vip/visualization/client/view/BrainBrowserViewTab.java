@@ -26,7 +26,7 @@ public class BrainBrowserViewTab extends AbstractViewTab {
         return fileName.endsWith(".obj") || fileName.endsWith(".asc");
     }
 
-    public static String fileTypeName(){
+    public static String fileTypeName() {
         return "surface";
     }
 

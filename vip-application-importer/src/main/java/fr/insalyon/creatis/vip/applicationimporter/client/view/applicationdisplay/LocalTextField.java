@@ -54,8 +54,8 @@ public class LocalTextField extends VLayout {
     public final void setValue(String value) {
         fieldItem.setValue(value);
     }
-    
-    public String getValue(){
+
+    public String getValue() {
         return fieldItem.getValueAsString();
     }
 }

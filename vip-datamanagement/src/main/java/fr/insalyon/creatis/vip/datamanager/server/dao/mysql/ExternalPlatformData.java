@@ -3,19 +3,18 @@ package fr.insalyon.creatis.vip.datamanager.server.dao.mysql;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.datamanager.models.ExternalPlatform;
 import fr.insalyon.creatis.vip.datamanager.server.dao.ExternalPlatformsDAO;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.sql.DataSource;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 @Repository
 @Transactional
@@ -30,18 +29,15 @@ public class ExternalPlatformData extends JdbcDaoSupport implements ExternalPlat
 
     @Override
     public ExternalPlatform getById(String identifier) throws DAOException {
-        try (PreparedStatement ps = getConnection().prepareStatement(
-                    "SELECT * FROM VIPExternalPlatforms " +
-                    "WHERE identifier=?")) {
+        try (PreparedStatement ps = getConnection()
+                .prepareStatement("SELECT * FROM VIPExternalPlatforms " + "WHERE identifier=?")) {
             ps.setString(1, identifier);
             ResultSet rs = ps.executeQuery();
-
 
             if (rs.next()) {
                 ExternalPlatform externalPlatform = new ExternalPlatform();
                 externalPlatform.setIdentifier(rs.getString("identifier"));
-                externalPlatform.setType(
-                        getExternalPlatformTypeFromBDDString(rs.getString("type")));
+                externalPlatform.setType(getExternalPlatformTypeFromBDDString(rs.getString("type")));
                 externalPlatform.setUrl(rs.getString("url"));
                 externalPlatform.setDescription(rs.getString("description"));
                 externalPlatform.setUploadUrl(rs.getString("upload_url"));
@@ -61,8 +57,7 @@ public class ExternalPlatformData extends JdbcDaoSupport implements ExternalPlat
 
     @Override
     public List<ExternalPlatform> getAll() throws DAOException {
-        try (PreparedStatement ps = getConnection().prepareStatement(
-                    "SELECT * FROM VIPExternalPlatforms ")) {
+        try (PreparedStatement ps = getConnection().prepareStatement("SELECT * FROM VIPExternalPlatforms ")) {
 
             ResultSet rs = ps.executeQuery();
             List<ExternalPlatform> externalPlatformsList = new ArrayList<>();
@@ -70,8 +65,7 @@ public class ExternalPlatformData extends JdbcDaoSupport implements ExternalPlat
             while (rs.next()) {
                 ExternalPlatform externalPlatform = new ExternalPlatform();
                 externalPlatform.setIdentifier(rs.getString("identifier"));
-                externalPlatform.setType(
-                        getExternalPlatformTypeFromBDDString(rs.getString("type")));
+                externalPlatform.setType(getExternalPlatformTypeFromBDDString(rs.getString("type")));
                 externalPlatform.setUrl(rs.getString("url"));
                 externalPlatform.setDescription(rs.getString("description"));
                 externalPlatform.setUploadUrl(rs.getString("upload_url"));

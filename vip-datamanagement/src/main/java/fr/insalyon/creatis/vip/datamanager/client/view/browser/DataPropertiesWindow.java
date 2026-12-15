@@ -21,14 +21,14 @@ public class DataPropertiesWindow extends AbstractPropertyWindow {
         data.add(new PropertyRecord("Folder", baseDir));
         data.add(new PropertyRecord("Name", record.getName()));
         data.add(new PropertyRecord("Type", record.getType().name()));
-        
+
         if (record.getType() == Data.Type.file) {
             data.add(new PropertyRecord("Size", record.getLength()));
             data.add(new PropertyRecord("Modification Date", record.getModificationDate()));
         }
-        
+
         data.add(new PropertyRecord("Permissions", record.getPermissions()));
-        
+
         if (record.getType() == Data.Type.file) {
             data.add(new PropertyRecord("Replicas", record.getReplicas()));
         }

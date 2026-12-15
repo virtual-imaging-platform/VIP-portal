@@ -1,13 +1,11 @@
 package fr.insalyon.creatis.vip.applicationimporter.client.view.applicationdisplay;
 
-import java.util.Set;
-
 import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.SectionStackSection;
 import com.smartgwt.client.widgets.layout.VLayout;
-
 import fr.insalyon.creatis.vip.application.models.boutiquesTools.BoutiquesOutputFile;
 import fr.insalyon.creatis.vip.applicationimporter.client.view.Constants;
+import java.util.Set;
 
 public class OutputLayout extends InputOutputLayout {
 
@@ -42,7 +40,8 @@ public class OutputLayout extends InputOutputLayout {
                 commandLayout.addMember(new LocalTextField("Value key", false, false, bof.getValueKey()));
             }
             if (bof.getCommandLineFlag() != null && !bof.getCommandLineFlag().equals("")) {
-                commandLayout.addMember(new LocalTextField("Command-line Flag", false, false, bof.getCommandLineFlag()));
+                commandLayout
+                        .addMember(new LocalTextField("Command-line Flag", false, false, bof.getCommandLineFlag()));
             }
             commandLayout.setMembersMargin(membersMargin);
 

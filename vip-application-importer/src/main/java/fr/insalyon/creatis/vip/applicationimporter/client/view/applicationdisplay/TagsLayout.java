@@ -1,5 +1,7 @@
 package fr.insalyon.creatis.vip.applicationimporter.client.view.applicationdisplay;
 
+import com.google.gwt.user.client.rpc.AsyncCallback;
+import com.smartgwt.client.data.Record;
 import com.smartgwt.client.types.DragDataAction;
 import com.smartgwt.client.types.ListGridFieldType;
 import com.smartgwt.client.types.Overflow;
@@ -14,13 +16,6 @@ import com.smartgwt.client.widgets.grid.events.RemoveRecordClickHandler;
 import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.LayoutSpacer;
 import com.smartgwt.client.widgets.layout.VLayout;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import com.google.gwt.user.client.rpc.AsyncCallback;
-import com.smartgwt.client.data.Record;
-
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationService;
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationServiceAsync;
 import fr.insalyon.creatis.vip.application.models.Tag;
@@ -29,6 +24,8 @@ import fr.insalyon.creatis.vip.applicationimporter.client.view.Constants;
 import fr.insalyon.creatis.vip.core.client.view.common.AbstractFormLayout;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
+import java.util.ArrayList;
+import java.util.List;
 
 public class TagsLayout extends AbstractFormLayout {
 
@@ -40,7 +37,7 @@ public class TagsLayout extends AbstractFormLayout {
 
     private DynamicForm entryFormBlock;
     private ComboBoxItem entryForm;
-    
+
     public TagsLayout(String width, String height) {
         super(width, height);
 
@@ -62,7 +59,8 @@ public class TagsLayout extends AbstractFormLayout {
 
     public void setBoutiquesTags(List<Tag> boutiquesTags) {
         for (Tag tag : boutiquesTags) {
-            selectedTags.addData(createTagRecord(tag.getKey(), tag.getValue(), tag.getType(), tag.isVisible(), tag.isBoutiques()));
+            selectedTags.addData(
+                    createTagRecord(tag.getKey(), tag.getValue(), tag.getType(), tag.isVisible(), tag.isBoutiques()));
         }
     }
 
@@ -82,7 +80,8 @@ public class TagsLayout extends AbstractFormLayout {
     }
 
     private void setDescription() {
-        getMember(0).setPrompt("Please each tags must be an unique string clear for users. For boutiques suggestions you might transform them, for example fsl:true should become fsl as a unique tag.");
+        getMember(0).setPrompt(
+                "Please each tags must be an unique string clear for users. For boutiques suggestions you might transform them, for example fsl:true should become fsl as a unique tag.");
     }
 
     private VLayout addTitleToList(String name, ListGrid list) {
@@ -114,19 +113,18 @@ public class TagsLayout extends AbstractFormLayout {
         list.setCanDragRecordsOut(true);
         list.setCanAcceptDroppedRecords(true);
         list.setCanReorderRecords(true);
-        list.setFields(
-            new ListGridField("key", "Key").setCanEdit(true),
-            new ListGridField("value", "Value").setCanEdit(true),
-            new ListGridField("visible", "Visible").setType(ListGridFieldType.BOOLEAN).setCanEdit(true),
-            new ListGridField("boutiques", "Boutiques").setType(ListGridFieldType.BOOLEAN).setCanEdit(true)
-        );
+        list.setFields(new ListGridField("key", "Key").setCanEdit(true),
+                new ListGridField("value", "Value").setCanEdit(true),
+                new ListGridField("visible", "Visible").setType(ListGridFieldType.BOOLEAN).setCanEdit(true),
+                new ListGridField("boutiques", "Boutiques").setType(ListGridFieldType.BOOLEAN).setCanEdit(true));
         list.setCanEdit(true);
 
         return list;
     }
 
     private void addSelectedTag(Tag tag) {
-        selectedTags.addData(createTagRecord(tag.getKey(), tag.getValue(), tag.getType(), tag.isVisible(), tag.isBoutiques()));
+        selectedTags.addData(
+                createTagRecord(tag.getKey(), tag.getValue(), tag.getType(), tag.isVisible(), tag.isBoutiques()));
     }
 
     private List<Tag> getTags(ListGrid list, String application, String version) {
@@ -148,8 +146,8 @@ public class TagsLayout extends AbstractFormLayout {
         entryForm.addKeyPressHandler(event -> {
             if ("Enter".equals(event.getKeyName())) {
                 String inputValue = entryForm.getEnteredValue();
-                
-                if (inputValue != null && ! inputValue.trim().isEmpty()) {
+
+                if (inputValue != null && !inputValue.trim().isEmpty()) {
                     addSelectedTag(new Tag(inputValue, "default", Tag.ValueType.STRING, null, null, true, false));
                 }
                 entryForm.clearValue();
@@ -170,12 +168,10 @@ public class TagsLayout extends AbstractFormLayout {
 
             @Override
             public void onSuccess(List<Tag> result) {
-                Record[] data = result.stream()
-                    .map((t) -> {
-                        return createTagRecord(t.getKey(), t.getValue(), t.getType(), false, t.isBoutiques());
-                    })
-                    .toArray(Record[]::new);
-            
+                Record[] data = result.stream().map((t) -> {
+                    return createTagRecord(t.getKey(), t.getValue(), t.getType(), false, t.isBoutiques());
+                }).toArray(Record[]::new);
+
                 existingsTags.setData(data);
             }
         };
@@ -194,13 +190,8 @@ public class TagsLayout extends AbstractFormLayout {
     }
 
     private Tag createTagFromRecord(Record record, String appName, String appVersion) {
-        return new Tag(
-            record.getAttribute("key"),
-            record.getAttribute("value"),
-            Tag.ValueType.valueOf(record.getAttribute("type")),
-            appName,
-            appVersion,
-            record.getAttributeAsBoolean("visible"),
-            record.getAttributeAsBoolean("boutiques"));
+        return new Tag(record.getAttribute("key"), record.getAttribute("value"),
+                Tag.ValueType.valueOf(record.getAttribute("type")), appName, appVersion,
+                record.getAttributeAsBoolean("visible"), record.getAttributeAsBoolean("boutiques"));
     }
 }

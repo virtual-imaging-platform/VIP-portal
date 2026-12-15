@@ -1,9 +1,5 @@
 package fr.insalyon.creatis.vip.application.server.controller;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
-
 import fr.insalyon.creatis.vip.application.models.Task;
 import fr.insalyon.creatis.vip.application.models.Workflow;
 import fr.insalyon.creatis.vip.application.server.business.WorkflowLogBusiness;
@@ -11,6 +7,10 @@ import fr.insalyon.creatis.vip.application.server.business.WorkflowLogBusiness.J
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,11 +47,9 @@ public class WorkflowLogController {
         return workflowLogBusiness.listJobs(wid);
     }
 
-    @GetMapping(value = "{wid}/jobs/{invocationId}/logs/{type}", produces = CoreConstants.TEXT_PLAIN_UTF8)
-    public String readJobLog(
-            @PathVariable String wid,
-            @PathVariable Integer invocationId,
-            @PathVariable String type) throws VipException {
+    @GetMapping(value = "{wid}/jobs/{invocationId}/logs/{type}", produces = MediaType.TEXT_PLAIN_VALUE)
+    public String readJobLog(@PathVariable String wid, @PathVariable Integer invocationId, @PathVariable String type)
+            throws VipException {
         if (invocationId == null || invocationId <= 0) {
             throw new VipException(DefaultError.BAD_PARAMETERS, "Invalid invocationId");
         }
@@ -73,9 +71,7 @@ public class WorkflowLogController {
         try {
             return JobLogType.valueOf(type.toUpperCase().replace('-', '_'));
         } catch (IllegalArgumentException e) {
-            String valid = Arrays.stream(JobLogType.values())
-                    .map(JobLogType::name)
-                    .collect(Collectors.joining(", "));
+            String valid = Arrays.stream(JobLogType.values()).map(JobLogType::name).collect(Collectors.joining(", "));
             throw new VipException(DefaultError.BAD_PARAMETERS,
                     "Invalid log type '" + type + "'. Valid types: " + valid);
         }

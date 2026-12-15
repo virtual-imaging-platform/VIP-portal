@@ -15,7 +15,7 @@ import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 public class PublicExecutionsToolStrip extends ToolStrip {
 
     public PublicExecutionsToolStrip() {
-        
+
         this.setWidth100();
 
         ToolStripButton refreshButton = new ToolStripButton("Refresh");
@@ -24,8 +24,7 @@ public class PublicExecutionsToolStrip extends ToolStrip {
 
             @Override
             public void onClick(ClickEvent event) {
-                ReproVipTab reproVipTab = (ReproVipTab) Layout.getInstance().
-                        getTab(ApplicationConstants.TAB_REPROVIP);
+                ReproVipTab reproVipTab = (ReproVipTab) Layout.getInstance().getTab(ApplicationConstants.TAB_REPROVIP);
                 reproVipTab.loadPublicExecutions();
             }
         });

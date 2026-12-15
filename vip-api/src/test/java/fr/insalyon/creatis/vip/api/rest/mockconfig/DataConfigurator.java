@@ -1,13 +1,11 @@
 package fr.insalyon.creatis.vip.api.rest.mockconfig;
 
-import fr.insalyon.creatis.grida.client.GRIDAClient;
 import fr.insalyon.creatis.vip.api.data.UserTestUtils;
 import fr.insalyon.creatis.vip.api.rest.config.BaseRestApiSpringIT;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.datamanager.integrationtest.StorageTestConfigurer;
 
 public class DataConfigurator {
-
 
     public static void configureFS(StorageTestConfigurer storageTestConfigurer) throws Exception {
         // For user2
@@ -17,98 +15,39 @@ public class DataConfigurator {
         // /vip/Home/folderTest1/fileTest4.pdf
         // /vip/Home/folderTest1/fileTest5.zip
         storageTestConfigurer.configureFolderForUser(UserTestUtils.baseUser2, "", "fileTest2.json", "folderTest1");
-        storageTestConfigurer.configureFolderForUser(UserTestUtils.baseUser2, "folderTest1", "fileTest3", "fileTest4.pdf", "fileTest5.zip");
+        storageTestConfigurer.configureFolderForUser(UserTestUtils.baseUser2, "folderTest1", "fileTest3",
+                "fileTest4.pdf", "fileTest5.zip");
     }
 
     public static void oldConfigureFS(BaseRestApiSpringIT testSuite) throws VipException {
         /*
-        // exists
-        // getModifDate
-        // listDir
-        LFCBusiness mockLFCBusinnes = testSuite.getLfcBusiness();
-        // /vip
-        Mockito.when(mockLFCBusinnes.listDir(
-                         eq(baseUser1), eq(ROOT), eq(true)))
-            .thenReturn(Arrays.asList(user1Dir));
-        Mockito.when(mockLFCBusinnes.listDir(
-                         eq(baseUser2), eq(ROOT), eq(true)))
-            .thenReturn(Arrays.asList(user2Dir));
-        // /vip/Home
-        Mockito.when(mockLFCBusinnes.exists(
-                         eq(baseUser1), eq("/vip/Home")))
-            .thenReturn(true);
-        Mockito.when(mockLFCBusinnes.exists(
-                         eq(baseUser2), eq("/vip/Home")))
-            .thenReturn(true);
-        Mockito.when(mockLFCBusinnes.listDir(
-                         eq(baseUser1), eq("/vip/Home"), eq(true)))
-            .thenReturn(Arrays.asList(testFile1));
-        Mockito.when(mockLFCBusinnes.listDir(
-                         eq(baseUser2), eq("/vip/Home"), eq(true)))
-            .thenReturn(Arrays.asList(testFile2, testDir1));
-        // (user1) /vip/Home/testFile1
-        Mockito.when(
-            mockLFCBusinnes.exists(
-                eq(baseUser1), eq("/vip/Home/testFile1.xml")))
-            .thenReturn(true);
-        Mockito.when(
-            mockLFCBusinnes.listDir(
-                eq(baseUser1), eq("/vip/Home/testFile1.xml"), eq(true)))
-            .thenReturn(Arrays.asList(testFile1));
-        // (user2) /vip/Home/testFile2
-        Mockito.when(
-            mockLFCBusinnes.exists(
-                eq(baseUser2), eq("/vip/Home/testFile2.json")))
-            .thenReturn(true);
-        Mockito.when(
-            mockLFCBusinnes.listDir(
-                eq(baseUser2), eq("/vip/Home/testFile2.json"), eq(true)))
-            .thenReturn(Arrays.asList(testFile2));
-        // (user2) /vip/Home/testDir1
-        Mockito.when(
-            mockLFCBusinnes.exists(
-                eq(baseUser2), eq("/vip/Home/testDir1")))
-            .thenReturn(true);
-        Mockito.when(
-            mockLFCBusinnes.listDir(
-                eq(baseUser2),
-                eq("/vip/Home/testDir1"),
-                eq(true)))
-            .thenReturn(Arrays.asList(testFile3, testFile4, testFile5));
-        Mockito.when(
-            mockLFCBusinnes.getModificationDate(
-                eq(baseUser2), eq("/vip/Home/testDir1")))
-            .thenReturn(getDataModitTS(testDir1)*1000);
-        // (user2) /vip/Home/testFile[345]
-        Mockito.when(
-            mockLFCBusinnes.exists(
-                eq(baseUser2), eq("/vip/Home/testDir1/testFile3")))
-            .thenReturn(true);
-        Mockito.when(
-            mockLFCBusinnes.exists(
-                eq(baseUser2), eq("/vip/Home/testDir1/testFile4.pdf")))
-            .thenReturn(true);
-        Mockito.when(
-            mockLFCBusinnes.exists(
-                eq(baseUser2), eq("/vip/Home/testDir1/testFile5.zip")))
-            .thenReturn(true);
-        Mockito.when(
-            mockLFCBusinnes.listDir(
-                eq(baseUser2), eq("/vip/Home/testDir1/testFile3"), eq(true)))
-            .thenReturn(Collections.singletonList(testFile3));
-        Mockito.when(
-            mockLFCBusinnes.listDir(
-                eq(baseUser2),
-                eq("/vip/Home/testDir1/testFile4.pdf"),
-                eq(true)))
-            .thenReturn(Collections.singletonList(testFile4));
-        Mockito.when(
-            mockLFCBusinnes.listDir(
-                eq(baseUser2),
-                eq("/vip/Home/testDir1/testFile5.zip"),
-                eq(true)))
-            .thenReturn(Collections.singletonList(testFile5));
-
+         * // exists // getModifDate // listDir LFCBusiness mockLFCBusinnes = testSuite.getLfcBusiness(); // /vip
+         * Mockito.when(mockLFCBusinnes.listDir( eq(baseUser1), eq(ROOT), eq(true)))
+         * .thenReturn(Arrays.asList(user1Dir)); Mockito.when(mockLFCBusinnes.listDir( eq(baseUser2), eq(ROOT),
+         * eq(true))) .thenReturn(Arrays.asList(user2Dir)); // /vip/Home Mockito.when(mockLFCBusinnes.exists(
+         * eq(baseUser1), eq("/vip/Home"))) .thenReturn(true); Mockito.when(mockLFCBusinnes.exists( eq(baseUser2),
+         * eq("/vip/Home"))) .thenReturn(true); Mockito.when(mockLFCBusinnes.listDir( eq(baseUser1), eq("/vip/Home"),
+         * eq(true))) .thenReturn(Arrays.asList(testFile1)); Mockito.when(mockLFCBusinnes.listDir( eq(baseUser2),
+         * eq("/vip/Home"), eq(true))) .thenReturn(Arrays.asList(testFile2, testDir1)); // (user1) /vip/Home/testFile1
+         * Mockito.when( mockLFCBusinnes.exists( eq(baseUser1), eq("/vip/Home/testFile1.xml"))) .thenReturn(true);
+         * Mockito.when( mockLFCBusinnes.listDir( eq(baseUser1), eq("/vip/Home/testFile1.xml"), eq(true)))
+         * .thenReturn(Arrays.asList(testFile1)); // (user2) /vip/Home/testFile2 Mockito.when( mockLFCBusinnes.exists(
+         * eq(baseUser2), eq("/vip/Home/testFile2.json"))) .thenReturn(true); Mockito.when( mockLFCBusinnes.listDir(
+         * eq(baseUser2), eq("/vip/Home/testFile2.json"), eq(true))) .thenReturn(Arrays.asList(testFile2)); // (user2)
+         * /vip/Home/testDir1 Mockito.when( mockLFCBusinnes.exists( eq(baseUser2), eq("/vip/Home/testDir1")))
+         * .thenReturn(true); Mockito.when( mockLFCBusinnes.listDir( eq(baseUser2), eq("/vip/Home/testDir1"), eq(true)))
+         * .thenReturn(Arrays.asList(testFile3, testFile4, testFile5)); Mockito.when(
+         * mockLFCBusinnes.getModificationDate( eq(baseUser2), eq("/vip/Home/testDir1")))
+         * .thenReturn(getDataModitTS(testDir1)*1000); // (user2) /vip/Home/testFile[345] Mockito.when(
+         * mockLFCBusinnes.exists( eq(baseUser2), eq("/vip/Home/testDir1/testFile3"))) .thenReturn(true); Mockito.when(
+         * mockLFCBusinnes.exists( eq(baseUser2), eq("/vip/Home/testDir1/testFile4.pdf"))) .thenReturn(true);
+         * Mockito.when( mockLFCBusinnes.exists( eq(baseUser2), eq("/vip/Home/testDir1/testFile5.zip")))
+         * .thenReturn(true); Mockito.when( mockLFCBusinnes.listDir( eq(baseUser2), eq("/vip/Home/testDir1/testFile3"),
+         * eq(true))) .thenReturn(Collections.singletonList(testFile3)); Mockito.when( mockLFCBusinnes.listDir(
+         * eq(baseUser2), eq("/vip/Home/testDir1/testFile4.pdf"), eq(true)))
+         * .thenReturn(Collections.singletonList(testFile4)); Mockito.when( mockLFCBusinnes.listDir( eq(baseUser2),
+         * eq("/vip/Home/testDir1/testFile5.zip"), eq(true))) .thenReturn(Collections.singletonList(testFile5));
+         *
          */
     }
 

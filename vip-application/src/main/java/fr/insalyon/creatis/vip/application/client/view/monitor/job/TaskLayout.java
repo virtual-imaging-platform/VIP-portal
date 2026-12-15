@@ -54,11 +54,13 @@ public class TaskLayout extends HLayout {
         idLabel.setWidth100();
         this.addMember(idLabel);
 
-        statusLabel = WidgetUtil.getLabel("<font color=\"" + status.getColor() + "\">" + status.getDescription() + "</font>", 16, Cursor.HAND);
+        statusLabel = WidgetUtil.getLabel(
+                "<font color=\"" + status.getColor() + "\">" + status.getDescription() + "</font>", 16, Cursor.HAND);
         statusLabel.setWidth(180);
         this.addMember(statusLabel);
 
-        minorStatusLabel = WidgetUtil.getLabel("<font color=\"#666666\">" + parseMinorStatus() + "</font>", 16, Cursor.HAND);
+        minorStatusLabel = WidgetUtil.getLabel("<font color=\"#666666\">" + parseMinorStatus() + "</font>", 16,
+                Cursor.HAND);
         minorStatusLabel.setWidth(200);
         this.addMember(minorStatusLabel);
 
@@ -106,35 +108,35 @@ public class TaskLayout extends HLayout {
 
         if (status.isCompletedStateWithOutputs()) {
             switch (exitCode) {
-                case -1:
+                case -1 :
                     return "Retrieving Status";
-                case 0:
+                case 0 :
                     return "Execution Completed";
-                case 1:
+                case 1 :
                     return "Inputs Download Failed";
-                case 2:
+                case 2 :
                     return "Outputs Upload Failed";
-                case 6:
+                case 6 :
                     return "Application Execution Failed";
-                case 7:
+                case 7 :
                     return "Directories Creation Failed";
-                default:
+                default :
             }
         } else {
             switch (minorStatus) {
-                case 1:
+                case 1 :
                     return "Job Set Up";
-                case 2:
+                case 2 :
                     return "Downloading Background Script";
-                case 3:
+                case 3 :
                     return "Downloading Inputs";
-                case 4:
+                case 4 :
                     return "Application Execution";
-                case 5:
+                case 5 :
                     return "Uploading Results";
-                case 6:
+                case 6 :
                     return "Finishing";
-                default:
+                default :
             }
         }
         return "";
@@ -156,7 +158,8 @@ public class TaskLayout extends HLayout {
             });
             actionsLayout.addMember(replicateLabel);
 
-            Label rescheduleLabel = WidgetUtil.getLabel(null, ApplicationConstants.ICON_TASK_RESCHEDULE, 16, Cursor.HAND);
+            Label rescheduleLabel = WidgetUtil.getLabel(null, ApplicationConstants.ICON_TASK_RESCHEDULE, 16,
+                    Cursor.HAND);
             rescheduleLabel.setPrompt("Reschedule Task");
             rescheduleLabel.setWidth(16);
             rescheduleLabel.addClickHandler(new ClickHandler() {
@@ -198,18 +201,19 @@ public class TaskLayout extends HLayout {
 
     private void sendSignal(final TaskStatus taskStatus) {
 
-        SC.ask("Do you really want to " + taskStatus.name().toLowerCase()
-                + " this task?", new BooleanCallback() {
+        SC.ask("Do you really want to " + taskStatus.name().toLowerCase() + " this task?", new BooleanCallback() {
             @Override
             public void execute(Boolean value) {
                 if (value) {
                     AsyncCallback<Void> callback = new AsyncCallback<Void>() {
                         @Override
                         public void onFailure(Throwable caught) {
-                            statusLabel.setContents("<font color=\"" + status.getColor() + "\">" + status.getDescription() + "</font>");
+                            statusLabel.setContents(
+                                    "<font color=\"" + status.getColor() + "\">" + status.getDescription() + "</font>");
                             minorStatusLabel.setContents("");
                             minorStatusLabel.setIcon(null);
-                            Layout.getInstance().setWarningMessage("Unable to send signal:<br />" + caught.getMessage());
+                            Layout.getInstance()
+                                    .setWarningMessage("Unable to send signal:<br />" + caught.getMessage());
                         }
 
                         @Override
@@ -219,7 +223,8 @@ public class TaskLayout extends HLayout {
                             Layout.getInstance().setNoticeMessage("Signal Successfully sent.");
                         }
                     };
-                    statusLabel.setContents("<font color=\"" + taskStatus.getColor() + "\">" + taskStatus.getDescription() + "</font>");
+                    statusLabel.setContents(
+                            "<font color=\"" + taskStatus.getColor() + "\">" + taskStatus.getDescription() + "</font>");
                     minorStatusLabel.setContents("<font color=\"#666666\">Sending signal...</font>");
                     minorStatusLabel.setIcon(CoreConstants.ICON_LOADING);
                     JobService.Util.getInstance().sendTaskSignal(simulationID, taskID, taskStatus.name(), callback);
@@ -242,7 +247,8 @@ public class TaskLayout extends HLayout {
         this.exitCode = exitCode;
         this.minorStatus = minorStatus;
 
-        this.statusLabel.setContents("<font color=\"" + status.getColor() + "\">" + status.getDescription() + "</font>");
+        this.statusLabel
+                .setContents("<font color=\"" + status.getColor() + "\">" + status.getDescription() + "</font>");
         this.minorStatusLabel.setContents("<font color=\"#666666\">" + parseMinorStatus() + "</font>");
         configureActionLabels();
     }

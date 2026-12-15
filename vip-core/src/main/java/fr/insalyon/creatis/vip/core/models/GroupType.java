@@ -1,8 +1,7 @@
 package fr.insalyon.creatis.vip.core.models;
 
 public enum GroupType {
-    APPLICATION,
-    RESOURCE;
+    APPLICATION, RESOURCE;
 
     public static GroupType fromString(String groupeType) {
         for (GroupType possibility : values()) {

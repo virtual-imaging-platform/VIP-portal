@@ -6,8 +6,5 @@ package fr.insalyon.creatis.vip.application.client.view.monitor.progress;
  */
 public enum ProcessorStatus {
 
-    Unstarted, 
-    Active, 
-    Completed, 
-    Failed
+    Unstarted, Active, Completed, Failed
 }

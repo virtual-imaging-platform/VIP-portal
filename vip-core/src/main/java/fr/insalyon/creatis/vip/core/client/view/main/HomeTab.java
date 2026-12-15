@@ -25,7 +25,6 @@ public class HomeTab extends Tab {
         this.setTitle("Home");
         this.setID(CoreConstants.TAB_HOME);
         this.setIcon(CoreConstants.ICON_HOME);
-        
 
         hLayout = new HLayout(10);
         hLayout.setWidth100();
@@ -42,7 +41,6 @@ public class HomeTab extends Tab {
         rightLayout.setWidth(380);
         rightLayout.setHeight100();
         rightLayout.setOverflow(Overflow.VISIBLE);
-       
 
         this.setPane(hLayout);
     }
@@ -61,6 +59,6 @@ public class HomeTab extends Tab {
 
     public void addToRightLayout(Layout layout) {
         rightLayout.addMember(layout);
-         hLayout.addMember(rightLayout);
+        hLayout.addMember(rightLayout);
     }
 }

@@ -1,21 +1,9 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.grida.client.GRIDAClient;
 import fr.insalyon.creatis.grida.client.GRIDAClientException;
-import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.grida.client.GRIDAPoolClient;
+import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.models.Group;
@@ -27,6 +15,16 @@ import fr.insalyon.creatis.vip.core.server.dao.GroupDAO;
 import fr.insalyon.creatis.vip.core.server.dao.UsersGroupsDAO;
 import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPExternalSafe;
 import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -41,7 +39,8 @@ public class GroupBusiness extends CommonBusiness {
     private final UsersGroupsDAO usersGroupsDAO;
 
     @Autowired
-    public GroupBusiness(GRIDAClient gridaClient, GRIDAPoolClient gridaPoolClient, GroupDAO groupDAO, Server server, UsersGroupsDAO usersGroupsDAO) {
+    public GroupBusiness(GRIDAClient gridaClient, GRIDAPoolClient gridaPoolClient, GroupDAO groupDAO, Server server,
+            UsersGroupsDAO usersGroupsDAO) {
         this.server = server;
         this.groupDAO = groupDAO;
         this.gridaClient = gridaClient;
@@ -55,10 +54,8 @@ public class GroupBusiness extends CommonBusiness {
 
         try {
             checkAuto(group);
-            gridaClient.createFolder(
-                    server.getDataManagerGroupsHome(),
-                    group.getName().replaceAll(" ", "_"));
-            
+            gridaClient.createFolder(server.getDataManagerGroupsHome(), group.getName().replaceAll(" ", "_"));
+
             groupDAO.add(group);
         } catch (GRIDAClientException ex) {
             logger.error("Error adding group : {}", group.getName(), ex);
@@ -73,8 +70,8 @@ public class GroupBusiness extends CommonBusiness {
         permissions.filter((chain) -> chain.admin());
 
         try {
-            gridaPoolClient.delete(server.getDataManagerGroupsHome() + "/"
-                    + groupName.replaceAll(" ", "_"), getUser().getFullName());
+            gridaPoolClient.delete(server.getDataManagerGroupsHome() + "/" + groupName.replaceAll(" ", "_"),
+                    getUser().getFullName());
             groupDAO.remove(groupName);
         } catch (GRIDAClientException ex) {
             logger.error("Error removing group : {}", groupName, ex);
@@ -90,9 +87,8 @@ public class GroupBusiness extends CommonBusiness {
 
         try {
             checkAuto(group);
-            if ( ! name.equals(group.getName())) {
-                gridaClient.rename(
-                        server.getDataManagerGroupsHome() + "/" + name.replaceAll(" ", "_"),
+            if (!name.equals(group.getName())) {
+                gridaClient.rename(server.getDataManagerGroupsHome() + "/" + name.replaceAll(" ", "_"),
                         server.getDataManagerGroupsHome() + "/" + group.getName().replaceAll(" ", "_"));
             }
             groupDAO.update(name, group);
@@ -109,16 +105,15 @@ public class GroupBusiness extends CommonBusiness {
         try {
             if (onlyApplications && onlyResources) {
                 // Both filters requested = error
-                throw new VipException(DefaultError.BAD_PARAMETERS, "onlyApplications and onlyResources cannot be both true!");
+                throw new VipException(DefaultError.BAD_PARAMETERS,
+                        "onlyApplications and onlyResources cannot be both true!");
             }
             List<Group> groups;
             if (getUserLevel().equals(UserLevel.Administrator)) {
                 groups = groupDAO.get();
             } else {
-                groups = Stream.concat(
-                    getOrLoadUserGroups(getUser()).stream(),
-                    groupDAO.get().stream().filter(Group::isPublicGroup)
-                ).distinct().toList();
+                groups = Stream.concat(getOrLoadUserGroups(getUser()).stream(),
+                        groupDAO.get().stream().filter(Group::isPublicGroup)).distinct().toList();
             }
             if (onlyApplications) {
                 groups = groups.stream().filter((g) -> g.getType().equals(GroupType.APPLICATION)).toList();
@@ -139,7 +134,8 @@ public class GroupBusiness extends CommonBusiness {
     }
 
     @VIPExternalSafe
-    public PrecisePage<Group> get(boolean onlyApplications, boolean onlyResources, int offset, int quantity) throws VipException {
+    public PrecisePage<Group> get(boolean onlyApplications, boolean onlyResources, int offset, int quantity)
+            throws VipException {
         return pageBuilder.doPrecise(offset, quantity, get(onlyApplications, onlyResources));
     }
 
@@ -154,8 +150,7 @@ public class GroupBusiness extends CommonBusiness {
 
         return get(false, false).stream()
                 .filter((group) -> group.getName() != null && group.getName().toLowerCase().contains(normalized))
-                .limit(safeLimit)
-                .collect(Collectors.toList());
+                .limit(safeLimit).collect(Collectors.toList());
     }
 
     @VIPExternalSafe
@@ -163,9 +158,7 @@ public class GroupBusiness extends CommonBusiness {
         if (groupName == null) {
             return null;
         }
-        return get().stream()
-                .filter(g -> groupName.equals(g.getName()))
-                .findAny().orElse(null);
+        return get().stream().filter(g -> groupName.equals(g.getName())).findAny().orElse(null);
     }
 
     public Group getByName(String groupName) throws VipException {
@@ -180,9 +173,7 @@ public class GroupBusiness extends CommonBusiness {
     }
 
     public List<Group> getPublic() throws VipException {
-        return groupDAO.get().stream()
-            .filter((g) -> g.isPublicGroup())
-            .collect(Collectors.toList());
+        return groupDAO.get().stream().filter((g) -> g.isPublicGroup()).collect(Collectors.toList());
     }
 
     public List<Group> getByType(GroupType type) throws VipException {
@@ -213,9 +204,9 @@ public class GroupBusiness extends CommonBusiness {
         if (group.isAuto()) {
             Group existing = getByType(group.getType()).stream().filter((g) -> g.isAuto()).findFirst().orElse(null);
 
-            if ( ! group.isPublicGroup()) {
+            if (!group.isPublicGroup()) {
                 throw new VipException("You can only create public auto groups!");
-            } else if (existing != null && ! existing.getName().equals(group.getName())) {
+            } else if (existing != null && !existing.getName().equals(group.getName())) {
                 throw new VipException("You can't have multiples auto groups of the same type!");
             }
         }

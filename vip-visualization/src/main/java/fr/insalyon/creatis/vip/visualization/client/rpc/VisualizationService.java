@@ -14,18 +14,14 @@ public interface VisualizationService extends RemoteService {
 
     public static class Util {
         public static VisualizationServiceAsync getInstance() {
-            VisualizationServiceAsync instance =
-                (VisualizationServiceAsync)
-                GWT.create(VisualizationService.class);
+            VisualizationServiceAsync instance = (VisualizationServiceAsync) GWT.create(VisualizationService.class);
             ServiceDefTarget target = (ServiceDefTarget) instance;
             target.setServiceEntryPoint(GWT.getModuleBaseURL() + SERVICE_URI);
             return instance;
         }
     }
 
-    public Image getImageSlicesURL(String localPath, String direction)
-        throws VisualizationException;
+    public Image getImageSlicesURL(String localPath, String direction) throws VisualizationException;
 
-    public VisualizationItem getVisualizationItemFromLFN(String lfn)
-        throws VisualizationException;
+    public VisualizationItem getVisualizationItemFromLFN(String lfn) throws VisualizationException;
 }

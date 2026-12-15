@@ -4,27 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.models.Engine;
@@ -32,10 +11,18 @@ import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class ApplicationIT extends BaseApplicationSpringIT {
 
     @BeforeEach
+    @Override
     public void setUp() throws Exception {
         super.setUp();
         setAdminContext();
@@ -76,26 +63,46 @@ public class ApplicationIT extends BaseApplicationSpringIT {
         Assertions.assertEquals("Application1", application.getName(), "Incorrect name of application");
         Assertions.assertEquals("test1@test.fr", application.getOwner(), "Incorrect owner of application");
         Assertions.assertNull(application.getFullName(), "getApplication should not fill fullname");
-        Assertions.assertTrue(application.getGroupsNames().isEmpty(), "getApplication should not fill applicationGroups");
+        Assertions.assertTrue(application.getGroupsNames().isEmpty(),
+                "getApplication should not fill applicationGroups");
         Assertions.assertEquals(1, appVersionBusiness.getVersions("Application1").size(), "Incorrect versions number");
 
     }
 
-    /* ********************************************************************************************************************************************** */
-    /* ************************************************************** update application ************************************************************ */
-    /* ********************************************************************************************************************************************** */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
+    /*
+     * ************************************************************** update application
+     * ************************************************************
+     */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
 
     @Test
     public void testUpdateApplication() throws VipException {
         Application updatedApplication = new Application("Application1", "test2@test.fr", "test1", "citation1");
         appBusiness.update(updatedApplication);
 
-        Assertions.assertEquals("test2@test.fr", appBusiness.getApplication("Application1").getOwner(), "Incorrect owner of updated application");
+        Assertions.assertEquals("test2@test.fr", appBusiness.getApplication("Application1").getOwner(),
+                "Incorrect owner of updated application");
     }
 
-    /* ********************************************************************************************************************************************** */
-    /* ************************************************************** remove application ************************************************************ */
-    /* ********************************************************************************************************************************************** */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
+    /*
+     * ************************************************************** remove application
+     * ************************************************************
+     */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
 
     @Test
     public void testRemoveApplication() throws VipException {
@@ -107,16 +114,25 @@ public class ApplicationIT extends BaseApplicationSpringIT {
     @Test
     public void testCatchRemoveNonExistentApplication() throws VipException {
         // DELETE + nonExistent primary key publicationId => no exception
-        // We decided not to add an exception because if this occurs, it will not create problem, just no row will be deleted
+        // We decided not to add an exception because if this occurs, it will not create problem, just no row will be
+        // deleted
         appBusiness.remove("NonExistent application");
 
         Assertions.assertEquals(1, appBusiness.getApplications().size(), "Incorrect number of applications");
     }
 
-    /* ********************************************************************************************************************************************** */
-    /* ***************************************************************** get citation *************************************************************** */
-    /* ********************************************************************************************************************************************** */
-
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
+    /*
+     * ***************************************************************** get citation
+     * ***************************************************************
+     */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
 
     @Test
     public void testGetCitationApplication() throws VipException {
@@ -128,9 +144,18 @@ public class ApplicationIT extends BaseApplicationSpringIT {
         assertNull(appBusiness.getCitation("NonExistent application"));
     }
 
-    /* ********************************************************************************************************************************************** */
-    /* ****************************************************************** add version *************************************************************** */
-    /* ********************************************************************************************************************************************** */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
+    /*
+     * ****************************************************************** add version
+     * ***************************************************************
+     */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
 
     @Test
     public void testAddVersionApplication() throws VipException {
@@ -139,16 +164,26 @@ public class ApplicationIT extends BaseApplicationSpringIT {
         Assertions.assertEquals(2, appVersionBusiness.getVersions("Application1").size(), "Incorrect versions number");
     }
 
-    /* ********************************************************************************************************************************************** */
-    /* **************************************************************** update version ************************************************************** */
-    /* ********************************************************************************************************************************************** */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
+    /*
+     * **************************************************************** update version
+     * **************************************************************
+     */
+    /*
+     * *****************************************************************************************************************
+     * *****************************
+     */
 
     @Test
     public void testUpdateVersionApplication() throws VipException {
         String descriptor = "{\"some\":\"change\"}";
         AppVersion appVersion = new AppVersion("Application1", "version 0.0", descriptor, true);
         appVersionBusiness.update(appVersion);
-        Assertions.assertEquals(descriptor, appVersionBusiness.getVersions("Application1").get(0).getDescriptor(), "Incorrect descriptor update");
+        Assertions.assertEquals(descriptor, appVersionBusiness.getVersions("Application1").get(0).getDescriptor(),
+                "Incorrect descriptor update");
     }
 
     @Test
@@ -169,10 +204,11 @@ public class ApplicationIT extends BaseApplicationSpringIT {
         appVersion.setTags(Set.of(tagB, tagC, tagD));
         appVersionBusiness.update(appVersion);
 
-        assertTrue(Set.of(tagB, tagC, tagD).containsAll(appVersionBusiness.getVersions("Application1").get(0).getTags()));
+        assertTrue(
+                Set.of(tagB, tagC, tagD).containsAll(appVersionBusiness.getVersions("Application1").get(0).getTags()));
     }
 
-    @Test 
+    @Test
     public void getApplication() throws VipException {
         Application app = appBusiness.getApplication("Application1");
 

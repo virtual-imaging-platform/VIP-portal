@@ -20,10 +20,11 @@ public class SignUpUserDTO {
     private CountryCode countryCode;
     private String comments;
 
-    public SignUpUserDTO(){
+    public SignUpUserDTO() {
 
     }
-    public SignUpUserDTO(String firstName, String lastName, String email, String institution, String password, CountryCode countryCode, String comments) {
+    public SignUpUserDTO(String firstName, String lastName, String email, String institution, String password,
+            CountryCode countryCode, String comments) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -32,7 +33,6 @@ public class SignUpUserDTO {
         this.countryCode = countryCode;
         this.comments = comments;
     }
-
 
     public String getFirstName() {
         return firstName;

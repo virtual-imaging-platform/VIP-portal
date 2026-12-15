@@ -3,8 +3,8 @@ import fr.insalyon.creatis.vip.core.client.view.Console;
 
 public final class MacUploadBridge {
 
-
-    private MacUploadBridge() {}
+    private MacUploadBridge() {
+    }
 
     public static void notifyUploadComplete(String inputList) {
 

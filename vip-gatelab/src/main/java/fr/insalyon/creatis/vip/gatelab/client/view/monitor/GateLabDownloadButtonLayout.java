@@ -16,9 +16,9 @@ public class GateLabDownloadButtonLayout extends HLayout {
 
     private Img img;
     private VLayout vLayout;
-    
+
     public GateLabDownloadButtonLayout(String text, String icon, Label label) {
-        
+
         this.setMembersMargin(10);
         this.setWidth(400);
         this.setHeight(70);
@@ -38,10 +38,10 @@ public class GateLabDownloadButtonLayout extends HLayout {
         vLayout.addMember(WidgetUtil.getLabel("<b>Download " + text + " File</b>", 25));
         vLayout.addMember(label);
     }
-    
+
     @Override
     public Canvas setDisabled(boolean disabled) {
-        
+
         if (disabled) {
             this.setCursor(Cursor.ARROW);
             img.setCursor(Cursor.ARROW);

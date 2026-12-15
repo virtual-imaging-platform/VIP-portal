@@ -1,17 +1,5 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.math.BigInteger;
-import java.security.SecureRandom;
-import java.sql.Timestamp;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Stream;
-import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import fr.insalyon.creatis.grida.client.GRIDAClientException;
 import fr.insalyon.creatis.grida.client.GRIDAPoolClient;
 import fr.insalyon.creatis.vip.core.client.DefaultError;
@@ -28,6 +16,16 @@ import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
 import fr.insalyon.creatis.vip.core.server.dao.UsersGroupsDAO;
 import fr.insalyon.creatis.vip.core.server.inter.annotations.VIPExternalSafe;
 import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import java.math.BigInteger;
+import java.security.SecureRandom;
+import java.sql.Timestamp;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -44,8 +42,8 @@ public class UserBusiness extends CommonBusiness {
 
     @Autowired
     public UserBusiness(UserDAO userDAO, UsersGroupsDAO usersGroupsDAO, EmailBusiness emailBusiness,
-                        GRIDAPoolClient gridaPoolClient, Server server, EmailTemplateUtils emailTemplateUtils,
-                        PasswordBusiness passwordBusiness, GroupBusiness groupBusiness) {
+            GRIDAPoolClient gridaPoolClient, Server server, EmailTemplateUtils emailTemplateUtils,
+            PasswordBusiness passwordBusiness, GroupBusiness groupBusiness) {
         this.userDAO = userDAO;
         this.usersGroupsDAO = usersGroupsDAO;
         this.emailBusiness = emailBusiness;
@@ -56,8 +54,7 @@ public class UserBusiness extends CommonBusiness {
         this.groupBusiness = groupBusiness;
     }
 
-    public void updateUserEmail(String oldEmail, String newEmail)
-            throws VipException {
+    public void updateUserEmail(String oldEmail, String newEmail) throws VipException {
         emailBusiness.verifyEmail(newEmail);
         try {
             userDAO.updateEmail(oldEmail, newEmail);
@@ -86,8 +83,8 @@ public class UserBusiness extends CommonBusiness {
         groupsToJoin.removeAll(existingUser.getGroups());
         groupsToLeave.removeAll(user.getGroups());
 
-        if ( ! getUserLevel().equals(UserLevel.Administrator)) {
-            if ( ! user.getId().equals(getUser().getId())) {
+        if (!getUserLevel().equals(UserLevel.Administrator)) {
+            if (!user.getId().equals(getUser().getId())) {
                 // only admin can edit others accounts
                 throw new VipException(DefaultError.ACCESS_DENIED);
             }
@@ -146,13 +143,14 @@ public class UserBusiness extends CommonBusiness {
 
         // These fields are always editable, fill them if they are null
         // institution, country code
-        if (user.getInstitution() == null) user.setInstitution(existingUser.getInstitution());
-        if (user.getCountryCode() == null) user.setCountryCode(existingUser.getCountryCode());
-
+        if (user.getInstitution() == null)
+            user.setInstitution(existingUser.getInstitution());
+        if (user.getCountryCode() == null)
+            user.setCountryCode(existingUser.getCountryCode());
 
         // These fields can only be modified by admin
         // folder, accountLocked, first name, last name, email, confirmed, level, max running simulation
-        if ( ! getCurrentUser().isSystemAdministrator()) {
+        if (!getCurrentUser().isSystemAdministrator()) {
             assertFieldAbsent(User::getFolder, user, "folder");
             user.setFolder(existingUser.getFolder());
             assertFieldAbsent(User::isAccountLocked, user, "locked");
@@ -170,24 +168,33 @@ public class UserBusiness extends CommonBusiness {
             assertFieldUnchanged(User::getMaxRunningSimulations, user, existingUser, "maxRunningSimulations");
             user.setMaxRunningSimulations(existingUser.getMaxRunningSimulations());
         } else {
-            if (user.getFolder() == null) user.setFolder(existingUser.getFolder());
-            if (user.isAccountLocked() == null) user.setAccountLocked(existingUser.isAccountLocked());
-            if (user.getFirstName() == null) user.setFirstName(existingUser.getFirstName());
-            if (user.getLastName() == null) user.setLastName(existingUser.getLastName());
-            if (user.getEmail() == null) user.setEmail(existingUser.getEmail());
-            if (user.isConfirmed() == null) user.setConfirmed(existingUser.isConfirmed());
-            if (user.getLevel() == null) user.setLevel(existingUser.getLevel());
-            if (user.getMaxRunningSimulations() == null) user.setMaxRunningSimulations(existingUser.getMaxRunningSimulations());
+            if (user.getFolder() == null)
+                user.setFolder(existingUser.getFolder());
+            if (user.isAccountLocked() == null)
+                user.setAccountLocked(existingUser.isAccountLocked());
+            if (user.getFirstName() == null)
+                user.setFirstName(existingUser.getFirstName());
+            if (user.getLastName() == null)
+                user.setLastName(existingUser.getLastName());
+            if (user.getEmail() == null)
+                user.setEmail(existingUser.getEmail());
+            if (user.isConfirmed() == null)
+                user.setConfirmed(existingUser.isConfirmed());
+            if (user.getLevel() == null)
+                user.setLevel(existingUser.getLevel());
+            if (user.getMaxRunningSimulations() == null)
+                user.setMaxRunningSimulations(existingUser.getMaxRunningSimulations());
         }
     }
 
-    private void assertFieldUnchanged(Function<User, Object> getter, User user, User existingUser, String fieldName) throws VipException {
+    private void assertFieldUnchanged(Function<User, Object> getter, User user, User existingUser, String fieldName)
+            throws VipException {
         Object oldValue = getter.apply(existingUser);
         Object newValue = getter.apply(user);
         if (newValue == null) {
             return;
         }
-        if ( ! Objects.equals(newValue, oldValue)) {
+        if (!Objects.equals(newValue, oldValue)) {
             logger.error("Forbidden Field {} changed from [{}] to [{}]", fieldName, oldValue, newValue);
             throw new VipException(DefaultError.BAD_INPUT_FIELD, fieldName, "Cannot be updated");
         }
@@ -202,24 +209,24 @@ public class UserBusiness extends CommonBusiness {
     }
 
     public void assertPublicNonAutoGroups(Set<Group> groups) throws VipException {
-        Set<Group> publicNonAutoGroups =
-                groupBusiness.getPublic().stream().filter(group -> ! group.isAuto()).collect(Collectors.toSet());
-        if ( ! publicNonAutoGroups.containsAll(groups)) {
-            logger.error("Cannot join these groups [{}], one of them does not exist or is not public or is auto", groups);
+        Set<Group> publicNonAutoGroups = groupBusiness.getPublic().stream().filter(group -> !group.isAuto())
+                .collect(Collectors.toSet());
+        if (!publicNonAutoGroups.containsAll(groups)) {
+            logger.error("Cannot join these groups [{}], one of them does not exist or is not public or is auto",
+                    groups);
             throw new VipException(DefaultError.BAD_INPUT_FIELD, "groups", "Must only contains public non-auto groups");
         }
     }
 
     public void assertGroupsExist(Set<Group> groups) throws VipException {
         Set<Group> allGroups = new HashSet<>(groupBusiness.get());
-        if ( ! allGroups.containsAll(groups)) {
+        if (!allGroups.containsAll(groups)) {
             logger.error("Cannot join these groups [{}], one of them does not exist ", groups);
             throw new VipException(DefaultError.BAD_INPUT_FIELD, "groups", "Contains a not existing group");
         }
     }
 
-    public Map<Group, CoreConstants.GROUP_ROLE> getUserGroups(String email)
-            throws VipException {
+    public Map<Group, CoreConstants.GROUP_ROLE> getUserGroups(String email) throws VipException {
         try {
             return usersGroupsDAO.getUserGroups(email);
 
@@ -228,9 +235,7 @@ public class UserBusiness extends CommonBusiness {
         }
     }
 
-    public void setUserGroups(
-            String email, Map<String, CoreConstants.GROUP_ROLE> groups)
-            throws VipException {
+    public void setUserGroups(String email, Map<String, CoreConstants.GROUP_ROLE> groups) throws VipException {
         try {
             usersGroupsDAO.setUserGroups(email, groups);
         } catch (DAOException ex) {
@@ -242,8 +247,7 @@ public class UserBusiness extends CommonBusiness {
         return getUsers().stream().map(User::getFullName).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public List<Boolean> getUserPropertiesGroups(String email)
-            throws VipException {
+    public List<Boolean> getUserPropertiesGroups(String email) throws VipException {
         try {
             return usersGroupsDAO.getUserPropertiesGroups(email);
 
@@ -275,12 +279,9 @@ public class UserBusiness extends CommonBusiness {
         String normalized = query.trim().toLowerCase();
 
         // TODO : optimize by doing the filtering in the database instead of in memory
-        return getUsers().stream()
-                .filter((user) -> matchesQuery(user, normalized))
-                .limit(safeLimit)
+        return getUsers().stream().filter((user) -> matchesQuery(user, normalized)).limit(safeLimit)
                 // return abbreviated User objects to avoid leaking data
-                .map(u -> new User(u.getId(), u.getFirstName(), u.getLastName()))
-                .collect(Collectors.toList());
+                .map(u -> new User(u.getId(), u.getFirstName(), u.getLastName())).collect(Collectors.toList());
     }
 
     private boolean matchesQuery(User user, String query) {
@@ -288,14 +289,9 @@ public class UserBusiness extends CommonBusiness {
             return false;
         }
 
-        Stream<String> fields = Stream.of(
-                user.getEmail(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getFullName());
+        Stream<String> fields = Stream.of(user.getEmail(), user.getFirstName(), user.getLastName(), user.getFullName());
 
-        return fields.filter((value) -> value != null && !value.isBlank())
-                .map((value) -> value.toLowerCase())
+        return fields.filter((value) -> value != null && !value.isBlank()).map((value) -> value.toLowerCase())
                 .anyMatch((value) -> value.contains(query));
     }
 
@@ -306,28 +302,28 @@ public class UserBusiness extends CommonBusiness {
         if (user == null) {
             throw new VipException(DefaultError.NOT_FOUND, User.class.getSimpleName(), id);
         }
-        if ( ! getUserLevel().equals(UserLevel.Administrator)) {
+        if (!getUserLevel().equals(UserLevel.Administrator)) {
             if (user.getId() != getUser().getId()) {
                 // only admin can remove "other" accounts
                 throw new VipException(DefaultError.ACCESS_DENIED);
             }
         }
         try {
-    
+
             gridaPoolClient.removeOperationsByUser(user.getEmail());
 
-            gridaPoolClient.delete(server.getDataManagerUsersHome() + "/"
-                    + user.getFolder(), user.getEmail());
-            gridaPoolClient.delete(server.getDataManagerUsersHome() + "/"
-                    + user.getFolder() + "_" + CoreConstants.FOLDER_TRASH, user.getEmail());
+            gridaPoolClient.delete(server.getDataManagerUsersHome() + "/" + user.getFolder(), user.getEmail());
+            gridaPoolClient.delete(
+                    server.getDataManagerUsersHome() + "/" + user.getFolder() + "_" + CoreConstants.FOLDER_TRASH,
+                    user.getEmail());
 
             userDAO.remove(user.getEmail());
 
             if (sendNotificationEmail) {
 
                 String adminsEmailContents = emailTemplateUtils.removeAccount(user);
-                emailBusiness.sendEmailToAdmins("[VIP Admin] Account Removed", adminsEmailContents,
-                        true, user.getEmail());
+                emailBusiness.sendEmailToAdmins("[VIP Admin] Account Removed", adminsEmailContents, true,
+                        user.getEmail());
             }
         } catch (GRIDAClientException ex) {
             logger.error("Error removing user id {}", id, ex);
@@ -357,12 +353,7 @@ public class UserBusiness extends CommonBusiness {
                     e);
         }
 
-        return new User(
-                firstName.trim(),
-                lastName.trim(),
-                email.trim(),
-                institution.trim(),
-                cc);
+        return new User(firstName.trim(), lastName.trim(), email.trim(), institution.trim(), cc);
     }
 
     public User getUser(String email) throws VipException {
@@ -416,9 +407,8 @@ public class UserBusiness extends CommonBusiness {
         }
     }
 
-    public void updateUser(String email, UserLevel level, CountryCode countryCode,
-            int maxRunningSimulations, boolean locked)
-            throws VipException {
+    public void updateUser(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations,
+            boolean locked) throws VipException {
         try {
             userDAO.update(email, level, countryCode, maxRunningSimulations, locked);
         } catch (DAOException ex) {
@@ -516,7 +506,7 @@ public class UserBusiness extends CommonBusiness {
         }
     }
 
-        public void resetNextEmail(String currentEmail) throws VipException {
+    public void resetNextEmail(String currentEmail) throws VipException {
         try {
             userDAO.updateNextEmail(currentEmail, null);
         } catch (DAOException e) {
@@ -532,8 +522,7 @@ public class UserBusiness extends CommonBusiness {
         }
     }
 
-    public void removeUserFromGroup(String email, String groupName)
-            throws VipException {
+    public void removeUserFromGroup(String email, String groupName) throws VipException {
         try {
             usersGroupsDAO.removeUserFromGroup(email, groupName);
 
@@ -546,7 +535,7 @@ public class UserBusiness extends CommonBusiness {
     public User get(String id) throws VipException {
         // becareful sensitive fields are only removed when processing
         // the json response, before that, all users objects ARE NOT safe
-        if ( ! getUserLevel().equals(UserLevel.Administrator) && ! getUser().getId().equals(id)) {
+        if (!getUserLevel().equals(UserLevel.Administrator) && !getUser().getId().equals(id)) {
             throw new VipException(DefaultError.ACCESS_DENIED);
         } else {
             return getUserWithGroupsById(id);
@@ -559,7 +548,7 @@ public class UserBusiness extends CommonBusiness {
 
         List<User> users = getUsers();
 
-        for (User u: users) {
+        for (User u : users) {
             u.setGroups(usersGroupsDAO.getUserGroups(u.getEmail()));
         }
 

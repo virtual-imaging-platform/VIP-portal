@@ -16,5 +16,5 @@ public class ToolstripLayout extends HLayout {
         this.setBorder("1px solid #CCCCCC");
         this.setPadding(3);
         this.setMembersMargin(10);
-    }    
+    }
 }

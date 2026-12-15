@@ -36,9 +36,9 @@ public class Modules {
 
         modules.add(module);
     }
-    
+
     public void initializeModules(User user) {
-        CoreModule.user = user;      
+        CoreModule.user = user;
         final AsyncCallback<List<Boolean>> callback = new AsyncCallback<List<Boolean>>() {
             @Override
             public void onFailure(Throwable caught) {
@@ -47,15 +47,15 @@ public class Modules {
 
             @Override
             public void onSuccess(List<Boolean> result) {
-               
+
                 for (Module module : modules) {
                     // if ((!module.requiresGridFile() || isGridFile) && (!module.requiresGridJob() || isGridJobs)) {
-                        module.load();
+                    module.load();
                     // }
                 }
                 for (Module module : modules) {
                     // if ((!module.requiresGridFile() || isGridFile) && (!module.requiresGridJob() || isGridJobs)) {
-                        module.postLoading();
+                    module.postLoading();
                     // }
                 }
             }
@@ -68,16 +68,16 @@ public class Modules {
             module.terminate(removedTabs);
         }
     }
-    
+
     public void userRemoved(User user) {
         for (Module module : modules) {
             module.userRemoved(user);
         }
     }
-    
+
     public void userUpdated(User oldUser, User updatedUser) {
         for (Module module : modules) {
             module.userUpdated(oldUser, updatedUser);
         }
     }
-} 
+}

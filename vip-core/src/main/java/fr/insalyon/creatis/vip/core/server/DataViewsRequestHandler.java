@@ -1,9 +1,10 @@
 package fr.insalyon.creatis.vip.core.server;
 
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.inter.DataViews;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.function.Supplier;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpInputMessage;
@@ -12,9 +13,6 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.http.converter.json.MappingJacksonInputMessage;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdviceAdapter;
-
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.inter.DataViews;
 
 @RestControllerAdvice
 public class DataViewsRequestHandler extends RequestBodyAdviceAdapter {
@@ -32,7 +30,7 @@ public class DataViewsRequestHandler extends RequestBodyAdviceAdapter {
         // verify that it concerns only "JSON" requests
         return MappingJackson2HttpMessageConverter.class.isAssignableFrom(converterType);
     }
-    
+
     @Override
     public HttpInputMessage beforeBodyRead(HttpInputMessage inputMessage, MethodParameter parameter, Type targetType,
             Class<? extends HttpMessageConverter<?>> converterType) throws IOException {
@@ -42,19 +40,19 @@ public class DataViewsRequestHandler extends RequestBodyAdviceAdapter {
         // currentUser can be null if unauthorized context
         if (currentUser != null) {
             switch (currentUser.getLevel()) {
-                case Administrator:
+                case Administrator :
                     view = DataViews.Admin.class;
                     break;
-                case Developer:
+                case Developer :
                     view = DataViews.Developer.class;
                     break;
-                default:
+                default :
                     break;
             }
         }
 
         // this ensure the good behavior of JsonView for input filtering based on user level
-        // it is very similar to DataViewsResponseHandler but a little bit trickier since 
+        // it is very similar to DataViewsResponseHandler but a little bit trickier since
         // there is no existing abstract classes for Jackson Request Handler
         return new MappingJacksonInputMessage(inputMessage.getBody(), inputMessage.getHeaders(), view);
     }

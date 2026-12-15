@@ -1,17 +1,15 @@
 package fr.insalyon.creatis.vip.application.client.rpc;
 
-import java.util.List;
-import java.util.Map;
-
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.user.client.rpc.RemoteService;
 import com.google.gwt.user.client.rpc.ServiceDefTarget;
-
 import fr.insalyon.creatis.vip.application.client.view.monitor.job.SimulationFileType;
 import fr.insalyon.creatis.vip.application.models.Job;
 import fr.insalyon.creatis.vip.application.models.Node;
 import fr.insalyon.creatis.vip.application.models.Task;
 import fr.insalyon.creatis.vip.core.client.VipException;
+import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -36,7 +34,8 @@ public interface JobService extends RemoteService {
 
     public List<Task> getTasks(String simulationID, int jobID) throws VipException;
 
-    public String[] readSimulationFile(String simulationID, String taskID, SimulationFileType fileType) throws VipException;
+    public String[] readSimulationFile(String simulationID, String taskID, SimulationFileType fileType)
+            throws VipException;
 
     public void sendTaskSignal(String simulationID, String taskID, String status) throws VipException;
 

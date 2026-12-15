@@ -1,8 +1,7 @@
 package fr.insalyon.creatis.vip.core.server.dao;
 
-import java.sql.Timestamp;
-
 import fr.insalyon.creatis.vip.core.models.TermsOfUse;
+import java.sql.Timestamp;
 
 public interface TermsUseDAO {
 

@@ -1,21 +1,16 @@
 package fr.insalyon.creatis.vip.application.integrationtest;
 
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.Optional;
-
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
-
 import fr.insalyon.creatis.boutiques.model.BoutiquesDescriptor;
 import fr.insalyon.creatis.boutiques.model.ContainerImage;
 import fr.insalyon.creatis.boutiques.model.Input;
-import fr.insalyon.creatis.vip.application.server.business.BoutiquesBusiness;
 import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.integrationtest.database.BaseSpringIT;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Optional;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 
 public class BoutiquesParsingIT extends BaseApplicationSpringIT {
 
@@ -32,9 +27,9 @@ public class BoutiquesParsingIT extends BaseApplicationSpringIT {
         Assertions.assertTrue(desc.getCommandLine().contains("recon-all -subjid [SUBJID] [NIFTI] [DIRECTIVES]"));
         Assertions.assertEquals(1, desc.getOutputFiles().size());
         Assertions.assertEquals(2, desc.getCustom().getAdditionalProperties().size());
-        Assertions.assertEquals("Natacha Beck <natacha.beck at mcgill.ca>", desc.getCustom().getAdditionalProperties().get("cbrain:author"));
+        Assertions.assertEquals("Natacha Beck <natacha.beck at mcgill.ca>",
+                desc.getCustom().getAdditionalProperties().get("cbrain:author"));
         Assertions.assertEquals(true, desc.getCustom().getAdditionalProperties().get("cbrain:readonly-input-files"));
-
 
         // container
         Assertions.assertEquals(ContainerImage.Type.DOCKER, desc.getContainerImage().getType());
@@ -49,10 +44,12 @@ public class BoutiquesParsingIT extends BaseApplicationSpringIT {
         Assertions.assertEquals(Input.Type.FILE, licenseInput.get().getType());
         Assertions.assertEquals("[LICENSE_FILE]", licenseInput.get().getValueKey());
 
-        Optional<Input> directivesInput = desc.getInputs().stream().filter(i -> "directives".equals(i.getId())).findAny();
+        Optional<Input> directivesInput = desc.getInputs().stream().filter(i -> "directives".equals(i.getId()))
+                .findAny();
         Assertions.assertTrue(directivesInput.isPresent());
         Assertions.assertEquals(Input.Type.STRING, directivesInput.get().getType());
-        Assertions.assertTrue(directivesInput.get().getValueChoices().containsAll(Arrays.asList("-all", "-autorecon2", "-autorecon2-perhemi")));
+        Assertions.assertTrue(directivesInput.get().getValueChoices()
+                .containsAll(Arrays.asList("-all", "-autorecon2", "-autorecon2-perhemi")));
 
         // outputs
         Assertions.assertEquals(1, desc.getOutputFiles().size());
@@ -61,6 +58,5 @@ public class BoutiquesParsingIT extends BaseApplicationSpringIT {
         Assertions.assertEquals("[RESULTS]", desc.getOutputFiles().iterator().next().getValueKey());
 
     }
-
 
 }

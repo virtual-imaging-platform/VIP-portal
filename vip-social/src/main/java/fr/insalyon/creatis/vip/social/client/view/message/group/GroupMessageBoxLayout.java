@@ -68,15 +68,16 @@ public class GroupMessageBoxLayout extends HLayout {
         mainLayout.setHeight(50);
         mainLayout.setAlign(Alignment.CENTER);
 
-        mainLayout.addMember(WidgetUtil.getLabel("<b>" + message.getSender().getFullName()
-                + "</b>: " + message.getTitle(), 15, Cursor.HAND));
+        mainLayout.addMember(WidgetUtil
+                .getLabel("<b>" + message.getSender().getFullName() + "</b>: " + message.getTitle(), 15, Cursor.HAND));
 
         String messageSummary = message.getMessage().substring(0, Math.min(50, message.getMessage().length()));
-        mainLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">"
-                + messageSummary + "...</font>", 15, Cursor.HAND));
+        mainLayout.addMember(
+                WidgetUtil.getLabel("<font color=\"#666666\">" + messageSummary + "...</font>", 15, Cursor.HAND));
 
         mainLayout.addClickHandler(new ClickHandler() {
 
+            @Override
             public void onClick(ClickEvent event) {
                 setBackgroundColor("#FFFFFF");
                 new GroupMessageViewerWindow(message).show();
@@ -96,8 +97,7 @@ public class GroupMessageBoxLayout extends HLayout {
         dateLayout.setWidth(150);
         dateLayout.setAlign(VerticalAlignment.TOP);
 
-        dateLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">"
-                + message.getPosted() + "</font>", 15));
+        dateLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">" + message.getPosted() + "</font>", 15));
 
         this.addMember(dateLayout);
     }
@@ -118,6 +118,7 @@ public class GroupMessageBoxLayout extends HLayout {
             removeImg.setPrompt("Remove");
             removeImg.addClickHandler(new ClickHandler() {
 
+                @Override
                 public void onClick(ClickEvent event) {
                     remove();
                 }
@@ -132,16 +133,20 @@ public class GroupMessageBoxLayout extends HLayout {
 
         SC.confirm("Do you really want to remove this message?", new BooleanCallback() {
 
+            @Override
             public void execute(Boolean value) {
 
                 if (value != null && value) {
                     SocialServiceAsync service = SocialService.Util.getInstance();
                     AsyncCallback<Void> callback = new AsyncCallback<Void>() {
 
+                        @Override
                         public void onFailure(Throwable caught) {
-                            Layout.getInstance().setWarningMessage("Unable to remove message:<br />" + caught.getMessage());
+                            Layout.getInstance()
+                                    .setWarningMessage("Unable to remove message:<br />" + caught.getMessage());
                         }
 
+                        @Override
                         public void onSuccess(Void result) {
                             destroy();
                         }

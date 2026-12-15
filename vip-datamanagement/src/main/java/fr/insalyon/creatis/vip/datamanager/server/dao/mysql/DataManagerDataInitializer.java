@@ -1,6 +1,7 @@
 package fr.insalyon.creatis.vip.datamanager.server.dao.mysql;
 
 import fr.insalyon.creatis.vip.core.server.dao.mysql.TableInitializer;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,8 +12,6 @@ import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.sql.DataSource;
-
 @Component
 @Transactional
 public class DataManagerDataInitializer extends JdbcDaoSupport {
@@ -22,8 +21,7 @@ public class DataManagerDataInitializer extends JdbcDaoSupport {
     private TableInitializer tableInitializer;
 
     @Autowired
-    public DataManagerDataInitializer(
-            DataSource dataSource, TableInitializer tableInitializer) {
+    public DataManagerDataInitializer(DataSource dataSource, TableInitializer tableInitializer) {
         setDataSource(dataSource);
         this.tableInitializer = tableInitializer;
     }
@@ -33,24 +31,15 @@ public class DataManagerDataInitializer extends JdbcDaoSupport {
     public void onStartup() {
         logger.info("Configuring VIP External Platforms database.");
         tableInitializer.createTable("VIPExternalPlatforms",
-                "identifier VARCHAR(50) NOT NULL, "
-                        + "type VARCHAR(50) NOT NULL, "
-                        + "description VARCHAR(1000), "
-                        + "url VARCHAR(255), "
-                        + "upload_url VARCHAR(255), "
-                        + "keycloak_client_id VARCHAR(255), "
-                        + "refresh_token_url VARCHAR(255), "
-                        + "PRIMARY KEY (identifier)");
+                "identifier VARCHAR(50) NOT NULL, " + "type VARCHAR(50) NOT NULL, " + "description VARCHAR(1000), "
+                        + "url VARCHAR(255), " + "upload_url VARCHAR(255), " + "keycloak_client_id VARCHAR(255), "
+                        + "refresh_token_url VARCHAR(255), " + "PRIMARY KEY (identifier)");
 
         logger.info("Configuring VIP api keys database.");
         tableInitializer.createTable("VIPApiKeys",
-                "email VARCHAR(255),"
-                        + "identifier VARCHAR(50) NOT NULL,"
-                        + "apiKey VARCHAR(255),"
-                        + "FOREIGN KEY (email) REFERENCES VIPUsers(email)"
-                        + "  ON DELETE CASCADE ON UPDATE CASCADE,"
-                        + "FOREIGN KEY (identifier)"
-                        + "  REFERENCES VIPExternalPlatforms(identifier)"
+                "email VARCHAR(255)," + "identifier VARCHAR(50) NOT NULL," + "apiKey VARCHAR(255),"
+                        + "FOREIGN KEY (email) REFERENCES VIPUsers(email)" + "  ON DELETE CASCADE ON UPDATE CASCADE,"
+                        + "FOREIGN KEY (identifier)" + "  REFERENCES VIPExternalPlatforms(identifier)"
                         + "  ON DELETE CASCADE ON UPDATE CASCADE");
     }
 }

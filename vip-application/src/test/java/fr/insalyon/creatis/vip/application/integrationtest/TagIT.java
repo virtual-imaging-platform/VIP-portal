@@ -3,22 +3,16 @@ package fr.insalyon.creatis.vip.application.integrationtest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
-import fr.insalyon.creatis.vip.core.integrationtest.WithMockAdmin;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.core.client.VipException;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.security.test.context.support.WithSecurityContext;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import fr.insalyon.creatis.vip.core.integrationtest.WithMockAdmin;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class TagIT extends BaseApplicationSpringIT {
 
@@ -27,10 +21,11 @@ public class TagIT extends BaseApplicationSpringIT {
     private AppVersion appVersion;
 
     @BeforeEach
+    @Override
     public void setUp() throws Exception {
         super.setUp();
         app = new Application("applicationA", "super citation");
-        appVersion = new AppVersion("applicationA", "0.1","{}", false);
+        appVersion = new AppVersion("applicationA", "0.1", "{}", false);
         tag = new Tag("bla", "blou", Tag.ValueType.STRING, "applicationA", "0.1", true, true);
         asAdminContext(() -> {
             appBusiness.add(app);
@@ -73,9 +68,12 @@ public class TagIT extends BaseApplicationSpringIT {
 
     @Test
     public void getAll() throws VipException {
-        Tag bis = new Tag("bli", "ilb", Tag.ValueType.STRING, appVersion.getApplicationName(), appVersion.getVersion(), false, false);
-        Tag bis2 = new Tag("bleu", "uelb", Tag.ValueType.STRING, appVersion.getApplicationName(), appVersion.getVersion(), false, false);
-        Tag bis3 = new Tag("blui", "iulb", Tag.ValueType.STRING, appVersion.getApplicationName(), appVersion.getVersion(), false, false);
+        Tag bis = new Tag("bli", "ilb", Tag.ValueType.STRING, appVersion.getApplicationName(), appVersion.getVersion(),
+                false, false);
+        Tag bis2 = new Tag("bleu", "uelb", Tag.ValueType.STRING, appVersion.getApplicationName(),
+                appVersion.getVersion(), false, false);
+        Tag bis3 = new Tag("blui", "iulb", Tag.ValueType.STRING, appVersion.getApplicationName(),
+                appVersion.getVersion(), false, false);
 
         tagBusiness.add(bis);
         tagBusiness.add(bis2);
@@ -91,7 +89,7 @@ public class TagIT extends BaseApplicationSpringIT {
         Application app2 = new Application("applicationC", "super citation");
         AppVersion appVersion2 = new AppVersion("applicationC", "0.3", "{}", false);
         List<Tag> result = new ArrayList<>();
-        
+
         Tag bis = new Tag("bli", "ilb", Tag.ValueType.STRING, appVersion1, false, false);
         Tag bis2 = new Tag("bleu", "uelb", Tag.ValueType.STRING, appVersion1, true, true);
         Tag bis3 = new Tag("blui", "iulb", Tag.ValueType.STRING, appVersion2, false, true);
@@ -106,7 +104,7 @@ public class TagIT extends BaseApplicationSpringIT {
 
         result = tagBusiness.getTags(appVersion1);
         assertEquals(2, result.size());
-        assertEquals(bis2, result.get(0));        
-        assertEquals(bis, result.get(1));        
+        assertEquals(bis2, result.get(0));
+        assertEquals(bis, result.get(1));
     }
 }

@@ -1,18 +1,15 @@
 package fr.insalyon.creatis.vip.application.models;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import java.util.Objects;
-
 import com.google.gwt.user.client.rpc.IsSerializable;
-
 import fr.insalyon.creatis.vip.core.server.inter.DataViews;
+import java.util.Objects;
 
 @JsonView(DataViews.User.class)
 public class Tag implements IsSerializable {
 
     public enum ValueType {
-        STRING,
-        BOOLEAN;
+        STRING, BOOLEAN;
     }
 
     private String key;
@@ -23,20 +20,16 @@ public class Tag implements IsSerializable {
     private boolean visible;
     private boolean boutiques;
 
-    public Tag() {}
-
-    public Tag(Tag other) {
-        this(
-            other.getKey(), 
-            other.getValue(), 
-            other.getType(), 
-            other.getApplication(), 
-            other.getVersion(), 
-            other.isVisible(), 
-            other.isBoutiques());
+    public Tag() {
     }
 
-    public Tag(String key, String value, ValueType type, String application, String version, boolean visible, boolean boutiques) {
+    public Tag(Tag other) {
+        this(other.getKey(), other.getValue(), other.getType(), other.getApplication(), other.getVersion(),
+                other.isVisible(), other.isBoutiques());
+    }
+
+    public Tag(String key, String value, ValueType type, String application, String version, boolean visible,
+            boolean boutiques) {
         this.key = key;
         this.value = value;
         this.type = type;
@@ -52,25 +45,21 @@ public class Tag implements IsSerializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
 
         Tag tag = (Tag) obj;
-        
-        return 
-            key.equals(tag.getKey()) &&
-            value.equals(tag.getValue()) &&
-            type.equals(tag.getType()) &&
-            application.equals(tag.getApplication()) &&
-            version.equals(tag.getVersion()) &&
-            visible == tag.isVisible() &&
-            boutiques == tag.isBoutiques();
+
+        return key.equals(tag.getKey()) && value.equals(tag.getValue()) && type.equals(tag.getType())
+                && application.equals(tag.getApplication()) && version.equals(tag.getVersion())
+                && visible == tag.isVisible() && boutiques == tag.isBoutiques();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                key, value, type, application, version, visible, boutiques);
+        return Objects.hash(key, value, type, application, version, visible, boutiques);
     }
 
     @Override
@@ -101,7 +90,6 @@ public class Tag implements IsSerializable {
     public void setType(ValueType type) {
         this.type = type;
     }
-
 
     public String getApplication() {
         return application;

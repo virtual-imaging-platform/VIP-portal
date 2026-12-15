@@ -45,7 +45,7 @@ public class LogsTab extends Tab {
     public LogsTab(String simulationID) {
 
         this.simulationID = simulationID;
-        
+
         this.setTitle(Canvas.imgHTML(ApplicationConstants.ICON_LOG));
         this.setPrompt("Logs");
 
@@ -107,7 +107,7 @@ public class LogsTab extends Tab {
     }
 
     private void configureToolStrip() {
-        
+
         toolStrip = new ToolStrip();
         toolStrip.setWidth100();
 
@@ -143,7 +143,7 @@ public class LogsTab extends Tab {
             }
         });
         toolStrip.addButton(refreshButton);
-        
+
         ToolStripButton homeButton = new ToolStripButton();
         homeButton.setIcon(CoreConstants.ICON_HOME);
         homeButton.setTooltip("Home");
@@ -200,8 +200,7 @@ public class LogsTab extends Tab {
         } else {
             folder = folder.replace("/" + simulationID + "", "");
         }
-        new LogsContextMenu(this, simulationID, dataName,
-                folder, type.contains("file")).showContextMenu();
+        new LogsContextMenu(this, simulationID, dataName, folder, type.contains("file")).showContextMenu();
     }
 
     public ModalWindow getModal() {

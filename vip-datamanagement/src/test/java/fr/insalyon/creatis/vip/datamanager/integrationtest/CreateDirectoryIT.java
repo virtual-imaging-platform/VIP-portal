@@ -1,11 +1,18 @@
 package fr.insalyon.creatis.vip.datamanager.integrationtest;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.integrationtest.BaseInternalApiSpringIT;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants;
-
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -13,29 +20,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.web.util.UriUtils;
 
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 public class CreateDirectoryIT extends BaseInternalApiSpringIT {
 
     /**
-     * when creating a directory.
-     * Needs :
-     * - a pathinfo on the path (verify not exist)
-     * - a pathinfo on the parent (verify exist and a folder) if necessary
+     * when creating a directory. Needs : - a pathinfo on the path (verify not exist) - a pathinfo on the parent (verify
+     * exist and a folder) if necessary
      */
 
     private User basicUser;
     private Group groupTest1;
     private Group groupTest2;
 
-    @Autowired StorageTestConfigurer utils;
+    @Autowired
+    StorageTestConfigurer utils;
 
     @BeforeEach
     @Override
@@ -50,14 +47,11 @@ public class CreateDirectoryIT extends BaseInternalApiSpringIT {
 
     public void expectOkOnUserPath(User user, String newDirPath) throws Exception {
         String fullPath = Path.of("/vip/Home", newDirPath).toString();
-        URI uri = URI.create("/internal/storage/directories"
-                + UriUtils.encodePath(fullPath, StandardCharsets.UTF_8));
+        URI uri = URI.create("/internal/storage/directories" + UriUtils.encodePath(fullPath, StandardCharsets.UTF_8));
 
-        var result = mockMvc.perform(post(uri)
-                        .with(getUserSecurityMock(user))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andDo(print())
-                .andReturn();
+        var result = mockMvc
+                .perform(post(uri).with(getUserSecurityMock(user)).with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andDo(print()).andReturn();
 
         int status = result.getResponse().getStatus();
         String responseBody = result.getResponse().getContentAsString();
@@ -71,41 +65,29 @@ public class CreateDirectoryIT extends BaseInternalApiSpringIT {
 
     public void expectOkOnGroupPath(User user, Group group, String newDirPath) throws Exception {
         String fullPath = Path.of("/vip", group.getName() + DataManagerConstants.GROUP_APPEND, newDirPath).toString();
-        URI uri = URI.create("/internal/storage/directories"
-                + UriUtils.encodePath(fullPath, StandardCharsets.UTF_8));
+        URI uri = URI.create("/internal/storage/directories" + UriUtils.encodePath(fullPath, StandardCharsets.UTF_8));
 
-        mockMvc.perform(post(uri)
-                        .with(getUserSecurityMock(user))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andDo(print())
-                .andExpect(status().isCreated());
+        mockMvc.perform(post(uri).with(getUserSecurityMock(user)).with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andDo(print()).andExpect(status().isCreated());
 
         utils.verifyCreateFolderForGroup(group, newDirPath, 1);
     }
 
     public void expectBadRequestOnPath(User user, String newDirPath, Integer expectedErrorCode) throws Exception {
-        URI uri = URI.create("/internal/storage/directories"
-                + UriUtils.encodePath(newDirPath, StandardCharsets.UTF_8));
+        URI uri = URI.create("/internal/storage/directories" + UriUtils.encodePath(newDirPath, StandardCharsets.UTF_8));
 
-        mockMvc.perform(post(uri)
-                        .with(getUserSecurityMock(user))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andDo(print())
-                .andExpect(status().isBadRequest())
+        mockMvc.perform(post(uri).with(getUserSecurityMock(user)).with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andDo(print()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value(expectedErrorCode));
 
         utils.verifyNoCreateFolder();
     }
 
     public void expectForbiddenOnPath(User user, String newDirPath, Integer expectedErrorCode) throws Exception {
-        URI uri = URI.create("/internal/storage/directories"
-                + UriUtils.encodePath(newDirPath, StandardCharsets.UTF_8));
+        URI uri = URI.create("/internal/storage/directories" + UriUtils.encodePath(newDirPath, StandardCharsets.UTF_8));
 
-        mockMvc.perform(post(uri)
-                        .with(getUserSecurityMock(user))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andDo(print())
-                .andExpect(status().isForbidden())
+        mockMvc.perform(post(uri).with(getUserSecurityMock(user)).with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andDo(print()).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value(expectedErrorCode));
 
         utils.verifyNoCreateFolder();
@@ -155,14 +137,9 @@ public class CreateDirectoryIT extends BaseInternalApiSpringIT {
         expectForbiddenOnPath(basicUser, "/vip/groupTest2 (group)/newDir", 4001);
     }
 
-     /*
-        Error cases :
-        - dir/file already exist
-        - parent dir does not exist
-        - parent dir is a file
-        - creating /vip or /vip/something
-        - dir not starting with /vip
-        - creating with forbidden ..
+    /*
+     * Error cases : - dir/file already exist - parent dir does not exist - parent dir is a file - creating /vip or
+     * /vip/something - dir not starting with /vip - creating with forbidden ..
      */
 
     @Test
@@ -197,7 +174,6 @@ public class CreateDirectoryIT extends BaseInternalApiSpringIT {
 
         expectBadRequestOnPath(basicUser, "/vip/Home/path/to/newDir", 4005);
     }
-
 
     @Test
     public void testOtherErrorCases() throws Exception {

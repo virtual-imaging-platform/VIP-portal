@@ -1,25 +1,7 @@
 package fr.insalyon.creatis.vip.applicationimporter.server.rpc;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import fr.insalyon.creatis.boutiques.model.BoutiquesDescriptor;
 import fr.insalyon.creatis.vip.application.models.Tag;
 import fr.insalyon.creatis.vip.application.models.Tag.ValueType;
@@ -29,9 +11,15 @@ import fr.insalyon.creatis.vip.applicationimporter.client.rpc.ApplicationImporte
 import fr.insalyon.creatis.vip.applicationimporter.server.business.ApplicationImporterBusiness;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import jakarta.servlet.ServletException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ApplicationImporterServiceImpl extends fr.insalyon.creatis.vip.core.server.rpc.AbstractRemoteServiceServlet
-        implements ApplicationImporterService {
+        implements
+            ApplicationImporterService {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -46,23 +34,20 @@ public class ApplicationImporterServiceImpl extends fr.insalyon.creatis.vip.core
     @Override
     public String readAndValidateBoutiquesFile(String fileLFN) throws ApplicationImporterException {
         try {
-            trace(logger, "Reading file "+fileLFN+" as string.");
-            return applicationImporterBusiness.readAndValidationBoutiquesFile(
-                    fileLFN, getSessionUser());
+            trace(logger, "Reading file " + fileLFN + " as string.");
+            return applicationImporterBusiness.readAndValidationBoutiquesFile(fileLFN, getSessionUser());
         } catch (VipException ex) {
             throw new ApplicationImporterException(ex);
         }
     }
 
     @Override
-    public void createApplication(BoutiquesApplication bt, boolean overwriteVersion,
-            List<Tag> tags, List<String> resources)
-            throws ApplicationImporterException {
+    public void createApplication(BoutiquesApplication bt, boolean overwriteVersion, List<Tag> tags,
+            List<String> resources) throws ApplicationImporterException {
         try {
             trace(logger, "Creating application");
 
-            applicationImporterBusiness.createApplication(
-                    bt, overwriteVersion, tags, resources, getSessionUser());
+            applicationImporterBusiness.createApplication(bt, overwriteVersion, tags, resources, getSessionUser());
         } catch (VipException ex) {
             throw new ApplicationImporterException(ex);
         }
@@ -92,7 +77,9 @@ public class ApplicationImporterServiceImpl extends fr.insalyon.creatis.vip.core
                     } else if (v instanceof String) {
                         tags.add(new Tag(k, String.valueOf(v), ValueType.STRING, null, null, true, true));
                     } else {
-                        throw new ApplicationImporterException("List<String>, String and Boolean are the only types supported in tags values: "+ v.getClass().toString());
+                        throw new ApplicationImporterException(
+                                "List<String>, String and Boolean are the only types supported in tags values: "
+                                        + v.getClass().toString());
                     }
                 }
             }

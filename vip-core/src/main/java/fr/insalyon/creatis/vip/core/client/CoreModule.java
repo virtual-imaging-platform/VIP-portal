@@ -1,10 +1,5 @@
 package fr.insalyon.creatis.vip.core.client;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.google.gwt.user.client.ui.Frame;
 import com.smartgwt.client.widgets.Button;
@@ -17,7 +12,6 @@ import com.smartgwt.client.widgets.events.CloseClickHandler;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.tab.Tab;
 import com.smartgwt.client.widgets.toolbar.ToolStripButton;
-
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationService;
 import fr.insalyon.creatis.vip.core.client.rpc.ConfigurationServiceAsync;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
@@ -33,6 +27,10 @@ import fr.insalyon.creatis.vip.core.client.view.main.SystemTileGrid;
 import fr.insalyon.creatis.vip.core.client.view.user.AccountTab;
 import fr.insalyon.creatis.vip.core.client.view.user.UserMenuButton;
 import fr.insalyon.creatis.vip.core.models.User;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  *
@@ -44,7 +42,7 @@ public class CoreModule extends Module {
     private static GeneralTileGrid generalTileGrid;
     private static SystemTileGrid systemTileGrid;
     private static HomeTab homeTab;
-    private static Map<String,Runnable> homePageActions;
+    private static Map<String, Runnable> homePageActions;
     public static List<String> accountTypes;
 
     public CoreModule() {
@@ -68,33 +66,33 @@ public class CoreModule extends Module {
 
         // open account tab to accept the terms of use if necessary
         if (!user.hasAcceptTermsOfUse()) {
-            final AccountTab accountTab =
-                (AccountTab) Layout.getInstance().addTab(
-                    CoreConstants.TAB_ACCOUNT, AccountTab::new);
+            final AccountTab accountTab = (AccountTab) Layout.getInstance().addTab(CoreConstants.TAB_ACCOUNT,
+                    AccountTab::new);
             showDialog("Please accept our Terms of Use", accountTab);
         }
 
         // check if the user has requested an email change
         if (user.getNextEmail() != null) {
-            Layout.getInstance().setNoticeMessage("You have requested an email address change. Please validate it in your account page", 10);
+            Layout.getInstance().setNoticeMessage(
+                    "You have requested an email address change. Please validate it in your account page", 10);
         }
 
-        //call to terms of use
+        // call to terms of use
         if (user.hasAcceptTermsOfUse()) {
             final AsyncCallback<Boolean> callback = new AsyncCallback<Boolean>() {
                 @Override
                 public void onFailure(Throwable caught) {
 
-                    Layout.getInstance().setWarningMessage("Cannot get last update of Terms of Use" + caught.getMessage(), 10);
+                    Layout.getInstance()
+                            .setWarningMessage("Cannot get last update of Terms of Use" + caught.getMessage(), 10);
 
                 }
 
                 @Override
                 public void onSuccess(Boolean result) {
                     if (result) {
-                        final AccountTab accountTab =
-                            (AccountTab) Layout.getInstance().addTab(
-                                CoreConstants.TAB_ACCOUNT, AccountTab::new);
+                        final AccountTab accountTab = (AccountTab) Layout.getInstance()
+                                .addTab(CoreConstants.TAB_ACCOUNT, AccountTab::new);
                         showDialog("Our Terms of Use have changed. Please accept them again.", accountTab);
 
                     }
@@ -113,8 +111,7 @@ public class CoreModule extends Module {
         helpButton.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                Layout.getInstance().addTab(
-                    CoreConstants.TAB_CONTACT, ContactTab::new);
+                Layout.getInstance().addTab(CoreConstants.TAB_CONTACT, ContactTab::new);
             }
         });
 
@@ -124,7 +121,8 @@ public class CoreModule extends Module {
         docButton.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                com.google.gwt.user.client.Window.open("https://github.com/virtual-imaging-platform/VIP-portal/wiki", "_blank", "");
+                com.google.gwt.user.client.Window.open("https://github.com/virtual-imaging-platform/VIP-portal/wiki",
+                        "_blank", "");
             }
         });
 
@@ -141,7 +139,8 @@ public class CoreModule extends Module {
     /**
      * Adds an application parser to the general tile grid.
      *
-     * @param parser Application parser
+     * @param parser
+     *            Application parser
      */
     public static void addGeneralApplicationParser(ApplicationParser parser) {
 
@@ -151,7 +150,8 @@ public class CoreModule extends Module {
     /**
      * Adds an application parser to the system tile grid.
      *
-     * @param parser Application parser
+     * @param parser
+     *            Application parser
      */
     public static void addSystemApplicationParser(ApplicationParser parser) {
         systemTileGrid.addParser(parser);
@@ -221,13 +221,14 @@ public class CoreModule extends Module {
         ok.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                //mettre a jour le champs de la base de donner
+                // mettre a jour le champs de la base de donner
                 ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
                 final AsyncCallback<Void> callback = new AsyncCallback<Void>() {
                     @Override
                     public void onFailure(Throwable caught) {
 
-                        Layout.getInstance().setWarningMessage("can't update field terms of use" + caught.getMessage(), 10);
+                        Layout.getInstance().setWarningMessage("can't update field terms of use" + caught.getMessage(),
+                                10);
                     }
 
                     @Override

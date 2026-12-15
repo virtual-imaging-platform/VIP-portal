@@ -42,7 +42,8 @@ public class ManageCachedFilesContextMenu extends Menu {
                                 @Override
                                 public void onFailure(Throwable caught) {
                                     modal.hide();
-                                    Layout.getInstance().setWarningMessage("Unable to delete file:<br />" + caught.getMessage());
+                                    Layout.getInstance()
+                                            .setWarningMessage("Unable to delete file:<br />" + caught.getMessage());
                                 }
 
                                 @Override

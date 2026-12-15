@@ -13,13 +13,10 @@ import com.smartgwt.client.widgets.layout.HLayout;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.FieldUtil;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
-import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.social.client.SocialConstants;
 import fr.insalyon.creatis.vip.social.client.rpc.SocialService;
 import fr.insalyon.creatis.vip.social.client.rpc.SocialServiceAsync;
 import fr.insalyon.creatis.vip.social.client.view.common.AbstractComposeWindow;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
@@ -42,16 +39,16 @@ public class MessageComposerWindowToReportIssue extends AbstractComposeWindow {
         HLayout buttonsLayout = new HLayout(5);
         Label sendLabel = WidgetUtil.getLabel("Send Message", SocialConstants.ICON_SEND, 15, Cursor.HAND);
         sendLabel.addClickHandler(new ClickHandler() {
+            @Override
             public void onClick(ClickEvent event) {
                 if (form.validate()) {
-                    sendMessage(subjectItem.getValueAsString().trim(),
-                            richTextEditor.getValue(), workflowID, simulationNames);
+                    sendMessage(subjectItem.getValueAsString().trim(), richTextEditor.getValue(), workflowID,
+                            simulationNames);
                 }
             }
         });
         buttonsLayout.addMember(sendLabel);
         vLayout.addMember(buttonsLayout);
-
 
         subjectItem = FieldUtil.getTextItem(350, true, "Subject", "[0-9.,A-Za-z-+/_(): ]");
 
@@ -63,19 +60,21 @@ public class MessageComposerWindowToReportIssue extends AbstractComposeWindow {
         richTextEditor.setOverflow(Overflow.HIDDEN);
         richTextEditor.setCanDragResize(true);
         richTextEditor.setShowEdges(true);
-        richTextEditor.setControlGroups("fontControls", "formatControls",
-                "styleControls", "editControls", "colorControls", "insertControls");
+        richTextEditor.setControlGroups("fontControls", "formatControls", "styleControls", "editControls",
+                "colorControls", "insertControls");
         vLayout.addMember(richTextEditor);
     }
     private void sendMessage(String subject, String message, List<String> workflowID, List<String> simulationNames) {
 
         SocialServiceAsync service = SocialService.Util.getInstance();
         AsyncCallback<Void> callback = new AsyncCallback<Void>() {
+            @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
                 Layout.getInstance().setWarningMessage("Unable to send message:<br />" + caught.getMessage());
             }
 
+            @Override
             public void onSuccess(Void result) {
                 destroy();
                 Layout.getInstance().setNoticeMessage("Message successfully sent.");

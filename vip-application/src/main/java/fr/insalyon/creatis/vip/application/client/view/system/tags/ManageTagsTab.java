@@ -10,21 +10,21 @@ public class ManageTagsTab extends AbstractManageTab {
 
     private TagLayout tagLayout;
     private EditTagLayout editLayout;
-    
+
     public ManageTagsTab() {
-        
+
         super(ApplicationConstants.ICON_TAG, ApplicationConstants.APP_TAG, ApplicationConstants.TAB_MANAGE_TAG);
-        
+
         tagLayout = new TagLayout();
         editLayout = new EditTagLayout();
-        
+
         HLayout hLayout = new HLayout(5);
         hLayout.addMember(tagLayout);
         hLayout.addMember(editLayout);
-        
+
         vLayout.addMember(hLayout);
     }
-    
+
     public void loadTags() {
         tagLayout.loadData();
     }

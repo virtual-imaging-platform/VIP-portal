@@ -81,28 +81,24 @@ public class EditGroupLayout extends AbstractFormLayout {
         isAutoField.setShowTitle(false);
         isAutoField.setWidth(350);
 
-        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent event) {
-                        if (nameItem.validate()) {
-                            save(nameItem.getValueAsString().trim(),
-                                    isPublicField.getValueAsBoolean(),
-                                    typeFieldList.getValueAsString(),
-                                    isAutoField.getValueAsBoolean());
-                        }
-                    }
-                });
+        saveButton = WidgetUtil.getIButton("Save", CoreConstants.ICON_SAVED, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent event) {
+                if (nameItem.validate()) {
+                    save(nameItem.getValueAsString().trim(), isPublicField.getValueAsBoolean(),
+                            typeFieldList.getValueAsString(), isAutoField.getValueAsBoolean());
+                }
+            }
+        });
 
-        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE,
-                new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent event) {
-                        if (nameItem.validate()) {
-                            remove(nameItem.getValueAsString().trim());
-                        }
-                    }
-                });
+        removeButton = WidgetUtil.getIButton("Remove", CoreConstants.ICON_DELETE, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent event) {
+                if (nameItem.validate()) {
+                    remove(nameItem.getValueAsString().trim());
+                }
+            }
+        });
         removeButton.setDisabled(true);
 
         usersGrid = buildUsersGrid();
@@ -135,7 +131,8 @@ public class EditGroupLayout extends AbstractFormLayout {
             removeButton.setDisabled(false);
             loadUsers();
             loadItems(name);
-            dynamicLabel.setContents("<b>" + type.substring(0, 1).toUpperCase() + type.substring(1).toLowerCase() + " List" + "</b>");
+            dynamicLabel.setContents(
+                    "<b>" + type.substring(0, 1).toUpperCase() + type.substring(1).toLowerCase() + " List" + "</b>");
 
         } else {
             oldName = null;
@@ -186,8 +183,7 @@ public class EditGroupLayout extends AbstractFormLayout {
                 Layout.getInstance().setNoticeMessage("You successfully " + text + " a group:<br />");
 
                 setGroup(null, false, null, false);
-                ((ManageGroupsTab) Layout.getInstance().getTab(
-                        CoreConstants.TAB_MANAGE_GROUPS)).loadGroups();
+                ((ManageGroupsTab) Layout.getInstance().getTab(CoreConstants.TAB_MANAGE_GROUPS)).loadGroups();
             }
         };
     }
@@ -205,32 +201,28 @@ public class EditGroupLayout extends AbstractFormLayout {
                     rollOverCanvas.setWidth(50);
                     rollOverCanvas.setHeight(22);
 
-                    rollOverCanvas.addMember(FieldUtil.getImgButton(
-                            CoreConstants.ICON_DELETE, "Remove user from this group",
-                            new ClickHandler() {
+                    rollOverCanvas.addMember(FieldUtil.getImgButton(CoreConstants.ICON_DELETE,
+                            "Remove user from this group", new ClickHandler() {
                                 @Override
                                 public void onClick(ClickEvent event) {
                                     final String email = rollOverRecord.getAttribute("email");
-                                    SC.ask("Do you really want to remove the user \""
-                                            + email + "\" from this group?", new BooleanCallback() {
-                                        @Override
-                                        public void execute(Boolean value) {
-                                            if (value) {
-                                                removeUserFromGroup(email);
-                                            }
-                                        }
-                                    });
+                                    SC.ask("Do you really want to remove the user \"" + email + "\" from this group?",
+                                            new BooleanCallback() {
+                                                @Override
+                                                public void execute(Boolean value) {
+                                                    if (value) {
+                                                        removeUserFromGroup(email);
+                                                    }
+                                                }
+                                            });
                                 }
                             }));
                 }
                 return rollOverCanvas;
             }
         };
-        setGridOptions(
-            grid,
-            "username", 
-            FieldUtil.getIconGridField("countryCodeIcon"),
-            new ListGridField("username", "Name"));
+        setGridOptions(grid, "username", FieldUtil.getIconGridField("countryCodeIcon"),
+                new ListGridField("username", "Name"));
         return grid;
     }
 
@@ -247,31 +239,27 @@ public class EditGroupLayout extends AbstractFormLayout {
                     rollOverCanvas.setWidth(50);
                     rollOverCanvas.setHeight(22);
 
-                    rollOverCanvas.addMember(FieldUtil.getImgButton(
-                            CoreConstants.ICON_DELETE, "Remove item from this group",
-                            new ClickHandler() {
+                    rollOverCanvas.addMember(FieldUtil.getImgButton(CoreConstants.ICON_DELETE,
+                            "Remove item from this group", new ClickHandler() {
                                 @Override
                                 public void onClick(ClickEvent event) {
                                     final String item = rollOverRecord.getAttribute("item");
-                                    SC.ask("Do you really want to remove the item \""
-                                            + item + "\" from this group?", new BooleanCallback() {
-                                        @Override
-                                        public void execute(Boolean value) {
-                                            if (value) {
-                                                removeItemFromGroup(item, nameItem.getValueAsString());
-                                            }
-                                        }
-                                    });
+                                    SC.ask("Do you really want to remove the item \"" + item + "\" from this group?",
+                                            new BooleanCallback() {
+                                                @Override
+                                                public void execute(Boolean value) {
+                                                    if (value) {
+                                                        removeItemFromGroup(item, nameItem.getValueAsString());
+                                                    }
+                                                }
+                                            });
                                 }
                             }));
                 }
                 return rollOverCanvas;
             }
         };
-        setGridOptions(
-            grid, 
-            "item",
-            new ListGridField("item", "Name"));
+        setGridOptions(grid, "item", new ListGridField("item", "Name"));
         return grid;
     }
 

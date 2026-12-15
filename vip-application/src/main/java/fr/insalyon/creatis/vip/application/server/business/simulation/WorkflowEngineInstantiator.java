@@ -1,10 +1,9 @@
 package fr.insalyon.creatis.vip.application.server.business.simulation;
 
-import java.nio.file.Path;
-
 import fr.insalyon.creatis.vip.application.client.view.monitor.WorkflowStatus;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.server.business.Server;
+import java.nio.file.Path;
 
 public abstract class WorkflowEngineInstantiator {
 
@@ -12,14 +11,12 @@ public abstract class WorkflowEngineInstantiator {
         RUNNING, COMPLETE, FAILED, TERMINATED, UNKNOWN
     }
 
-    public abstract String launch(String addressWS, String workflowContent, String inputs, String settings, String executorConfig, String proxyFileName)
-            throws VipException;
+    public abstract String launch(String addressWS, String workflowContent, String inputs, String settings,
+            String executorConfig, String proxyFileName) throws VipException;
 
-    public abstract void kill(String addressWS, String workflowID)
-            throws VipException;
+    public abstract void kill(String addressWS, String workflowID) throws VipException;
 
-    public abstract WorkflowStatus getStatus(String addressWS, String workflowID)
-            throws VipException;
+    public abstract WorkflowStatus getStatus(String addressWS, String workflowID) throws VipException;
 
     protected void loadTrustStore(Server server) {
         // Configuration SSL

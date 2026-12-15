@@ -85,18 +85,19 @@ public class ProgressLayout extends VLayout {
                 StringBuilder sb = new StringBuilder();
 
                 for (Activity processor : result) {
-                    
+
                     if (processor.getStatus() == ProcessorStatus.Completed) {
                         completed++;
-                    
+
                     } else if (processor.getStatus() == ProcessorStatus.Unstarted) {
                         active++;
-                    
+
                     } else if (processor.getStatus() == ProcessorStatus.Active) {
-                        
-                        completed += ((double) processor.getCompleted()) / (processor.getCompleted() + processor.getQueued());
+
+                        completed += ((double) processor.getCompleted())
+                                / (processor.getCompleted() + processor.getQueued());
                         active += ((double) processor.getQueued()) / (processor.getCompleted() + processor.getQueued());
-                        
+
                         if (sb.length() == 0) {
                             sb.append("<font color=\"#666666\">Running ");
                         } else {
@@ -107,7 +108,7 @@ public class ProgressLayout extends VLayout {
                 }
                 if (completed > 0 || active > 0) {
                     int progress = (int) ((completed * 100) / (active + completed));
-                    
+
                     if (progress == 100) {
                         barLayout.setBackgroundColor(JobStatus.Completed.getColor());
                         barLayout.setWidth100();

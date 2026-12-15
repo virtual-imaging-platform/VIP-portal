@@ -1,11 +1,5 @@
 package fr.insalyon.creatis.vip.application.client.view.launch;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
-
 import com.smartgwt.client.types.Alignment;
 import com.smartgwt.client.widgets.form.DynamicForm;
 import com.smartgwt.client.widgets.form.fields.FormItem;
@@ -13,8 +7,12 @@ import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.form.fields.TextItem;
 import com.smartgwt.client.widgets.form.validator.CustomValidator;
 import com.smartgwt.client.widgets.form.validator.RequiredIfValidator;
-
 import fr.insalyon.creatis.vip.application.models.boutiquesTools.BoutiquesNumberInput;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Representation of a number input. Notably allows validation of constraints on the number (integer, minimum, maximum),
@@ -40,8 +38,9 @@ public class NumberInputLayout extends InputLayout {
     /**
      * Return given enum value's name with only first letter in uppercase (used for displaying values)
      *
-     * @param enumValue Enum value
-     * @return          Formatted name as String
+     * @param enumValue
+     *            Enum value
+     * @return Formatted name as String
      */
     public static String camelName(Enum<?> enumValue) {
         String enumName = enumValue.name();
@@ -51,21 +50,23 @@ public class NumberInputLayout extends InputLayout {
     /**
      * Take an array of enum values and return an array of their names with only first letter in uppercase
      *
-     * @param enumValues    Array of Enum values
-     * @return              Array of Strings representing enumValues formatted names
+     * @param enumValues
+     *            Array of Enum values
+     * @return Array of Strings representing enumValues formatted names
      */
     public static List<String> camelNames(Enum<?>[] enumValues) {
         return Arrays.stream(enumValues).map(NumberInputLayout::camelName).collect(Collectors.toList());
     }
 
     /**
-     * @param value Object representing a field value
-     * @return      Float representing the same value, or null if value is not the representation of a Float
+     * @param value
+     *            Object representing a field value
+     * @return Float representing the same value, or null if value is not the representation of a Float
      */
-    public static Float valueAsFloat(Object value) throws NumberFormatException{
-        try{
+    public static Float valueAsFloat(Object value) throws NumberFormatException {
+        try {
             return Float.parseFloat(String.valueOf(value));
-        } catch (NumberFormatException exception){
+        } catch (NumberFormatException exception) {
             return null;
         }
     }
@@ -74,8 +75,10 @@ public class NumberInputLayout extends InputLayout {
      * Initialise graphical labels and main input form, which contains one value field and a SelectItem to display
      * instead a range layout (three value fields: start, step and end)
      *
-     * @param parsedInput   BoutiquesInputNumber to be represented
-     * @param parentLayout  LaunchFormLayout containing this
+     * @param parsedInput
+     *            BoutiquesInputNumber to be represented
+     * @param parentLayout
+     *            LaunchFormLayout containing this
      */
     public NumberInputLayout(final BoutiquesNumberInput parsedInput, LaunchFormLayout parentLayout) {
         super(parsedInput, parentLayout);
@@ -168,6 +171,7 @@ public class NumberInputLayout extends InputLayout {
 
     /**
      * Create an additional input field for current layout
+     *
      * @see InputLayout#createAdditionalForm()
      */
     @Override
@@ -183,13 +187,13 @@ public class NumberInputLayout extends InputLayout {
     }
 
     /**
-     * @return boolean: true if all additional fields in this have valid values, else otherwise. When range layout
-     *         is selected, additional fields are hidden and ignored, thus considered valid (true is returned)
+     * @return boolean: true if all additional fields in this have valid values, else otherwise. When range layout is
+     *         selected, additional fields are hidden and ignored, thus considered valid (true is returned)
      * @see InputLayout#validateAdditionalForms()
      */
     @Override
     protected boolean validateAdditionalForms() {
-        if(this.isRange()){
+        if (this.isRange()) {
             return true;
         }
         return super.validateAdditionalForms();
@@ -198,7 +202,8 @@ public class NumberInputLayout extends InputLayout {
     /**
      * Overwrite current values with given valueSet
      *
-     * @param valueList ValueSet containing values to write
+     * @param valueList
+     *            ValueSet containing values to write
      * @see InputLayout#overwriteValues(ValueSet)
      */
     @Override
@@ -254,10 +259,11 @@ public class NumberInputLayout extends InputLayout {
     }
 
     /**
-     * Create main input field. This master form contains a SelectItem to select List or Range
-     * layout, as well as fields for both layouts. Should be called only once by constructor
+     * Create main input field. This master form contains a SelectItem to select List or Range layout, as well as fields
+     * for both layouts. Should be called only once by constructor
      *
      * Note that validators for client-side validation logic are initialized here.
+     *
      * @see #configureValidators()
      */
     @Override
@@ -324,7 +330,7 @@ public class NumberInputLayout extends InputLayout {
             @Override
             protected boolean condition(Object value) {
                 Float floatValue = valueAsFloat((value));
-                if(floatValue != null){
+                if (floatValue != null) {
                     // Check that step is strictly positive
                     if (floatValue <= 0) {
                         this.setErrorMessage("Must be strictly positive.");
@@ -348,8 +354,7 @@ public class NumberInputLayout extends InputLayout {
                 requiredValidator);
         getRangeItem(RangeItem.STOP).setValidators(this.numberValidator, this.rangeValidator, rangeEndValidator,
                 requiredValidator);
-        getRangeItem(RangeItem.STEP).setValidators(rangeStepValidator, this.numberValidator,
-                requiredValidator);
+        getRangeItem(RangeItem.STEP).setValidators(rangeStepValidator, this.numberValidator, requiredValidator);
         this.masterForm.addItemChangedHandler(itemChangedEvent -> this.onValueChanged(itemChangedEvent.getItem()));
         valueItem.addIcon(this.addValueIcon); // If placed before call to setFields, the icon don't show
     }
@@ -357,13 +362,14 @@ public class NumberInputLayout extends InputLayout {
     /**
      * Set input layout to List (one or more value fields) or Range (three fields: Start, Step, End)
      *
-     * @param layoutType FormLayout indicating the layout to set
+     * @param layoutType
+     *            FormLayout indicating the layout to set
      */
     private void setLayout(FormLayout layoutType) {
         this.typeSelector.setValue(camelName(layoutType)); // Redundant only when called from typeSelector changedEvent
         FormItem valueField = this.masterForm.getField(MAIN_FIELD_NAME);
         switch (layoutType) {
-            case LIST:
+            case LIST :
                 // Show value fields, hide range fields
                 this.rangeItemAction(FormItem::hide);
                 this.additionalForms.forEach(DynamicForm::show);
@@ -371,7 +377,7 @@ public class NumberInputLayout extends InputLayout {
                 this.masterForm.setColWidths(0, 0);
                 this.masterForm.setNumCols(2);
                 break;
-            case RANGE:
+            case RANGE :
                 // Hide value fields, show range fields
                 this.rangeItemAction(FormItem::show);
                 this.additionalForms.forEach(DynamicForm::hide);
@@ -380,37 +386,37 @@ public class NumberInputLayout extends InputLayout {
                 this.masterForm.setColWidths(0, 32, 0, 30, 0, 28, 0);
                 this.masterForm.setFixedColWidths(true);
                 break;
-            default:
+            default :
                 throw new IllegalStateException("Unexpected value: " + layoutType);
         }
         this.onValueChanged();
     }
 
-    private FormItem getRangeItem(RangeItem type){
+    private FormItem getRangeItem(RangeItem type) {
         return this.masterForm.getField(camelName(type));
     }
     /**
      * Perform given action on each Range field (Start value, Step value and End value)
      *
-     * @param action Consumer<FormItem> to apply to Range fields
+     * @param action
+     *            Consumer<FormItem> to apply to Range fields
      */
-    private void rangeItemAction(Consumer<FormItem> action){
-        RangeItem.names.stream()
-                .map(this.masterForm::getField)
-                .forEach(action);
+    private void rangeItemAction(Consumer<FormItem> action) {
+        RangeItem.names.stream().map(this.masterForm::getField).forEach(action);
     }
 
     /**
      * @return FormLayout representing currently selected
-     * @throws IllegalStateException if selected value does not correspond to an existing FormLayout
+     * @throws IllegalStateException
+     *             if selected value does not correspond to an existing FormLayout
      */
-    public FormLayout getSelectedFormLayout() throws IllegalStateException{
+    public FormLayout getSelectedFormLayout() throws IllegalStateException {
         String selectedValue = ((String) this.typeSelector.getValue());
-        if(FormLayout.names.contains(selectedValue)){
+        if (FormLayout.names.contains(selectedValue)) {
             return FormLayout.valueOf(selectedValue.toUpperCase());
         } else {
-            throw new IllegalStateException("Unknown selected layout type. Only allowed values are "
-                    + FormLayout.names);
+            throw new IllegalStateException(
+                    "Unknown selected layout type. Only allowed values are " + FormLayout.names);
         }
     }
 

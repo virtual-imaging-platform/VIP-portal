@@ -3,13 +3,10 @@ package fr.insalyon.creatis.vip.publication.models;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.google.gwt.user.client.rpc.IsSerializable;
 
-
 public enum PublicationType implements IsSerializable {
 
-    ConferenceArticle("Article In Conference Proceedings"),
-    Journal("Journal Article"),
-    BookChapter("Book Chapter"),
-    Other("Other");
+    ConferenceArticle("Article In Conference Proceedings"), Journal("Journal Article"), BookChapter(
+            "Book Chapter"), Other("Other");
 
     private final String label;
 

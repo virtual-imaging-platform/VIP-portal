@@ -32,7 +32,8 @@ public class ManageOperationsToolStrip extends ToolStrip {
         refreshButton.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                ManageOperationsTab tab = (ManageOperationsTab) Layout.getInstance().getTab(DataManagerConstants.TAB_MANAGE_OPERATIONS);
+                ManageOperationsTab tab = (ManageOperationsTab) Layout.getInstance()
+                        .getTab(DataManagerConstants.TAB_MANAGE_OPERATIONS);
                 tab.loadData();
             }
         });
@@ -47,7 +48,8 @@ public class ManageOperationsToolStrip extends ToolStrip {
                     @Override
                     public void execute(Boolean value) {
                         if (value != null && value) {
-                            final ManageOperationsTab tab = (ManageOperationsTab) Layout.getInstance().getTab(DataManagerConstants.TAB_MANAGE_OPERATIONS);
+                            final ManageOperationsTab tab = (ManageOperationsTab) Layout.getInstance()
+                                    .getTab(DataManagerConstants.TAB_MANAGE_OPERATIONS);
                             List<String> ids = new ArrayList<String>();
 
                             for (ListGridRecord record : tab.getGridSelection()) {
@@ -60,7 +62,8 @@ public class ManageOperationsToolStrip extends ToolStrip {
                                 @Override
                                 public void onFailure(Throwable caught) {
                                     modal.hide();
-                                    Layout.getInstance().setWarningMessage("Unable to remove operations:<br />" + caught.getMessage());
+                                    Layout.getInstance().setWarningMessage(
+                                            "Unable to remove operations:<br />" + caught.getMessage());
                                 }
 
                                 @Override

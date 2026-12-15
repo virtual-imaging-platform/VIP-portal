@@ -1,18 +1,11 @@
 package fr.insalyon.creatis.vip.application.client.view.launch;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.util.SC;
 import com.smartgwt.client.widgets.Canvas;
 import com.smartgwt.client.widgets.IButton;
 import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.tab.Tab;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.ApplicationService;
 import fr.insalyon.creatis.vip.application.client.rpc.WorkflowService;
@@ -30,6 +23,11 @@ import fr.insalyon.creatis.vip.core.client.view.ModalWindow;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
 import fr.insalyon.creatis.vip.datamanager.client.DataManagerConstants;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -54,14 +52,12 @@ public class LaunchTab extends Tab {
     protected IButton saveInputsButton;
     protected IButton saveAsExampleButton;
 
-
     public LaunchTab(String applicationName, String applicationVersion, String applicationClass) {
         this(applicationName, applicationVersion, applicationClass, null, null);
     }
 
-    public LaunchTab(
-            String applicationName, String applicationVersion, String applicationClass,
-            String simulationName, Map<String, String> inputs) {
+    public LaunchTab(String applicationName, String applicationVersion, String applicationClass, String simulationName,
+            Map<String, String> inputs) {
 
         this.applicationName = applicationName;
         this.applicationVersion = applicationVersion;
@@ -69,8 +65,8 @@ public class LaunchTab extends Tab {
         this.simulationName = simulationName;
         this.inputs = inputs;
 
-        this.setTitle(Canvas.imgHTML(ApplicationConstants.ICON_APPLICATION) + " "
-                + applicationName + " " + applicationVersion);
+        this.setTitle(Canvas.imgHTML(ApplicationConstants.ICON_APPLICATION) + " " + applicationName + " "
+                + applicationVersion);
         this.setCanClose(true);
         this.setAttribute("paneMargin", 0);
         this.setID(ApplicationConstants.getLaunchTabID(applicationName));
@@ -93,23 +89,25 @@ public class LaunchTab extends Tab {
         return this.getAttributeAsString("ID") != null;
     }
 
-    protected void init() {}
+    protected void init() {
+    }
 
     protected void loadDescriptor() {
         modal.show("Loading launch panel...", true);
-        ApplicationService.Util.getInstance().getVersion(applicationName, applicationVersion, new AsyncCallback<AppVersion>() {
-            @Override
-            public void onFailure(Throwable caught) {
-                modal.hide();
-                Layout.getInstance().setWarningMessage("Unable to download application info:<br />"
-                        + caught.getMessage(), 10);
-            }
+        ApplicationService.Util.getInstance().getVersion(applicationName, applicationVersion,
+                new AsyncCallback<AppVersion>() {
+                    @Override
+                    public void onFailure(Throwable caught) {
+                        modal.hide();
+                        Layout.getInstance().setWarningMessage(
+                                "Unable to download application info:<br />" + caught.getMessage(), 10);
+                    }
 
-            @Override
-            public void onSuccess(AppVersion appVersion) {
-                loadBoutiquesDescriptor();
-            }
-        });
+                    @Override
+                    public void onSuccess(AppVersion appVersion) {
+                        loadBoutiquesDescriptor();
+                    }
+                });
     }
 
     /**
@@ -120,26 +118,27 @@ public class LaunchTab extends Tab {
             @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
-                Layout.getInstance().setWarningMessage("Unable to download application descriptor:<br />"
-                        + caught.getMessage(), 10);
+                Layout.getInstance().setWarningMessage(
+                        "Unable to download application descriptor:<br />" + caught.getMessage(), 10);
             }
 
             @Override
             public void onSuccess(String boutiquesDescriptorString) {
                 try {
-                    BoutiquesApplication applicationTool = new BoutiquesParser().parseApplication(boutiquesDescriptorString);
+                    BoutiquesApplication applicationTool = new BoutiquesParser()
+                            .parseApplication(boutiquesDescriptorString);
                     Map<String, String> overriddenInputs = applicationTool.getVipOverriddenInputs();
                     // when we have both predefined inputs (i.e. on relaunch) and overriddenInputs,
                     // remove overriddenInputs from the inputs map, so that it matches the form content
                     if (inputs != null && overriddenInputs != null) {
-                        for (String key: overriddenInputs.keySet()) {
+                        for (String key : overriddenInputs.keySet()) {
                             inputs.remove(key);
                         }
                     }
                     addExtensionAndCreateForm(applicationTool, true, () -> createForm(applicationTool));
                 } catch (InvalidBoutiquesDescriptorException exception) {
-                    Layout.getInstance().setWarningMessage("Unable to parse application descriptor:<br />"
-                            + exception.getMessage(), 10);
+                    Layout.getInstance().setWarningMessage(
+                            "Unable to parse application descriptor:<br />" + exception.getMessage(), 10);
                 }
             }
         };
@@ -147,8 +146,8 @@ public class LaunchTab extends Tab {
                 callback);
     }
 
-    protected void addExtensionAndCreateForm(
-            BoutiquesApplication applicationTool, Boolean addResultsDirectoryInput, Runnable launchFormCreator) {
+    protected void addExtensionAndCreateForm(BoutiquesApplication applicationTool, Boolean addResultsDirectoryInput,
+            Runnable launchFormCreator) {
         applicationTool.setBoutiquesExtensions(new BoutiquesApplicationExtensions(addResultsDirectoryInput));
         launchFormCreator.run();
     }
@@ -165,16 +164,15 @@ public class LaunchTab extends Tab {
     }
 
     protected void createButtons() {
-        if (this.showExamples &&
-                (CoreModule.user.isSystemAdministrator() || CoreModule.user.isGroupAdmin()) ) {
-            launchFormLayout.setButtons(launchButton, saveInputsButton,
-                    saveAsExampleButton);
+        if (this.showExamples && (CoreModule.user.isSystemAdministrator() || CoreModule.user.isGroupAdmin())) {
+            launchFormLayout.setButtons(launchButton, saveInputsButton, saveAsExampleButton);
         } else {
             launchFormLayout.setButtons(launchButton, saveInputsButton, null);
         }
     }
 
-    protected void onLaunchFormCreated() {}
+    protected void onLaunchFormCreated() {
+    }
 
     protected void onLaunchFormReady() {
         if ((simulationName != null) && (inputs != null)) {
@@ -227,19 +225,20 @@ public class LaunchTab extends Tab {
             @Override
             public void onFailure(Throwable caught) {
                 resetLaunchButton();
-                Layout.getInstance().setWarningMessage("Unable to launch the execution:<br />" + caught.getMessage(), 10);
+                Layout.getInstance().setWarningMessage("Unable to launch the execution:<br />" + caught.getMessage(),
+                        10);
             }
 
             @Override
             public void onSuccess(Void result) {
                 resetLaunchButton();
-                Layout.getInstance().setNoticeMessage("Execution '<b>" + getSimulationName() + "</b>' successfully launched.", 10);
+                Layout.getInstance()
+                        .setNoticeMessage("Execution '<b>" + getSimulationName() + "</b>' successfully launched.", 10);
                 TimelineLayout.getInstance().update();
             }
         };
-        WorkflowService.Util.getInstance().launchSimulation(getParametersMap(),
-                applicationName, applicationVersion, applicationClass,
-                getSimulationName(), callback);
+        WorkflowService.Util.getInstance().launchSimulation(getParametersMap(), applicationName, applicationVersion,
+                applicationClass, getSimulationName(), callback);
     }
 
     /**
@@ -253,8 +252,10 @@ public class LaunchTab extends Tab {
     /**
      * Loads input values from string.
      *
-     * @param simulationName Simulation name
-     * @param values Input values
+     * @param simulationName
+     *            Simulation name
+     * @param values
+     *            Input values
      */
     public void loadInput(String simulationName, String values) {
 
@@ -270,8 +271,10 @@ public class LaunchTab extends Tab {
     /**
      * Loads input values from map.
      *
-     * @param simulationName Simulation name
-     * @param values Input values map
+     * @param simulationName
+     *            Simulation name
+     * @param values
+     *            Input values map
      */
     public void loadInput(String simulationName, Map<String, String> values) {
         launchFormLayout.loadInputs(simulationName, values, true);
@@ -300,35 +303,32 @@ public class LaunchTab extends Tab {
      */
     protected void configureButtons() {
 
-        launchButton = WidgetUtil.getIButton("Launch", ApplicationConstants.ICON_LAUNCH,
-                event -> {
-                    if (validate()) {
-                        launch();
-                    } else {
-                        Layout.getInstance().setWarningMessage("Cannot launch. Some inputs are not valid.");
-                    }
-                });
+        launchButton = WidgetUtil.getIButton("Launch", ApplicationConstants.ICON_LAUNCH, event -> {
+            if (validate()) {
+                launch();
+            } else {
+                Layout.getInstance().setWarningMessage("Cannot launch. Some inputs are not valid.");
+            }
+        });
 
-        saveInputsButton = WidgetUtil.getIButton("Save Inputs", CoreConstants.ICON_SAVED,
-                event -> {
-                    if (validate()) {
-                        saveInputs();
-                    } else {
-                        Layout.getInstance().setWarningMessage("Cannot save inputs. Some inputs are not valid.");
-                    }
-                });
+        saveInputsButton = WidgetUtil.getIButton("Save Inputs", CoreConstants.ICON_SAVED, event -> {
+            if (validate()) {
+                saveInputs();
+            } else {
+                Layout.getInstance().setWarningMessage("Cannot save inputs. Some inputs are not valid.");
+            }
+        });
 
-        saveAsExampleButton = WidgetUtil.getIButton("Save as Example", CoreConstants.ICON_EXAMPLE,
-                event -> {
-                    if (validate()) {
-                        saveInputsAsExample();
-                    }
-                });
-        saveAsExampleButton.setPrompt("Save the inputs as a featured example that will "
-                + "be available for all users.");
+        saveAsExampleButton = WidgetUtil.getIButton("Save as Example", CoreConstants.ICON_EXAMPLE, event -> {
+            if (validate()) {
+                saveInputsAsExample();
+            }
+        });
+        saveAsExampleButton
+                .setPrompt("Save the inputs as a featured example that will " + "be available for all users.");
         saveAsExampleButton.setWidth(120);
     }
-    
+
     /**
      * Resets the launch button to its initial state.
      */
@@ -383,7 +383,8 @@ public class LaunchTab extends Tab {
             @Override
             public void onFailure(Throwable caught) {
                 resetSaveInputsButton();
-                Layout.getInstance().setWarningMessage("Unable to verify execution name:<br />" + caught.getMessage(), 10);
+                Layout.getInstance().setWarningMessage("Unable to verify execution name:<br />" + caught.getMessage(),
+                        10);
             }
 
             @Override
@@ -391,13 +392,13 @@ public class LaunchTab extends Tab {
                 if (result != null) {
                     SC.ask("A simulation entitled \"" + getSimulationName() + "\" "
                             + "already exists. <br />Do you want to overwrite the input data?", value -> {
-                        if (value) {
-                            saveInputs(true);
-                        } else {
-                            resetSaveInputsButton();
-                        }
-                    });
-                } else{
+                                if (value) {
+                                    saveInputs(true);
+                                } else {
+                                    resetSaveInputsButton();
+                                }
+                            });
+                } else {
                     saveInputs(false);
                 }
             }
@@ -412,13 +413,14 @@ public class LaunchTab extends Tab {
             @Override
             public void onFailure(Throwable caught) {
                 resetSaveInputsButton();
-                Layout.getInstance().setWarningMessage("Unable to save simulation inputs:<br />" + caught.getMessage(), 10);
+                Layout.getInstance().setWarningMessage("Unable to save simulation inputs:<br />" + caught.getMessage(),
+                        10);
             }
 
             @Override
             public void onSuccess(Void result) {
-                LaunchTab launchTab = (LaunchTab) Layout.getInstance().
-                        getTab(ApplicationConstants.getLaunchTabID(applicationName));
+                LaunchTab launchTab = (LaunchTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.getLaunchTabID(applicationName));
                 launchTab.loadInputsList();
                 resetSaveInputsButton();
                 Layout.getInstance().setNoticeMessage("Input values were successfully saved!", 10);
@@ -439,13 +441,14 @@ public class LaunchTab extends Tab {
             @Override
             public void onFailure(Throwable caught) {
                 resetSaveAsExampleButton();
-                Layout.getInstance().setWarningMessage("Unable to save example inputs:<br />" + caught.getMessage(), 10);
+                Layout.getInstance().setWarningMessage("Unable to save example inputs:<br />" + caught.getMessage(),
+                        10);
             }
 
             @Override
             public void onSuccess(Void result) {
-                LaunchTab launchTab = (LaunchTab) Layout.getInstance().
-                        getTab(ApplicationConstants.getLaunchTabID(applicationName));
+                LaunchTab launchTab = (LaunchTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.getLaunchTabID(applicationName));
                 launchTab.loadInputsList();
                 resetSaveAsExampleButton();
                 Layout.getInstance().setNoticeMessage("Examples input values were successfully saved!", 10);

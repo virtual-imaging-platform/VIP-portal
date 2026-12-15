@@ -18,7 +18,7 @@ public class DocumentationSection extends SectionStackSection {
     private Label descriptionPane;
 
     public DocumentationSection(String applicationName) {
-        
+
         this.setTitle("Documentation and terms of use");
         this.setCanCollapse(true);
         this.setExpanded(false);
@@ -50,6 +50,7 @@ public class DocumentationSection extends SectionStackSection {
         docButton.setShowDown(false);
         docButton.addClickHandler(new ClickHandler() {
 
+            @Override
             public void onClick(ClickEvent event) {
                 setExpanded(true);
             }

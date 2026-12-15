@@ -3,19 +3,43 @@ package fr.insalyon.creatis.vip.core.integrationtest.database;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jayway.jsonpath.Configuration;
+import com.jayway.jsonpath.Option;
+import com.jayway.jsonpath.spi.json.JacksonJsonProvider;
+import com.jayway.jsonpath.spi.json.JsonProvider;
+import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider;
+import com.jayway.jsonpath.spi.mapper.MappingProvider;
+import fr.insalyon.creatis.grida.client.GRIDAClient;
+import fr.insalyon.creatis.grida.client.GRIDAClientException;
+import fr.insalyon.creatis.grida.client.GRIDAPoolClient;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
+import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
+import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
+import fr.insalyon.creatis.vip.core.integrationtest.ServerMockConfig;
+import fr.insalyon.creatis.vip.core.integrationtest.TestConfigurer;
+import fr.insalyon.creatis.vip.core.models.Group;
+import fr.insalyon.creatis.vip.core.models.GroupType;
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.SpringCoreConfig;
+import fr.insalyon.creatis.vip.core.server.business.AuthenticationBusiness;
+import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
+import fr.insalyon.creatis.vip.core.server.business.GroupBusiness;
+import fr.insalyon.creatis.vip.core.server.business.Server;
+import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
+import fr.insalyon.creatis.vip.core.server.dao.GroupDAO;
+import fr.insalyon.creatis.vip.core.server.dao.UsersGroupsDAO;
+import fr.insalyon.creatis.vip.core.server.inter.CheckedRunnable;
+import fr.insalyon.creatis.vip.core.server.security.session.SessionAuthenticationProvider;
 import java.util.Date;
 import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.logging.ErrorManager;
-
 import javax.sql.DataSource;
-
-import com.fasterxml.jackson.annotation.JsonInclude;
-import fr.insalyon.creatis.grida.client.GRIDAPoolClient;
-import fr.insalyon.creatis.vip.core.integrationtest.ServerMockConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,90 +50,67 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
 import org.springframework.test.jdbc.JdbcTestUtils;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jayway.jsonpath.Configuration;
-import com.jayway.jsonpath.Option;
-import com.jayway.jsonpath.spi.json.JacksonJsonProvider;
-import com.jayway.jsonpath.spi.json.JsonProvider;
-import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider;
-import com.jayway.jsonpath.spi.mapper.MappingProvider;
-
-import fr.insalyon.creatis.grida.client.GRIDAClient;
-import fr.insalyon.creatis.grida.client.GRIDAClientException;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
-import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
-import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
-import fr.insalyon.creatis.vip.core.integrationtest.TestConfigurer;
-import fr.insalyon.creatis.vip.core.models.Group;
-import fr.insalyon.creatis.vip.core.models.GroupType;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.SpringCoreConfig;
-import fr.insalyon.creatis.vip.core.server.business.AuthenticationBusiness;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
-import fr.insalyon.creatis.vip.core.server.business.EmailBusiness;
-import fr.insalyon.creatis.vip.core.server.business.GroupBusiness;
-import fr.insalyon.creatis.vip.core.server.business.Server;
-import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
-import fr.insalyon.creatis.vip.core.server.dao.GroupDAO;
-import fr.insalyon.creatis.vip.core.server.dao.UsersGroupsDAO;
-import fr.insalyon.creatis.vip.core.server.inter.CheckedRunnable;
-import fr.insalyon.creatis.vip.core.server.security.common.SpringPrincipalUser;
-import fr.insalyon.creatis.vip.core.server.security.session.SessionAuthenticationProvider;
-
 /**
- * Base superclass to launch tests with the whole "root" spring application context.
- * This does not include the children web application context (/rest and /internal)
- * See {@link fr.insalyon.creatis.vip.core.integrationtest.BaseWebSpringIT}
+ * Base superclass to launch tests with the whole "root" spring application context. This does not include the children
+ * web application context (/rest and /internal) See
+ * {@link fr.insalyon.creatis.vip.core.integrationtest.BaseWebSpringIT}
  *
- * Spring will automatically get the beans available on the class path, so class should be the base of all tests
- * on the root application context in all module.
- * Dedicated Test Classes could extend this to add helpers for other module, but should not change the Test/Spring config
- * see {@link fr.insalyon.creatis.vip.application.integrationtest.BaseApplicationSpringIT} (in vip-application)
+ * Spring will automatically get the beans available on the class path, so class should be the base of all tests on the
+ * root application context in all module. Dedicated Test Classes could extend this to add helpers for other module, but
+ * should not change the Test/Spring config see
+ * {@link fr.insalyon.creatis.vip.application.integrationtest.BaseApplicationSpringIT} (in vip-application)
  *
  * To configure beans, just add beans with the "test" profile, and a TestConfigurer bean to configure them before each
- * test (to configure and reset mocks especially).
- * This will harvest all TestConfigurer automatically.
- * See {@link fr.insalyon.creatis.vip.core.integrationtest.SpringTestConfig}
+ * test (to configure and reset mocks especially). This will harvest all TestConfigurer automatically. See
+ * {@link fr.insalyon.creatis.vip.core.integrationtest.SpringTestConfig}
  *
- * The "test" profile overrides all the external dependencies
- * that would throw exception by mocked and configurable ones.
- * The "test-db" profile disable the default jndi datasource and uses a
- * h2 in-memory database instead
+ * The "test" profile overrides all the external dependencies that would throw exception by mocked and configurable
+ * ones. The "test-db" profile disable the default jndi datasource and uses a h2 in-memory database instead
  */
 
-@SpringJUnitWebConfig(name="root", classes=SpringCoreConfig.class)
+@SpringJUnitWebConfig(name = "root", classes = SpringCoreConfig.class)
 // launch all spring environment for testing, also take test bean though automatic package scan
 @ActiveProfiles({"test-db", "test"}) // to take random h2 database and not the test h2 jndi one
-@TestPropertySource(properties = {
-        "db.tableEngine=",             // to disable the default mysql/innodb engine on database init
-        "db.jsonType=TEXT"})           // to workaround h2/mysql differences on JSON type
+@TestPropertySource(properties = {"db.tableEngine=", // to disable the default mysql/innodb engine on database init
+        "db.jsonType=TEXT"}) // to workaround h2/mysql differences on JSON type
 @Transactional // each test is in a transaction that is rollbacked at the end to always leave a "clean" state
 public abstract class BaseSpringIT {
-    
-    @Autowired @Qualifier("db-datasource") protected DataSource dataSource; // this is a mockito spy wrapping the h2 memory datasource
-    @Autowired protected ApplicationContext applicationContext;
-    @Autowired protected ResourceLoader resourceLoader;
-    @Autowired protected UserBusiness userBusiness;
-    @Autowired protected DataSource lazyDataSource;
-    @Autowired protected Server server;
-    @Autowired protected EmailBusiness emailBusiness;
-    @Autowired protected GRIDAClient gridaClient;
-    @Autowired protected GRIDAPoolClient gridaPoolClient;
-    @Autowired protected GroupBusiness groupBusiness;
-    @Autowired protected GroupDAO groupDAO;
-    @Autowired protected List<TestConfigurer> testConfigurers;
-    @Autowired protected AuthenticationBusiness authenticationBusiness;
-    @Autowired private UsersGroupsDAO usersGroupsDAO;
+
+    @Autowired
+    @Qualifier("db-datasource")
+    protected DataSource dataSource; // this is a mockito spy wrapping the h2 memory datasource
+    @Autowired
+    protected ApplicationContext applicationContext;
+    @Autowired
+    protected ResourceLoader resourceLoader;
+    @Autowired
+    protected UserBusiness userBusiness;
+    @Autowired
+    protected DataSource lazyDataSource;
+    @Autowired
+    protected Server server;
+    @Autowired
+    protected EmailBusiness emailBusiness;
+    @Autowired
+    protected GRIDAClient gridaClient;
+    @Autowired
+    protected GRIDAPoolClient gridaPoolClient;
+    @Autowired
+    protected GroupBusiness groupBusiness;
+    @Autowired
+    protected GroupDAO groupDAO;
+    @Autowired
+    protected List<TestConfigurer> testConfigurers;
+    @Autowired
+    protected AuthenticationBusiness authenticationBusiness;
+    @Autowired
+    private UsersGroupsDAO usersGroupsDAO;
 
     protected ObjectMapper mapper;
 
@@ -117,7 +118,7 @@ public abstract class BaseSpringIT {
     protected final String emailUser2 = "test2@test.fr";
     protected final String emailUser3 = "test3@test.fr";
     protected final String emailUser4 = "test4@test.fr";
-    protected final String nameGroup1 = "group1";    
+    protected final String nameGroup1 = "group1";
     protected String adminEmail = ServerMockConfig.TEST_ADMIN_EMAIL;
 
     protected User user1;
@@ -127,9 +128,8 @@ public abstract class BaseSpringIT {
     protected User admin;
     protected Group group1;
     protected Group group2;
-    protected User nonExistentUser = new User( "test firstName suffix0",
-            "test lastName suffix0", "unexisting_user@test.fr", "institution",
-            UserLevel.Beginner, CountryCode.fr);
+    protected User nonExistentUser = new User("test firstName suffix0", "test lastName suffix0",
+            "unexisting_user@test.fr", "institution", UserLevel.Beginner, CountryCode.fr);
 
     @BeforeEach
     protected void setUp() throws Exception {
@@ -175,10 +175,10 @@ public abstract class BaseSpringIT {
         return createUser(testEmail, nameSuffix, "testPassword");
     }
 
-    protected User createUser(String testEmail, String nameSuffix, String password) throws GRIDAClientException, VipException {
-        User newUser = new User("test firstName " + nameSuffix,
-                "test lastName " + nameSuffix, testEmail, "test institution",
-                CountryCode.fr);
+    protected User createUser(String testEmail, String nameSuffix, String password)
+            throws GRIDAClientException, VipException {
+        User newUser = new User("test firstName " + nameSuffix, "test lastName " + nameSuffix, testEmail,
+                "test institution", CountryCode.fr);
         newUser.setPassword(password);
         return createUser(newUser);
     }
@@ -203,7 +203,8 @@ public abstract class BaseSpringIT {
         return createUserInGroup(userEmail, "", groupName);
     }
 
-    protected User createUserInGroup(String userEmail, String nameSuffix, String groupName) throws VipException, GRIDAClientException {
+    protected User createUserInGroup(String userEmail, String nameSuffix, String groupName)
+            throws VipException, GRIDAClientException {
         return createUserInGroups(userEmail, nameSuffix, groupName);
     }
 
@@ -245,11 +246,13 @@ public abstract class BaseSpringIT {
         return userBusiness.getUserWithGroups(adminEmail);
     }
 
-    protected <E extends Exception> void asAdminContext(CheckedRunnable<E> action) throws E, VipException, GRIDAClientException {
+    protected <E extends Exception> void asAdminContext(CheckedRunnable<E> action)
+            throws E, VipException, GRIDAClientException {
         withUserContext(getAdminUser(), action);
     }
 
-    protected <E extends Exception> void withUserContext(User user, CheckedRunnable<E> action) throws E, VipException, GRIDAClientException {
+    protected <E extends Exception> void withUserContext(User user, CheckedRunnable<E> action)
+            throws E, VipException, GRIDAClientException {
         SecurityContext original = SecurityContextHolder.getContext();
 
         try {
@@ -260,10 +263,10 @@ public abstract class BaseSpringIT {
         }
     }
 
-    protected User createUserInGroups(String userEmail, String nameSuffix, String... groupNames) throws VipException, GRIDAClientException {
-        User newUser = new User("test firstName " + nameSuffix,
-                "test lastName " + nameSuffix, userEmail, "test institution",
-                CountryCode.fr);
+    protected User createUserInGroups(String userEmail, String nameSuffix, String... groupNames)
+            throws VipException, GRIDAClientException {
+        User newUser = new User("test firstName " + nameSuffix, "test lastName " + nameSuffix, userEmail,
+                "test institution", CountryCode.fr);
         newUser.setPassword("testPassword");
         Mockito.when(gridaClient.exist(anyString())).thenReturn(true, false);
         authenticationBusiness.signup(newUser, "");
@@ -303,7 +306,6 @@ public abstract class BaseSpringIT {
             }
         });
     }
-
 
     protected Resource getResourceFromClasspath(String pathFromClasspath) {
         return resourceLoader.getResource("classpath:" + pathFromClasspath);

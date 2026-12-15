@@ -1,11 +1,13 @@
 package fr.insalyon.creatis.vip.core.server.security.oidc;
 
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,10 +27,6 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtIssuerAuthenticationManagerResolver;
 import org.springframework.stereotype.Service;
 
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
-
 @Service
 public class OidcResolver {
     private final Logger logger = LoggerFactory.getLogger(getClass());
@@ -46,10 +44,8 @@ public class OidcResolver {
 
     // Common "Bad credentials" exception for Jwt to User resolution errors
     private BadCredentialsException authError() {
-        return new BadCredentialsException(
-                SpringSecurityMessageSource.getAccessor().getMessage(
-                        "AbstractUserDetailsAuthenticationProvider.badCredentials",
-                        "Bad credentials"));
+        return new BadCredentialsException(SpringSecurityMessageSource.getAccessor()
+                .getMessage("AbstractUserDetailsAuthenticationProvider.badCredentials", "Bad credentials"));
     }
 
     // Get DB User from authenticated JWT, using email-based resolution
@@ -82,7 +78,8 @@ public class OidcResolver {
     @SuppressWarnings("unchecked")
     private Collection<GrantedAuthority> parseAuthorities(User user, Jwt jwt) {
         List<String> roles = new ArrayList<>(); // default to no roles
-        // At this point, jwt has already been verified by Spring resource server, so we assume the issuer is known (server != null).
+        // At this point, jwt has already been verified by Spring resource server, so we assume the issuer is known
+        // (server != null).
         // Also, we only handle Keycloak-generated tokens for now, so we assume realm_access and roles fields to exist.
         // Thus, the only error case we handle in token parsing below is a mismatch on resourceName:
         // any other issue will deliberately cause an exception and request error 500.
@@ -101,7 +98,8 @@ public class OidcResolver {
             Map<String, Object> realmAccess = jwt.getClaimAsMap("realm_access");
             roles = (List<String>) realmAccess.get("roles");
         }
-        // Note that, contrary to Apikey auth, we don't derive any permission from user level here, and only rely on JWT roles.
+        // Note that, contrary to Apikey auth, we don't derive any permission from user level here, and only rely on JWT
+        // roles.
         Collection<GrantedAuthority> oidcRoles = AuthorityUtils.createAuthorityList(roles);
         // Map JWT roles to Spring authorities, with implicit "ROLE_" prefix and uppercase conversion.
         // For instance, a Keycloak "administrator" role is mapped to the "ROLE_ADMINISTRATOR" authority.
@@ -116,9 +114,11 @@ public class OidcResolver {
         public OidcJwtConverter(OidcResolver oidcResolver) {
             this.oidcResolver = oidcResolver;
         }
+        @Override
         public AbstractAuthenticationToken convert(Jwt jwt) {
             // At this point, jwt has been checked for: iss, exp, nbf: i.e. trusted issuer + validity dates.
-            // We could also, but do not, check aud: this is optional in OIDC spec, and wasn't done by previous implementation.
+            // We could also, but do not, check aud: this is optional in OIDC spec, and wasn't done by previous
+            // implementation.
             // Now we have to resolve DB user, and map authorizations.
             User user = oidcResolver.getVipUser(jwt);
             Collection<GrantedAuthority> authorities = oidcResolver.parseAuthorities(user, jwt);

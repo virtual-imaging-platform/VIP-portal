@@ -1,20 +1,18 @@
 package fr.insalyon.creatis.vip.application.client.view.monitor.general;
 
-import java.util.List;
-
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.types.TreeModelType;
 import com.smartgwt.client.widgets.tree.Tree;
 import com.smartgwt.client.widgets.tree.TreeGrid;
 import com.smartgwt.client.widgets.tree.TreeGridField;
 import com.smartgwt.client.widgets.tree.TreeNode;
-
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.WorkflowService;
 import fr.insalyon.creatis.vip.application.client.rpc.WorkflowServiceAsync;
 import fr.insalyon.creatis.vip.application.client.view.monitor.general.InOutTreeNode.Icon;
 import fr.insalyon.creatis.vip.application.models.InOutData;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
+import java.util.List;
 
 /**
  *
@@ -49,7 +47,7 @@ public abstract class AbstractTreeGrid extends TreeGrid {
 
         treeNode = new InOutTreeNode(nodeTitle, "Simulation", icon);
         tree.add(treeNode, root);
-        
+
         this.setData(tree);
     }
 
@@ -103,8 +101,7 @@ public abstract class AbstractTreeGrid extends TreeGrid {
         }
     }
 
-    private InOutTreeNode addInOutTreeNode(String name, String type,
-            InOutTreeNode parent, Icon icon) {
+    private InOutTreeNode addInOutTreeNode(String name, String type, InOutTreeNode parent, Icon icon) {
 
         InOutTreeNode node = new InOutTreeNode(name, type, icon);
         tree.add(node, parent);

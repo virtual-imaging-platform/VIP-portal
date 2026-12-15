@@ -1,10 +1,8 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.util.List;
-
-import org.springframework.stereotype.Component;
-
 import fr.insalyon.creatis.vip.core.models.User;
+import java.util.List;
+import org.springframework.stereotype.Component;
 
 @Component
 public class EmailTemplateUtils {
@@ -21,10 +19,7 @@ public class EmailTemplateUtils {
                 <p>Best Regards,<br/>VIP Team</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFirstName(),
-                user.getLastName(),
-                user.getCode());
+                """.formatted(user.getFirstName(), user.getLastName(), user.getCode());
     }
 
     public String registrationAdminEmail(User user, String groupsNames, String comments) {
@@ -46,14 +41,8 @@ public class EmailTemplateUtils {
                 <p>VIP Team</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.getInstitution(),
-                user.getCountryCode().getCountryName(),
-                groupsNames,
-                comments);
+                """.formatted(user.getFirstName(), user.getLastName(), user.getEmail(), user.getInstitution(),
+                user.getCountryCode().getCountryName(), groupsNames, comments);
     }
 
     public String registrationAdminEmailAutomatic(User user, String groupsNames, String comments) {
@@ -75,14 +64,8 @@ public class EmailTemplateUtils {
                 <p>VIP Team</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.getInstitution(),
-                user.getCountryCode().getCountryName(),
-                groupsNames,
-                comments);
+                """.formatted(user.getFirstName(), user.getLastName(), user.getEmail(), user.getInstitution(),
+                user.getCountryCode().getCountryName(), groupsNames, comments);
     }
 
     public String sendMessage(User user, String subject, String message) {
@@ -100,10 +83,7 @@ public class EmailTemplateUtils {
                 <p>VIP Team</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFullName(),
-                subject,
-                message);
+                """.formatted(user.getFullName(), subject, message);
     }
 
     public String vipSupportCopy(User sender, List<String> recipients, String subject, String message) {
@@ -118,11 +98,7 @@ public class EmailTemplateUtils {
                 </div>
                 </body>
                 </html>
-                """.formatted(
-                sender.getFullName(),
-                recipients,
-                subject,
-                message);
+                """.formatted(sender.getFullName(), recipients, subject, message);
     }
 
     public String sendMessageToVipSupport(User user, String subject, String message, List<String> workflowIDs,
@@ -140,12 +116,7 @@ public class EmailTemplateUtils {
                 <p>Simulation Name %s</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFullName(),
-                subject,
-                message,
-                workflowIDs,
-                simulationNames);
+                """.formatted(user.getFullName(), subject, message, workflowIDs, simulationNames);
     }
 
     public String sendGroupMessage(User user, String groupName, String subject, String message) {
@@ -163,11 +134,7 @@ public class EmailTemplateUtils {
                 <p>VIP Team</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFullName(),
-                groupName,
-                subject,
-                message);
+                """.formatted(user.getFullName(), groupName, subject, message);
     }
 
     public String sendContactMail(User user, String category, String subject, String comment) {
@@ -186,13 +153,7 @@ public class EmailTemplateUtils {
                 <p>%s</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFullName(),
-                user.getEmail(),
-                user.getEmail(),
-                category,
-                subject,
-                comment);
+                """.formatted(user.getFullName(), user.getEmail(), user.getEmail(), category, subject, comment);
     }
 
     public String sendActivationCode(User user) {
@@ -208,9 +169,7 @@ public class EmailTemplateUtils {
                 <p>VIP Team</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFullName(),
-                user.getCode());
+                """.formatted(user.getFullName(), user.getCode());
     }
 
     public String sendResetCode(User user, String code) {
@@ -226,9 +185,7 @@ public class EmailTemplateUtils {
                 <p>VIP Team</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFullName(),
-                code);
+                """.formatted(user.getFullName(), code);
     }
 
     public String requestNewEmail(User user, String code) {
@@ -247,10 +204,7 @@ public class EmailTemplateUtils {
                 </body>
                 </html>
                 """
-                .formatted(
-                        user.getFullName(),
-                        code,
-                        user.getEmail());
+                .formatted(user.getFullName(), code, user.getEmail());
     }
 
     public String removeAccount(User user) {
@@ -269,10 +223,6 @@ public class EmailTemplateUtils {
                 <p>VIP Team</p>
                 </body>
                 </html>
-                """.formatted(
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.getInstitution());
+                """.formatted(user.getFirstName(), user.getLastName(), user.getEmail(), user.getInstitution());
     }
 }

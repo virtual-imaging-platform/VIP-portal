@@ -12,6 +12,6 @@ public class ManageTipsTab extends AbstractManageTab {
     public ManageTipsTab() {
 
         super(CoreConstants.ICON_TIP, CoreConstants.APP_TIP, CoreConstants.TAB_MANAGE_TIPS);
-        
+
     }
 }

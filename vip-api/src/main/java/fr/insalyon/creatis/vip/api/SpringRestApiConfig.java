@@ -12,17 +12,14 @@ import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Configure the spring mvc DispatcherServlet. Few things to do, as the
- * controllers and dependencies are automatically configured through
- * scanning.
+ * Configure the spring mvc DispatcherServlet. Few things to do, as the controllers and dependencies are automatically
+ * configured through scanning.
  */
 @EnableWebMvc
 @Configuration
 // Scan all controllers in vip-api (other vip-api beans are already scanned by SpringCoreConfig)
-@ComponentScan(
-        basePackages = "fr.insalyon.creatis.vip.api",
-        includeFilters = {@ComponentScan.Filter(type = FilterType.ANNOTATION, value = RestController.class)}
-)
+@ComponentScan(basePackages = "fr.insalyon.creatis.vip.api", includeFilters = {
+        @ComponentScan.Filter(type = FilterType.ANNOTATION, value = RestController.class)})
 public class SpringRestApiConfig implements WebMvcConfigurer {
 
     @Override

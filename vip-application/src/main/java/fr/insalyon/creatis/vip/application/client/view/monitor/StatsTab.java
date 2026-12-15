@@ -21,11 +21,11 @@ import com.smartgwt.client.widgets.tab.Tab;
 import fr.insalyon.creatis.vip.application.client.ApplicationConstants;
 import fr.insalyon.creatis.vip.application.client.rpc.WorkflowService;
 import fr.insalyon.creatis.vip.application.client.rpc.WorkflowServiceAsync;
+import fr.insalyon.creatis.vip.application.client.view.monitor.chart.JobStatsChart;
+import fr.insalyon.creatis.vip.application.client.view.monitor.chart.WorkflowStatsChart;
 import fr.insalyon.creatis.vip.application.models.Workflow;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 import fr.insalyon.creatis.vip.core.client.view.util.WidgetUtil;
-import fr.insalyon.creatis.vip.application.client.view.monitor.chart.WorkflowStatsChart;
-import fr.insalyon.creatis.vip.application.client.view.monitor.chart.JobStatsChart;
 import java.util.LinkedHashMap;
 import java.util.List;
 
@@ -97,7 +97,7 @@ public class StatsTab extends Tab {
         VLayout formLayout = WidgetUtil.getVIPLayout(280, 185, false);
         formLayout.addMember(WidgetUtil.getLabel("<b>Performance Statistics</b>", ApplicationConstants.ICON_CHART, 30));
         WidgetUtil.addFieldToVIPLayout(formLayout, "Chart", chartsItem);
-        //WidgetUtil.addFieldToVIPLayout(formLayout, "Bin Size", binItem);
+        // WidgetUtil.addFieldToVIPLayout(formLayout, "Bin Size", binItem);
         formLayout.addMember(generateButton);
 
         leftVLayout.addMember(formLayout);
@@ -135,8 +135,8 @@ public class StatsTab extends Tab {
         grid.setFields(propertyField, valueField);
         grid.setCanSelectCells(true);
         grid.setCanEdit(true);
-        //grid.setAutoFetchData(true);
-        //grid.setCanDragSelect(true);
+        // grid.setAutoFetchData(true);
+        // grid.setCanDragSelect(true);
         grid.setCanSelectText(true);
         grid.setCursor(Cursor.TEXT);
 
@@ -147,13 +147,13 @@ public class StatsTab extends Tab {
 
         int value = Integer.parseInt(chartsItem.getValueAsString());
         switch (value) {
-            case 1:
+            case 1 :
                 plotJobsStats();
                 break;
-            case 2:
+            case 2 :
                 plotWorkflowsPerUser();
                 break;
-            case 3:
+            case 3 :
                 plotApplications();
                 break;
         }
@@ -166,7 +166,7 @@ public class StatsTab extends Tab {
 
             @Override
             public void onFailure(Throwable caught) {
-                //modal.hide();
+                // modal.hide();
                 Layout.getInstance().setWarningMessage("Unable to load chart data:<br />" + caught.getMessage());
             }
 
@@ -179,24 +179,19 @@ public class StatsTab extends Tab {
                         new WorkflowStatsChart(result, rightVLayout, grid).build();
                         resetGenerateButton();
                         /*
-                        PropertyRecord[] p=new PropertyRecord[result.size()];
-                        for(int i=0; i< result.size(); i++){
-                            if(result.get(i) != null){
-                                String[] v = result.get(i).split("##");
-                                p[i]=new PropertyRecord(v[0], v[1]);
-                            }
-                            
-                        }
-                        grid.setData(p);
-                        grid.refreshFields();
-                         * 
+                         * PropertyRecord[] p=new PropertyRecord[result.size()]; for(int i=0; i< result.size(); i++){
+                         * if(result.get(i) != null){ String[] v = result.get(i).split("##"); p[i]=new
+                         * PropertyRecord(v[0], v[1]); }
+                         *
+                         * } grid.setData(p); grid.refreshFields();
+                         *
                          */
-//                VisualizationUtils.loadVisualizationApi(getPieChartRunnable(data), PieChart.PACKAGE);
+                        // VisualizationUtils.loadVisualizationApi(getPieChartRunnable(data), PieChart.PACKAGE);
                     }
                 }
             }
         };
-        //modal.show("Loading Time Analysis for Completed Jobs...", true);
+        // modal.show("Loading Time Analysis for Completed Jobs...", true);
 
         service.getPerformanceStats(simulationsList, 2, callback);
     }
@@ -208,7 +203,7 @@ public class StatsTab extends Tab {
 
             @Override
             public void onFailure(Throwable caught) {
-                //modal.hide();
+                // modal.hide();
                 Layout.getInstance().setWarningMessage("Unable to load chart data:<br />" + caught.getMessage());
             }
 
@@ -221,7 +216,7 @@ public class StatsTab extends Tab {
                     } else {
                         new JobStatsChart(result, rightVLayout, grid).build();
                         resetGenerateButton();
-//                VisualizationUtils.loadVisualizationApi(getPieChartRunnable(data), PieChart.PACKAGE);
+                        // VisualizationUtils.loadVisualizationApi(getPieChartRunnable(data), PieChart.PACKAGE);
                     }
                 }
             }
@@ -236,7 +231,7 @@ public class StatsTab extends Tab {
 
             @Override
             public void onFailure(Throwable caught) {
-                //modal.hide();
+                // modal.hide();
                 Layout.getInstance().setWarningMessage("Unable to load chart data:<br />" + caught.getMessage());
             }
 
@@ -249,19 +244,14 @@ public class StatsTab extends Tab {
                         new WorkflowStatsChart(result, rightVLayout, grid).build();
                         resetGenerateButton();
                         /*
-                        PropertyRecord[] p=new PropertyRecord[result.size()];
-                        for(int i=0; i< result.size(); i++){
-                            if(result.get(i) != null){
-                                String[] v = result.get(i).split("##");
-                                p[i]=new PropertyRecord(v[0], v[1]);
-                            }
-                            
-                        } 
-                        grid.setData(p);
-                        grid.setCursor(Cursor.TEXT); 
-                         * 
+                         * PropertyRecord[] p=new PropertyRecord[result.size()]; for(int i=0; i< result.size(); i++){
+                         * if(result.get(i) != null){ String[] v = result.get(i).split("##"); p[i]=new
+                         * PropertyRecord(v[0], v[1]); }
+                         *
+                         * } grid.setData(p); grid.setCursor(Cursor.TEXT);
+                         *
                          */
-//                VisualizationUtils.loadVisualizationApi(getPieChartRunnable(data), PieChart.PACKAGE);
+                        // VisualizationUtils.loadVisualizationApi(getPieChartRunnable(data), PieChart.PACKAGE);
                     }
                 }
             }
@@ -276,32 +266,32 @@ public class StatsTab extends Tab {
 
             @Override
             public void run() {
-//                PieOptions options = PieOptions.create();
-//                options.setWidth(chartWidth);
-//                options.setHeight(chartHeight);
-//                options.set3D(true);
-//                options.setColors("#008000", "#cc0033", "#FEA101", "#669999");
-//
-//                DataTable dataTable = DataTable.create();
-//                dataTable.addColumn(ColumnType.STRING, "Property");
-//                dataTable.addColumn(ColumnType.NUMBER, "Value");
-//                dataTable.addRows(3);
-//
-//                dataTable.setValue(0, 0, (String) data[1][0]);
-//                dataTable.setValue(0, 1, (Integer) data[1][1]);
-//                dataTable.setValue(1, 0, (String) data[2][0]);
-//                dataTable.setValue(1, 1, (Integer) data[2][1]);
-//                dataTable.setValue(2, 0, (String) data[3][0]);
-//                dataTable.setValue(2, 1, (Integer) data[3][1]);
-//
-//                PieChart pie = new PieChart(dataTable, options);
-//
-//                chartLayout.removeMember(innerChartLayout);
-//                innerChartLayout = new VLayout();
-//                innerChartLayout.setWidth100();
-//                innerChartLayout.setHeight100();
-//                innerChartLayout.addMember(pie);
-//                chartLayout.addMember(innerChartLayout);
+                // PieOptions options = PieOptions.create();
+                // options.setWidth(chartWidth);
+                // options.setHeight(chartHeight);
+                // options.set3D(true);
+                // options.setColors("#008000", "#cc0033", "#FEA101", "#669999");
+                //
+                // DataTable dataTable = DataTable.create();
+                // dataTable.addColumn(ColumnType.STRING, "Property");
+                // dataTable.addColumn(ColumnType.NUMBER, "Value");
+                // dataTable.addRows(3);
+                //
+                // dataTable.setValue(0, 0, (String) data[1][0]);
+                // dataTable.setValue(0, 1, (Integer) data[1][1]);
+                // dataTable.setValue(1, 0, (String) data[2][0]);
+                // dataTable.setValue(1, 1, (Integer) data[2][1]);
+                // dataTable.setValue(2, 0, (String) data[3][0]);
+                // dataTable.setValue(2, 1, (Integer) data[3][1]);
+                //
+                // PieChart pie = new PieChart(dataTable, options);
+                //
+                // chartLayout.removeMember(innerChartLayout);
+                // innerChartLayout = new VLayout();
+                // innerChartLayout.setWidth100();
+                // innerChartLayout.setHeight100();
+                // innerChartLayout.addMember(pie);
+                // chartLayout.addMember(innerChartLayout);
             }
         };
     }
@@ -309,8 +299,8 @@ public class StatsTab extends Tab {
     public void setSimulationsList(List<Workflow> simulationsList) {
         this.simulationsList = simulationsList;
     }
-    
-        private void resetGenerateButton() {
+
+    private void resetGenerateButton() {
         WidgetUtil.resetIButton(generateButton, "Get Stats", null);
     }
 }

@@ -1,19 +1,8 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.net.URLEncoder;
-import java.util.function.Supplier;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
-import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
+import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
 import fr.insalyon.creatis.vip.core.server.model.AuthenticationCredentials;
@@ -22,8 +11,16 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.stereotype.Service;
 
 @Service
 public class SessionBusiness {
@@ -35,17 +32,16 @@ public class SessionBusiness {
     private final UserDAO userDAO;
     private final AuthenticationBusiness authenticationBusiness;
 
-
     @Autowired
-    public SessionBusiness(Supplier<User> userProvider, Server server, UserDAO userDAO, AuthenticationBusiness authenticationBusiness) {
+    public SessionBusiness(Supplier<User> userProvider, Server server, UserDAO userDAO,
+            AuthenticationBusiness authenticationBusiness) {
         this.userProvider = userProvider;
         this.server = server;
         this.userDAO = userDAO;
         this.authenticationBusiness = authenticationBusiness;
     }
 
-    public Session signin(AuthenticationCredentials creds)
-            throws VipException {
+    public Session signin(AuthenticationCredentials creds) throws VipException {
         User user = authenticationBusiness.signin(creds.getUsername(), creds.getPassword());
 
         return getSession(user);
@@ -74,13 +70,14 @@ public class SessionBusiness {
         return session;
     }
 
-    public void createLoginCookies(HttpServletRequest request, HttpServletResponse response, Session session) {       
+    public void createLoginCookies(HttpServletRequest request, HttpServletResponse response, Session session) {
         CsrfToken token = new CookieCsrfTokenRepository().generateToken(request);
-        response.addCookie(createCookie(CoreConstants.COOKIES_SESSION, session.id,
-                CoreConstants.COOKIES_DURATION, true));
-        response.addCookie(createCookie(CoreConstants.COOKIES_USER, URLEncoder.encode(session.email, StandardCharsets.UTF_8),                CoreConstants.COOKIES_DURATION, true));
-        response.addCookie(createCookie(
-                CoreConstants.COOKIES_CSRF_TOKEN, token.getToken(), CoreConstants.COOKIES_DURATION, false));
+        response.addCookie(
+                createCookie(CoreConstants.COOKIES_SESSION, session.id, CoreConstants.COOKIES_DURATION, true));
+        response.addCookie(createCookie(CoreConstants.COOKIES_USER,
+                URLEncoder.encode(session.email, StandardCharsets.UTF_8), CoreConstants.COOKIES_DURATION, true));
+        response.addCookie(createCookie(CoreConstants.COOKIES_CSRF_TOKEN, token.getToken(),
+                CoreConstants.COOKIES_DURATION, false));
     }
 
     public void clearLoginCookies(HttpServletResponse response) {
@@ -91,7 +88,7 @@ public class SessionBusiness {
 
     private Cookie createCookie(String name, String value, int maxAge, boolean httpOnly) {
         Cookie cookie = new Cookie(name, value);
-        boolean isSecure = ! server.isDevMode();
+        boolean isSecure = !server.isDevMode();
 
         cookie.setPath("/");
         cookie.setHttpOnly(httpOnly);

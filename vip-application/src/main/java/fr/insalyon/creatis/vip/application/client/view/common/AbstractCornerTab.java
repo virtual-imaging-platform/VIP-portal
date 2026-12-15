@@ -10,5 +10,6 @@ public abstract class AbstractCornerTab extends Tab {
 
     public abstract void update();
 
-    public void destroy() {}
+    public void destroy() {
+    }
 }

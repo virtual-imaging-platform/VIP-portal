@@ -91,43 +91,35 @@ public class SimulationsTab extends Tab {
         grid.setSelectionType(SelectionStyle.SIMPLE);
         grid.setSelectionAppearance(SelectionAppearance.CHECKBOX);
         grid.setEmptyMessage("<br>No data available.");
-        grid.setFields(
-                FieldUtil.getIconGridField("statusIco"),
-                new ListGridField("simulationName", "Execution Name"),
-                new ListGridField("status", "Status"),
-                new ListGridField("application", "Application"),
-                new ListGridField("applicationVersion", "Version"),
-                new ListGridField("user", "User"),
+        grid.setFields(FieldUtil.getIconGridField("statusIco"), new ListGridField("simulationName", "Execution Name"),
+                new ListGridField("status", "Status"), new ListGridField("application", "Application"),
+                new ListGridField("applicationVersion", "Version"), new ListGridField("user", "User"),
                 FieldUtil.getDateField());
 
         rowContextClickHandler = grid.addRowContextClickHandler(new RowContextClickHandler() {
             @Override
             public void onRowContextClick(RowContextClickEvent event) {
                 event.cancel();
-                new SimulationsContextMenu(modal,
-                        event.getRecord().getAttribute("simulationId"),
+                new SimulationsContextMenu(modal, event.getRecord().getAttribute("simulationId"),
                         event.getRecord().getAttribute("simulationName"),
                         WorkflowStatus.valueOf(event.getRecord().getAttribute("status")),
                         event.getRecord().getAttribute("application"),
                         event.getRecord().getAttribute("applicationVersion"),
-                        event.getRecord().getAttribute("applicationClass"),
-                        event.getRecord().getAttribute("user")).showContextMenu();
+                        event.getRecord().getAttribute("applicationClass"), event.getRecord().getAttribute("user"))
+                        .showContextMenu();
             }
         });
         rowMouseDownHandler = grid.addRowMouseDownHandler(new RowMouseDownHandler() {
             @Override
             public void onRowMouseDown(RowMouseDownEvent event) {
                 if (event.getColNum() != 1) {
-                    Layout.TabFactoryAndId factoryAndId =
-                        MonitorParser.getInstance().parse(
+                    Layout.TabFactoryAndId factoryAndId = MonitorParser.getInstance().parse(
                             event.getRecord().getAttribute("simulationId"),
                             event.getRecord().getAttribute("simulationName"),
                             event.getRecord().getAttribute("application"),
-                            WorkflowStatus.valueOf(
-                                event.getRecord().getAttribute("status")),
+                            WorkflowStatus.valueOf(event.getRecord().getAttribute("status")),
                             event.getRecord().getAttributeAsDate("date"));
-                    Layout.getInstance().addTab(
-                        factoryAndId.id, factoryAndId.factory);
+                    Layout.getInstance().addTab(factoryAndId.id, factoryAndId.factory);
                 }
             }
         });
@@ -147,20 +139,14 @@ public class SimulationsTab extends Tab {
                 List<SimulationRecord> dataList = new ArrayList<SimulationRecord>();
 
                 for (Workflow simulation : result) {
-                    if (simulation.getStatus() != WorkflowStatus.Cleaned
-                            || CoreModule.user.isSystemAdministrator()
+                    if (simulation.getStatus() != WorkflowStatus.Cleaned || CoreModule.user.isSystemAdministrator()
                             || CoreModule.user.isGroupAdmin()) {
 
                         if (user == null || (user.equals(simulation.getUserFullName()))) {
-                            dataList.add(new SimulationRecord(
-                                simulation.getWorkflowName(),
-                                simulation.getApplicationName(),
-                                simulation.getApplicationVersion(),
-                                "",
-                                simulation.getStatus(),
-                                simulation.getID(),
-                                simulation.getUserFullName(),
-                                simulation.getStartDate()));
+                            dataList.add(new SimulationRecord(simulation.getWorkflowName(),
+                                    simulation.getApplicationName(), simulation.getApplicationVersion(), "",
+                                    simulation.getStatus(), simulation.getID(), simulation.getUserFullName(),
+                                    simulation.getStartDate()));
                         }
                     }
                 }

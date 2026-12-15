@@ -1,14 +1,12 @@
 package fr.insalyon.creatis.vip.datamanager.server.business;
 
 import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.business.Server;
 import fr.insalyon.creatis.vip.core.server.security.common.CurrentUserProvider;
 import fr.insalyon.creatis.vip.datamanager.models.VipStoragePath;
+import java.nio.file.Path;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
-import java.nio.file.Path;
 
 @Component
 public class VipStoragePathFactory {
@@ -27,12 +25,7 @@ public class VipStoragePathFactory {
     }
 
     public VipStoragePath create(Path vipPath) throws VipException {
-        return new VipStoragePath(
-                currentUserProvider.get(),
-                vipPath,
-                server.getDataManagerUsersHome(),
-                server.getDataManagerGroupsHome(),
-                server.getVoRoot()
-        );
+        return new VipStoragePath(currentUserProvider.get(), vipPath, server.getDataManagerUsersHome(),
+                server.getDataManagerGroupsHome(), server.getVoRoot());
     }
 }

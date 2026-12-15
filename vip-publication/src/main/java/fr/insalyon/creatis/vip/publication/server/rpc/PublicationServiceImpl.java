@@ -1,26 +1,16 @@
 package fr.insalyon.creatis.vip.publication.server.rpc;
 
-import java.io.Reader;
-import java.io.StringReader;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-
-import org.jbibtex.ParseException;
-import org.jbibtex.TokenMgrException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.CoreException;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.rpc.AbstractRemoteServiceServlet;
 import fr.insalyon.creatis.vip.publication.client.rpc.PublicationService;
 import fr.insalyon.creatis.vip.publication.models.Publication;
-import fr.insalyon.creatis.vip.publication.models.PublicationType;
 import fr.insalyon.creatis.vip.publication.server.business.PublicationBusiness;
 import jakarta.servlet.ServletException;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class PublicationServiceImpl extends AbstractRemoteServiceServlet implements PublicationService {
 
@@ -90,6 +80,5 @@ public class PublicationServiceImpl extends AbstractRemoteServiceServlet impleme
             throw new CoreException(ex);
         }
     }
-
 
 }

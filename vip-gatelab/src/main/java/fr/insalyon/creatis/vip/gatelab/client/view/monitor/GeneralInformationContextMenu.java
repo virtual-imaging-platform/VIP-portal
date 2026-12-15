@@ -24,8 +24,7 @@ public class GeneralInformationContextMenu extends Menu {
 
     private ModalWindow modal;
 
-    public GeneralInformationContextMenu(String simulationID, 
-            final PropertyRecord record, ModalWindow modal) {
+    public GeneralInformationContextMenu(String simulationID, final PropertyRecord record, ModalWindow modal) {
 
         this.modal = modal;
 
@@ -37,6 +36,7 @@ public class GeneralInformationContextMenu extends Menu {
         downloadFileItem.setIcon("icon-download.png");
         downloadFileItem.addClickHandler(new ClickHandler() {
 
+            @Override
             public void onClick(MenuItemClickEvent event) {
                 downloadFile(record.getValue());
             }
@@ -46,15 +46,16 @@ public class GeneralInformationContextMenu extends Menu {
         jumpToItem.setIcon("icon-jumpto.png");
         jumpToItem.addClickHandler(new ClickHandler() {
 
+            @Override
             public void onClick(MenuItemClickEvent event) {
                 String folder = record.getValue().substring(0, record.getValue().lastIndexOf("/"));
                 BrowserLayout.getInstance().loadData(folder, false);
-                ((DataManagerSection)Layout.getInstance().getMainSection(DataManagerConstants.SECTION_FILE_TRANSFER)).expand();
-              }
+                ((DataManagerSection) Layout.getInstance().getMainSection(DataManagerConstants.SECTION_FILE_TRANSFER))
+                        .expand();
+            }
         });
 
-        if (record.getProperty().equals("Input") 
-                || record.getProperty().equals("Output") 
+        if (record.getProperty().equals("Input") || record.getProperty().equals("Output")
                 || record.getProperty().equals("Gate Release")) {
 
             this.setItems(downloadFileItem, jumpToItem);
@@ -66,15 +67,18 @@ public class GeneralInformationContextMenu extends Menu {
         DataManagerServiceAsync service = DataManagerService.Util.getInstance();
         AsyncCallback<String> callback = new AsyncCallback<String>() {
 
+            @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
                 SC.warn("Unable to download file:<br />" + caught.getMessage());
             }
 
+            @Override
             public void onSuccess(String result) {
                 modal.hide();
                 OperationLayout.getInstance().addOperation(result);
-                ((DataManagerSection)Layout.getInstance().getMainSection(DataManagerConstants.SECTION_FILE_TRANSFER)).expand();
+                ((DataManagerSection) Layout.getInstance().getMainSection(DataManagerConstants.SECTION_FILE_TRANSFER))
+                        .expand();
             }
         };
         modal.show("Adding file to transfer queue...", true);

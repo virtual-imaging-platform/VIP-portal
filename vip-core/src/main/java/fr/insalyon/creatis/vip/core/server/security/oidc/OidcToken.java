@@ -1,12 +1,10 @@
 package fr.insalyon.creatis.vip.core.server.security.oidc;
 
+import fr.insalyon.creatis.vip.core.models.User;
+import java.util.Collection;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
-
-import fr.insalyon.creatis.vip.core.models.User;
-
-import java.util.Collection;
 
 public class OidcToken extends AbstractAuthenticationToken {
     private final User user;
@@ -20,10 +18,14 @@ public class OidcToken extends AbstractAuthenticationToken {
     }
 
     @Override
-    public Object getCredentials() { return jwt; }
+    public Object getCredentials() {
+        return jwt;
+    }
 
     @Override
-    public Object getPrincipal() { return user; }
+    public Object getPrincipal() {
+        return user;
+    }
 
     @Override
     public void setAuthenticated(boolean isAuthenticated) throws IllegalArgumentException {

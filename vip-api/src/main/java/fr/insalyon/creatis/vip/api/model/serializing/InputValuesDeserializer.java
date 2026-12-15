@@ -1,11 +1,10 @@
 package fr.insalyon.creatis.vip.api.model.serializing;
 
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,7 +30,7 @@ public class InputValuesDeserializer extends StdDeserializer<List<Map<String, Ob
             }
 
             return list;
-        // Unique dictionary
+            // Unique dictionary
         } else if (p.currentToken() == JsonToken.START_OBJECT) {
             Map<String, Object> map = ctx.readValue(p, mapType);
             return Collections.singletonList(map);

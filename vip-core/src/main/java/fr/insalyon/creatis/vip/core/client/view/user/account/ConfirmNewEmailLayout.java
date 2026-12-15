@@ -42,66 +42,62 @@ public class ConfirmNewEmailLayout extends AbstractFormLayout {
         codeField = FieldUtil.getTextItem(150, "[a-zA-Z0-9\\-]");
         codeField.setName("Validation code");
 
-        cancelButton = WidgetUtil.getIButton("Cancel", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
+        cancelButton = WidgetUtil.getIButton("Cancel", CoreConstants.ICON_SAVED, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent clickEvent) {
+                ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
+                final AsyncCallback<User> callback = new AsyncCallback<User>() {
                     @Override
-                    public void onClick(ClickEvent clickEvent) {
-                        ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
-                        final AsyncCallback<User> callback = new AsyncCallback<User>() {
-                            @Override
-                            public void onFailure(Throwable caught) {
-                                WidgetUtil.resetIButton(validateButton, "Cancel", CoreConstants.ICON_SAVED);
-                                Layout.getInstance().setWarningMessage("Unable to validate new email:<br />" + caught.getMessage());
-                            }
-
-                            @Override
-                            public void onSuccess(User result) {
-                                Modules.getInstance().userUpdated(CoreModule.user, result);
-                                CoreModule.user = result;
-
-                                WidgetUtil.resetIButton(validateButton, "Cancel", CoreConstants.ICON_SAVED);
-                                validateButton.setDisabled(true);
-                                cancelButton.setDisabled(true);
-                                Layout.getInstance().setNoticeMessage(
-                                        "Your email change has been canceled");
-                            }
-                        };
-                        WidgetUtil.setLoadingIButton(validateButton, "Canceling...");
-                        service.cancelNewEmail(callback);
+                    public void onFailure(Throwable caught) {
+                        WidgetUtil.resetIButton(validateButton, "Cancel", CoreConstants.ICON_SAVED);
+                        Layout.getInstance()
+                                .setWarningMessage("Unable to validate new email:<br />" + caught.getMessage());
                     }
-                });
+
+                    @Override
+                    public void onSuccess(User result) {
+                        Modules.getInstance().userUpdated(CoreModule.user, result);
+                        CoreModule.user = result;
+
+                        WidgetUtil.resetIButton(validateButton, "Cancel", CoreConstants.ICON_SAVED);
+                        validateButton.setDisabled(true);
+                        cancelButton.setDisabled(true);
+                        Layout.getInstance().setNoticeMessage("Your email change has been canceled");
+                    }
+                };
+                WidgetUtil.setLoadingIButton(validateButton, "Canceling...");
+                service.cancelNewEmail(callback);
+            }
+        });
         cancelButton.setWidth(150);
 
-        validateButton = WidgetUtil.getIButton("Validate", CoreConstants.ICON_SAVED,
-                new ClickHandler() {
+        validateButton = WidgetUtil.getIButton("Validate", CoreConstants.ICON_SAVED, new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent clickEvent) {
+                ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
+                final AsyncCallback<User> callback = new AsyncCallback<User>() {
                     @Override
-                    public void onClick(ClickEvent clickEvent) {
-                        ConfigurationServiceAsync service = ConfigurationService.Util.getInstance();
-                        final AsyncCallback<User> callback = new AsyncCallback<User>() {
-                            @Override
-                            public void onFailure(Throwable caught) {
-                                WidgetUtil.resetIButton(validateButton, "Validate", CoreConstants.ICON_SAVED);
-                                Layout.getInstance().setWarningMessage("Unable to validate new email.<br />" + caught.getMessage());
-                            }
-
-                            @Override
-                            public void onSuccess(User result) {
-                                Modules.getInstance().userUpdated(CoreModule.user, result);
-                                CoreModule.user = result;
-
-
-
-                                WidgetUtil.resetIButton(validateButton, "Validate", CoreConstants.ICON_SAVED);
-                                validateButton.setDisabled(true);
-                                cancelButton.setDisabled(true);
-                                Layout.getInstance().setNoticeMessage(
-                                        "Your email change has been validated");
-                            }
-                        };
-                        WidgetUtil.setLoadingIButton(validateButton, "Saving...");
-                        service.confirmNewEmail(codeField.getValueAsString().trim(), callback);
+                    public void onFailure(Throwable caught) {
+                        WidgetUtil.resetIButton(validateButton, "Validate", CoreConstants.ICON_SAVED);
+                        Layout.getInstance()
+                                .setWarningMessage("Unable to validate new email.<br />" + caught.getMessage());
                     }
-                });
+
+                    @Override
+                    public void onSuccess(User result) {
+                        Modules.getInstance().userUpdated(CoreModule.user, result);
+                        CoreModule.user = result;
+
+                        WidgetUtil.resetIButton(validateButton, "Validate", CoreConstants.ICON_SAVED);
+                        validateButton.setDisabled(true);
+                        cancelButton.setDisabled(true);
+                        Layout.getInstance().setNoticeMessage("Your email change has been validated");
+                    }
+                };
+                WidgetUtil.setLoadingIButton(validateButton, "Saving...");
+                service.confirmNewEmail(codeField.getValueAsString().trim(), callback);
+            }
+        });
         validateButton.setWidth(150);
 
         this.addMember(newEmailLabel);

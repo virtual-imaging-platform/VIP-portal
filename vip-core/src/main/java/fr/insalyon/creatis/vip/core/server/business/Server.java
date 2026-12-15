@@ -1,9 +1,8 @@
 package fr.insalyon.creatis.vip.core.server.business;
 
-import java.util.List;
-
 import fr.insalyon.creatis.vip.core.server.model.Module;
 import fr.insalyon.creatis.vip.core.server.model.SupportedTransferProtocol;
+import java.util.List;
 
 /*
     interface for the server configuration to allow several implementations
@@ -39,7 +38,7 @@ public interface Server {
 
     int getMyProxyMinHours();
 
-	boolean getMyProxyEnabled();
+    boolean getMyProxyEnabled();
 
     String getGRIDAHost();
 

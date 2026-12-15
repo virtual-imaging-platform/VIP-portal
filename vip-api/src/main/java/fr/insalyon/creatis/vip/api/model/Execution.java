@@ -1,14 +1,11 @@
 package fr.insalyon.creatis.vip.api.model;
 
-import java.util.*;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.validation.constraints.NotNull;
-
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-
 import fr.insalyon.creatis.vip.api.model.serializing.InputValuesDeserializer;
+import jakarta.validation.constraints.NotNull;
+import java.util.*;
 
 public class Execution {
 
@@ -19,17 +16,16 @@ public class Execution {
     private String pipelineIdentifier;
     private int timeout;
     private ExecutionStatus status;
-    /* the inputValues property has a peculiar behavior
-    As input, it can be a list of maps or a map. InputValuesDeserializer handles that and produces a list of
-    maps in all cases. This list can be accessed through the getInputValuesForInit method.
-    As output, it is always (at the moment) a map. This map can be accessed/modified through the inputValuesForDisplay
-    property.
-    The getInputValuesForJackson ensure the serialization as a map. It is private to keep this behavior
-    internal. This needs access READ_WRITE to work.
-    So Jackson uses the InputValuesDeserializer for deserialization and the getInputValuesForJackson for serialization.
-    All other methods for inputValues are ignored by jackson, and are meant to make available the appropriate input
-    values for init or display.
-    */
+    /*
+     * the inputValues property has a peculiar behavior As input, it can be a list of maps or a map.
+     * InputValuesDeserializer handles that and produces a list of maps in all cases. This list can be accessed through
+     * the getInputValuesForInit method. As output, it is always (at the moment) a map. This map can be
+     * accessed/modified through the inputValuesForDisplay property. The getInputValuesForJackson ensure the
+     * serialization as a map. It is private to keep this behavior internal. This needs access READ_WRITE to work. So
+     * Jackson uses the InputValuesDeserializer for deserialization and the getInputValuesForJackson for serialization.
+     * All other methods for inputValues are ignored by jackson, and are meant to make available the appropriate input
+     * values for init or display.
+     */
     @NotNull
     @JsonProperty(value = "inputValues", access = JsonProperty.Access.READ_WRITE)
     @JsonDeserialize(using = InputValuesDeserializer.class)
@@ -52,16 +48,8 @@ public class Execution {
         jobs = new HashMap<>();
     }
 
-    public Execution(String identifier,
-                     String name,
-                     String pipelineIdentifier,
-                     int timeout,
-                     ExecutionStatus status,
-                     String studyIdentifier,
-                     Integer errorCode,
-                     Long startDate,
-                     Long endDate,
-                     Object resultsLocation) {
+    public Execution(String identifier, String name, String pipelineIdentifier, int timeout, ExecutionStatus status,
+            String studyIdentifier, Integer errorCode, Long startDate, Long endDate, Object resultsLocation) {
         this();
         this.identifier = identifier;
         this.name = name == null ? identifier : name; // null names sometimes happen due to a race condition in VIP.
@@ -124,9 +112,8 @@ public class Execution {
     }
 
     /*
-      make it private to avoid accidental use
-      only used by jackson for serializing
-      and we want to serialize the map version
+     * make it private to avoid accidental use only used by jackson for serializing and we want to serialize the map
+     * version
      */
     private Map<String, Object> getInputValuesForJackson() {
         return inputValuesForDisplay;
@@ -144,7 +131,7 @@ public class Execution {
         return returnedFiles;
     }
 
-    public void setReturnedFiles(Map<String, List<java.lang.Object>>  returnedFiles) {
+    public void setReturnedFiles(Map<String, List<java.lang.Object>> returnedFiles) {
         this.returnedFiles = returnedFiles;
     }
 
@@ -192,7 +179,11 @@ public class Execution {
         this.resultsLocation = resultsLocation;
     }
 
-    public Map<Integer, Map<String, Object>> getJobs() { return jobs; }
+    public Map<Integer, Map<String, Object>> getJobs() {
+        return jobs;
+    }
 
-    public void setJobs(Map<Integer, Map<String, Object>> jobs) { this.jobs = jobs; }
+    public void setJobs(Map<Integer, Map<String, Object>> jobs) {
+        this.jobs = jobs;
+    }
 }

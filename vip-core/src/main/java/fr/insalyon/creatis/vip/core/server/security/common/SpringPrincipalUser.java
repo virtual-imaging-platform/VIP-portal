@@ -1,13 +1,11 @@
 package fr.insalyon.creatis.vip.core.server.security.common;
 
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
 import fr.insalyon.creatis.vip.core.models.User;
-
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.Collection;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 /**
  * Vip user proxy that is conform to spring security (must implement a specific class)

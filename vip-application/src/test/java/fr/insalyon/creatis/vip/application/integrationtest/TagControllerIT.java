@@ -5,15 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
-import org.springframework.test.web.servlet.MvcResult;
-
 import com.fasterxml.jackson.core.type.TypeReference;
-
 import fr.insalyon.creatis.vip.application.models.AppVersion;
 import fr.insalyon.creatis.vip.application.models.Application;
 import fr.insalyon.creatis.vip.application.models.Tag;
@@ -26,12 +18,21 @@ import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.integrationtest.BaseInternalApiSpringIT;
 import fr.insalyon.creatis.vip.core.models.User;
 import fr.insalyon.creatis.vip.core.server.model.PrecisePage;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.web.servlet.MvcResult;
 
 public class TagControllerIT extends BaseInternalApiSpringIT {
 
-    @Autowired private AppVersionBusiness appVersionBusiness;
-    @Autowired private TagBusiness tagBusiness;
-    @Autowired private ApplicationDAO applicationDAO;
+    @Autowired
+    private AppVersionBusiness appVersionBusiness;
+    @Autowired
+    private TagBusiness tagBusiness;
+    @Autowired
+    private ApplicationDAO applicationDAO;
 
     private User adminUser;
     private User developperUser;
@@ -46,7 +47,6 @@ public class TagControllerIT extends BaseInternalApiSpringIT {
         developperUser = createUser(emailUser2, UserLevel.Developer);
         basicUser = createUser(emailUser3, UserLevel.Beginner);
     }
-
 
     /**
      * Test permissions + behavior
@@ -67,32 +67,27 @@ public class TagControllerIT extends BaseInternalApiSpringIT {
         });
 
         // Basic user can NOT use tags
-        mockMvc.perform(get("/internal/tags")
-            .with(getUserSecurityMock(basicUser))
-            .with(SecurityMockMvcRequestPostProcessors.csrf())
-            .contentType(MediaType.APPLICATION_JSON))
-                    .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()))
-                    .andExpect(status().is4xxClientError());
+        mockMvc.perform(get("/internal/tags").with(getUserSecurityMock(basicUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()))
+                .andExpect(status().is4xxClientError());
 
         // Developer also can NOT
-        mockMvc.perform(get("/internal/tags")
-            .with(getUserSecurityMock(developperUser))
-            .with(SecurityMockMvcRequestPostProcessors.csrf())
-            .contentType(MediaType.APPLICATION_JSON))
-                    .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()))
-                    .andExpect(status().is4xxClientError());
+        mockMvc.perform(get("/internal/tags").with(getUserSecurityMock(developperUser))
+                .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.errorCode").value(DefaultError.ACCESS_DENIED.getCode()))
+                .andExpect(status().is4xxClientError());
 
         // Only admin can
-        MvcResult result = mockMvc.perform(get("/internal/tags")
-            .with(getUserSecurityMock(adminUser))
-            .with(SecurityMockMvcRequestPostProcessors.csrf())
-            .contentType(MediaType.APPLICATION_JSON))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.total").value(2))
-                    .andExpect(jsonPath("$.data").isArray())
-                    .andReturn();
+        MvcResult result = mockMvc
+                .perform(get("/internal/tags").with(getUserSecurityMock(adminUser))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.data").isArray()).andReturn();
 
-        PrecisePage<Tag> page = mapper.readValue(result.getResponse().getContentAsString(), new TypeReference<PrecisePage<Tag>>() {});
+        PrecisePage<Tag> page = mapper.readValue(result.getResponse().getContentAsString(),
+                new TypeReference<PrecisePage<Tag>>() {
+                });
         assertTrue(page.data.contains(a));
         assertTrue(page.data.contains(b));
     }

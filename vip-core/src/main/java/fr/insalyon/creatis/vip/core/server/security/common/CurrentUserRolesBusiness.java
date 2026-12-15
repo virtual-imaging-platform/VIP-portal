@@ -10,7 +10,6 @@ public class CurrentUserRolesBusiness {
     public boolean hasRole(String role) {
 
         return AuthorityAuthorizationManager.hasRole(role)
-                .authorize(() -> SecurityContextHolder.getContext().getAuthentication(), null)
-                .isGranted();
+                .authorize(() -> SecurityContextHolder.getContext().getAuthentication(), null).isGranted();
     }
 }

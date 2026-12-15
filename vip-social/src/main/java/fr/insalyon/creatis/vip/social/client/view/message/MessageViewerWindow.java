@@ -31,8 +31,7 @@ public class MessageViewerWindow extends Window {
 
         this.message = message;
 
-        this.setTitle(Canvas.imgHTML(SocialConstants.ICON_MESSAGE) + " "
-                + message.getTitle());
+        this.setTitle(Canvas.imgHTML(SocialConstants.ICON_MESSAGE) + " " + message.getTitle());
         this.setCanDragReposition(true);
         this.setCanDragResize(true);
         this.setWidth(700);
@@ -80,11 +79,10 @@ public class MessageViewerWindow extends Window {
         mainLayout.setHeight(50);
         mainLayout.setAlign(Alignment.CENTER);
 
-        mainLayout.addMember(WidgetUtil.getLabel("<strong>" + message.getSender().getFullName()
-                + "</strong>: " + message.getTitle(), 15));
+        mainLayout.addMember(WidgetUtil
+                .getLabel("<strong>" + message.getSender().getFullName() + "</strong>: " + message.getTitle(), 15));
 
-        mainLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">" 
-                + message.getPosted() + "</font>", 15));
+        mainLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">" + message.getPosted() + "</font>", 15));
 
         hLayout.addMember(mainLayout);
 
@@ -110,10 +108,12 @@ public class MessageViewerWindow extends Window {
         SocialServiceAsync service = SocialService.Util.getInstance();
         AsyncCallback<Void> callback = new AsyncCallback<Void>() {
 
+            @Override
             public void onFailure(Throwable caught) {
                 Layout.getInstance().setWarningMessage("Unable to mark message as read:<br />" + caught.getMessage());
             }
 
+            @Override
             public void onSuccess(Void result) {
                 SocialModule.verifyMessages();
             }

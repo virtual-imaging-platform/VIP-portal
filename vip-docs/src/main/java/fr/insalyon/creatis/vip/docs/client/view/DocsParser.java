@@ -1,6 +1,5 @@
 package fr.insalyon.creatis.vip.docs.client.view;
 
-import com.smartgwt.client.widgets.tab.Tab;
 import fr.insalyon.creatis.vip.core.client.view.application.ApplicationParser;
 import fr.insalyon.creatis.vip.core.client.view.layout.Layout;
 
@@ -20,14 +19,12 @@ public class DocsParser extends ApplicationParser {
     @Override
     public boolean parse(String applicationName, String applicationVersion) {
 
-        if (applicationName.equals(DocsConstants.APP_DOCUMENTATION)) {
-            Layout.getInstance().addTab(
-                DocsConstants.TAB_DOCUMENTATION, DocumentationTab::new);
+        if (DocsConstants.APP_DOCUMENTATION.equals(applicationName)) {
+            Layout.getInstance().addTab(DocsConstants.TAB_DOCUMENTATION, DocumentationTab::new);
             return true;
 
-        } else if (applicationName.equals(DocsConstants.APP_GALLERY)) {
-            Layout.getInstance().addTab(
-                DocsConstants.TAB_GALLERY, GalleryTab::new);
+        } else if (DocsConstants.APP_GALLERY.equals(applicationName)) {
+            Layout.getInstance().addTab(DocsConstants.TAB_GALLERY, GalleryTab::new);
             return true;
         }
         return false;

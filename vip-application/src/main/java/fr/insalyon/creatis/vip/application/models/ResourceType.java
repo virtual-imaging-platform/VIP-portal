@@ -1,10 +1,7 @@
 package fr.insalyon.creatis.vip.application.models;
 
 public enum ResourceType {
-    LOCAL,
-    BATCH,
-    KUBERNETES,
-    DIRAC;
+    LOCAL, BATCH, KUBERNETES, DIRAC;
 
     public static ResourceType fromString(String groupeType) {
         for (ResourceType possibility : values()) {

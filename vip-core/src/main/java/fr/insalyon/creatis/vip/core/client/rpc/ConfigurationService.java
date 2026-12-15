@@ -1,13 +1,8 @@
 package fr.insalyon.creatis.vip.core.client.rpc;
 
-import java.sql.Timestamp;
-import java.util.List;
-import java.util.Map;
-
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.user.client.rpc.RemoteService;
 import com.google.gwt.user.client.rpc.ServiceDefTarget;
-
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
 import fr.insalyon.creatis.vip.core.client.view.CoreException;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
@@ -15,6 +10,9 @@ import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
 import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.UsageStats;
 import fr.insalyon.creatis.vip.core.models.User;
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Map;
 
 public interface ConfigurationService extends RemoteService {
 
@@ -65,7 +63,8 @@ public interface ConfigurationService extends RemoteService {
 
     List<Group> getUserGroups() throws CoreException;
 
-    void updateUser(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations, Map<String, CoreConstants.GROUP_ROLE> groups, boolean locked) throws CoreException;
+    void updateUser(String email, UserLevel level, CountryCode countryCode, int maxRunningSimulations,
+            Map<String, CoreConstants.GROUP_ROLE> groups, boolean locked) throws CoreException;
 
     User getUserData() throws CoreException;
 

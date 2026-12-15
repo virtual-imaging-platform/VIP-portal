@@ -8,7 +8,8 @@ import com.smartgwt.client.widgets.grid.ListGridRecord;
  */
 public class PublicationRecord extends ListGridRecord {
 
-    public PublicationRecord(Long id, String title, String type, String typeName, String date, String authors, String doi, String vipAuthor, String vipApplication) {
+    public PublicationRecord(Long id, String title, String type, String typeName, String date, String authors,
+            String doi, String vipAuthor, String vipApplication) {
 
         setAttribute("id", id);
         setAttribute("title", title);

@@ -33,7 +33,7 @@ public class AddFolderWindow extends Window {
 
         this.modal = modal;
         this.baseDir = baseDir;
-        
+
         this.setTitle(Canvas.imgHTML(DataManagerConstants.ICON_FOLDER_ADD) + " Create folder into: " + baseDir);
         this.setWidth(350);
         this.setHeight(110);
@@ -76,7 +76,7 @@ public class AddFolderWindow extends Window {
     }
 
     private void createFolder() {
-        
+
         if (form.validate()) {
             DataManagerServiceAsync service = DataManagerService.Util.getInstance();
             AsyncCallback<Void> callback = new AsyncCallback<Void>() {

@@ -1,22 +1,20 @@
 package fr.insalyon.creatis.vip.gatelab.server.business;
 
+import fr.insalyon.creatis.vip.application.server.business.simulation.parser.InputFileParser;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.server.business.Server;
+import jakarta.annotation.PostConstruct;
 import java.nio.file.Path;
 import java.util.Map;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import fr.insalyon.creatis.vip.application.server.business.simulation.parser.InputFileParser;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.server.business.Server;
-import jakarta.annotation.PostConstruct;
-
 /**
- * This stores data in fields and this is not threadsafe. So it cannot be used
- * as a spring singleton and this needs prototype scope.
+ * This stores data in fields and this is not threadsafe. So it cannot be used as a spring singleton and this needs
+ * prototype scope.
  */
 @Component
 @Scope("prototype")
@@ -51,10 +49,7 @@ public class GateLabInputs {
     }
 
     public Map<String, String> getWorkflowInputs() {
-        return Map.of(
-            "gateInput", inputsMap.get("gateInput"),
-            "numberOfJobs", inputsMap.get("numberOfJobs"),
-            "macfileName", inputsMap.get("macfileName")
-        );
+        return Map.of("gateInput", inputsMap.get("gateInput"), "numberOfJobs", inputsMap.get("numberOfJobs"),
+                "macfileName", inputsMap.get("macfileName"));
     }
 }

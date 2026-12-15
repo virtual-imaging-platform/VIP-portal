@@ -4,14 +4,6 @@ import fr.insalyon.creatis.vip.core.models.Group;
 import fr.insalyon.creatis.vip.core.models.GroupType;
 import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.core.server.dao.GroupDAO;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.support.JdbcDaoSupport;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-
-import javax.sql.DataSource;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -19,6 +11,13 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.support.JdbcDaoSupport;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional
@@ -43,7 +42,8 @@ public class GroupData extends JdbcDaoSupport implements GroupDAO {
             ps.execute();
 
         } catch (SQLException ex) {
-            if (ex.getMessage().contains("Unique index or primary key violation") || ex.getMessage().contains("Duplicate entry ")) {
+            if (ex.getMessage().contains("Unique index or primary key violation")
+                    || ex.getMessage().contains("Duplicate entry ")) {
                 logger.error("A group named {} already exists", group.getName());
                 throw new DAOException("A group named " + group.getName() + " already exists");
             } else {
@@ -89,7 +89,7 @@ public class GroupData extends JdbcDaoSupport implements GroupDAO {
     public List<Group> get() throws DAOException {
         List<Group> groups = new ArrayList<Group>();
         String query = "SELECT * FROM VIPGroups ORDER BY LOWER(name)";
- 
+
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ResultSet rs = ps.executeQuery();
 
@@ -127,7 +127,7 @@ public class GroupData extends JdbcDaoSupport implements GroupDAO {
     public List<Group> getByType(GroupType type) throws DAOException {
         List<Group> groups = new ArrayList<Group>();
         String query = "SELECT * FROM VIPGroups WHERE type = ? ORDER BY LOWER(name)";
- 
+
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, type.toString());
             ResultSet rs = ps.executeQuery();
@@ -146,10 +146,9 @@ public class GroupData extends JdbcDaoSupport implements GroupDAO {
     @Override
     public List<Group> getByApplication(String applicationName) throws DAOException {
         List<Group> groups = new ArrayList<Group>();
-        String query =  "SELECT * FROM VIPGroups g "
-        +               "JOIN VIPGroupsApplications ga ON ga.groupname = g.name "
-        +               "WHERE ga.applicationname = ?";
- 
+        String query = "SELECT * FROM VIPGroups g " + "JOIN VIPGroupsApplications ga ON ga.groupname = g.name "
+                + "WHERE ga.applicationname = ?";
+
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, applicationName);
             ResultSet rs = ps.executeQuery();
@@ -168,10 +167,9 @@ public class GroupData extends JdbcDaoSupport implements GroupDAO {
     @Override
     public Set<Group> getByRessource(String resourceName) throws DAOException {
         Set<Group> groups = new HashSet<>();
-        String query =  "SELECT * FROM VIPGroups g "
-        +               "JOIN VIPGroupsResources ga ON ga.groupname = g.name "
-        +               "WHERE ga.resourcename = ?";
- 
+        String query = "SELECT * FROM VIPGroups g " + "JOIN VIPGroupsResources ga ON ga.groupname = g.name "
+                + "WHERE ga.resourcename = ?";
+
         try (PreparedStatement ps = getConnection().prepareStatement(query)) {
             ps.setString(1, resourceName);
             ResultSet rs = ps.executeQuery();
@@ -188,7 +186,6 @@ public class GroupData extends JdbcDaoSupport implements GroupDAO {
     }
 
     private Group fromRs(ResultSet rs) throws SQLException {
-        return new Group(rs.getString("name"), rs.getBoolean("public"),
-            rs.getString("type"), rs.getBoolean("auto"));
+        return new Group(rs.getString("name"), rs.getBoolean("public"), rs.getString("type"), rs.getBoolean("auto"));
     }
 }

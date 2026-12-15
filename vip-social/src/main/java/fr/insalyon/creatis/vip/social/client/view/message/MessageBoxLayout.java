@@ -71,12 +71,12 @@ public class MessageBoxLayout extends HLayout {
         mainLayout.setHeight(50);
         mainLayout.setAlign(Alignment.CENTER);
 
-        mainLayout.addMember(WidgetUtil.getLabel("<b>" + message.getSender().getFullName()
-                + "</b>: " + message.getTitle(), 15, Cursor.HAND));
+        mainLayout.addMember(WidgetUtil
+                .getLabel("<b>" + message.getSender().getFullName() + "</b>: " + message.getTitle(), 15, Cursor.HAND));
 
         String messageSummary = message.getMessage().substring(0, Math.min(50, message.getMessage().length()));
-        mainLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">"
-                + messageSummary + "...</font>", 15, Cursor.HAND));
+        mainLayout.addMember(
+                WidgetUtil.getLabel("<font color=\"#666666\">" + messageSummary + "...</font>", 15, Cursor.HAND));
 
         mainLayout.addClickHandler(new ClickHandler() {
             @Override
@@ -99,8 +99,7 @@ public class MessageBoxLayout extends HLayout {
         dateLayout.setWidth(150);
         dateLayout.setAlign(VerticalAlignment.TOP);
 
-        dateLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">"
-                + message.getPosted() + "</font>", 15));
+        dateLayout.addMember(WidgetUtil.getLabel("<font color=\"#666666\">" + message.getPosted() + "</font>", 15));
 
         this.addMember(dateLayout);
     }
@@ -132,6 +131,7 @@ public class MessageBoxLayout extends HLayout {
     private void remove() {
 
         SC.confirm("Do you really want to remove this message?", new BooleanCallback() {
+            @Override
             public void execute(Boolean value) {
 
                 if (value != null && value) {
@@ -139,7 +139,8 @@ public class MessageBoxLayout extends HLayout {
                     AsyncCallback<Void> callback = new AsyncCallback<Void>() {
                         @Override
                         public void onFailure(Throwable caught) {
-                            Layout.getInstance().setWarningMessage("Unable to remove message:<br />" + caught.getMessage());
+                            Layout.getInstance()
+                                    .setWarningMessage("Unable to remove message:<br />" + caught.getMessage());
                         }
 
                         @Override

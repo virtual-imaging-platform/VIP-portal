@@ -16,14 +16,19 @@ public class BoutiquesGroup implements IsSerializable {
     }
 
     /**
-     * @param id                String
-     * @param allOrNone         boolean: true if this group is only valid when all or none of its member are empty
-     * @param mutuallyExclusive boolean: true if this group is only valid when at most one member is non-empty
-     * @param oneIsRequired     boolean: true if this group is only valid when at least one member is non-empty
-     * @param members           List of String IDs of this group members
+     * @param id
+     *            String
+     * @param allOrNone
+     *            boolean: true if this group is only valid when all or none of its member are empty
+     * @param mutuallyExclusive
+     *            boolean: true if this group is only valid when at most one member is non-empty
+     * @param oneIsRequired
+     *            boolean: true if this group is only valid when at least one member is non-empty
+     * @param members
+     *            List of String IDs of this group members
      */
     public BoutiquesGroup(String id, boolean allOrNone, boolean mutuallyExclusive, boolean oneIsRequired,
-                          Set<String> members){
+            Set<String> members) {
         this.id = id;
         this.allOrNone = allOrNone;
         this.mutuallyExclusive = mutuallyExclusive;

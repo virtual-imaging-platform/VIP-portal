@@ -18,7 +18,7 @@ public class Descriptor implements IsSerializable {
     }
 
     public Descriptor() {
-        
+
     }
 
     public void setDescription(String description) {
@@ -32,8 +32,8 @@ public class Descriptor implements IsSerializable {
     public List<Source> getSources() {
         return sources;
     }
-    
-      public String getDescription() {
+
+    public String getDescription() {
         return description;
     }
 

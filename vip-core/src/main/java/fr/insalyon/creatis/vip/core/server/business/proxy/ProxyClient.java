@@ -1,5 +1,7 @@
 package fr.insalyon.creatis.vip.core.server.business.proxy;
 
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.server.business.Server;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
@@ -39,7 +41,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
@@ -48,12 +49,11 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import javax.security.auth.login.FailedLoginException;
 import javax.security.auth.x500.X500Principal;
-
+import org.bouncycastle.asn1.ASN1Encoding;
 import org.bouncycastle.asn1.ASN1InputStream;
+import org.bouncycastle.asn1.ASN1OutputStream;
 import org.bouncycastle.asn1.ASN1Primitive;
 import org.bouncycastle.asn1.ASN1Sequence;
-import org.bouncycastle.asn1.ASN1Encoding;
-import org.bouncycastle.asn1.ASN1OutputStream;
 import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
 import org.bouncycastle.operator.ContentSigner;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
@@ -65,9 +65,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.server.business.Server;
 
 @Component
 public class ProxyClient {
@@ -90,8 +87,7 @@ public class ProxyClient {
     private Server server;
 
     /**
-     * The ProxyClient class provides an interface for retrieving credentials
-     * from a MyProxy server.
+     * The ProxyClient class provides an interface for retrieving credentials from a MyProxy server.
      */
     @Autowired
     public ProxyClient(Server server) {
@@ -127,7 +123,7 @@ public class ProxyClient {
             getCredentials();
             Date endDate = saveCredentials(proxyFileName);
             disconnect();
-            //copy the proxy file and add extenstion
+            // copy the proxy file and add extenstion
             String voName = server.getVoName();
             copyFile(server.getServerProxy(), server.getServerProxyFolder(voName));
             addVomsExtension(voName);
@@ -145,7 +141,7 @@ public class ProxyClient {
     }
 
     private X509Certificate readCertificate(File proxyFile)
-        throws FileNotFoundException, IOException, CertificateException {
+            throws FileNotFoundException, IOException, CertificateException {
         try (FileInputStream fis = new FileInputStream(proxyFile)) {
             CertificateFactory cf = CertificateFactory.getInstance("X.509");
             return (X509Certificate) cf.generateCertificate(fis);
@@ -198,9 +194,7 @@ public class ProxyClient {
         sc.init(new KeyManager[]{}, new TrustManager[]{new ProxyClient.MyTrustManager()}, new SecureRandom());
         SSLSocketFactory sf = sc.getSocketFactory();
 
-        this.socket = (SSLSocket) sf.createSocket(
-                server.getMyProxyHost(),
-                server.getMyProxyPort());
+        this.socket = (SSLSocket) sf.createSocket(server.getMyProxyHost(), server.getMyProxyPort());
 
         this.socket.setEnabledProtocols(new String[]{"TLSv1.2"});
         this.socket.startHandshake();
@@ -241,11 +235,9 @@ public class ProxyClient {
             logger.error("Error logging on MyProxy : no response");
             throw new EOFException();
         }
-        if (!line.startsWith(RESPONSE)
-                || line.length() != RESPONSE.length() + 1) {
+        if (!line.startsWith(RESPONSE) || line.length() != RESPONSE.length() + 1) {
             logger.error("Error logging on MyProxy : bad RESPONSE {}", line);
-            throw new ProtocolException(
-                    "bad MyProxy protocol RESPONSE string: " + line);
+            throw new ProtocolException("bad MyProxy protocol RESPONSE string: " + line);
         }
         char response = line.charAt(RESPONSE.length());
         if (response == '1') {
@@ -278,9 +270,10 @@ public class ProxyClient {
         KeyPairGenerator keyGenerator = KeyPairGenerator.getInstance("RSA");
         keyPair = keyGenerator.generateKeyPair();
 
-        X500Principal subject = new X500Principal ("CN=irrelevant");
+        X500Principal subject = new X500Principal("CN=irrelevant");
         ContentSigner signGen = new JcaContentSignerBuilder("SHA1withRSA").build(keyPair.getPrivate());
-        PKCS10CertificationRequestBuilder builder = new JcaPKCS10CertificationRequestBuilder(subject, keyPair.getPublic());
+        PKCS10CertificationRequestBuilder builder = new JcaPKCS10CertificationRequestBuilder(subject,
+                keyPair.getPublic());
         PKCS10CertificationRequest cert = builder.build(signGen);
 
         socketOut.write(cert.getEncoded());
@@ -358,15 +351,13 @@ public class ProxyClient {
         }
     }
 
-    private void printCert(X509Certificate certificate, PrintStream out)
-            throws CertificateEncodingException {
+    private void printCert(X509Certificate certificate, PrintStream out) throws CertificateEncodingException {
         out.println("-----BEGIN CERTIFICATE-----");
         printB64(certificate.getEncoded(), out);
         out.println("-----END CERTIFICATE-----");
     }
 
-    private void printKey(PrivateKey key, PrintStream out)
-            throws IOException {
+    private void printKey(PrivateKey key, PrintStream out) throws IOException {
         out.println("-----BEGIN RSA PRIVATE KEY-----");
         ByteArrayInputStream inStream = new ByteArrayInputStream(key.getEncoded());
         ASN1InputStream derInputStream = new ASN1InputStream(inStream);
@@ -375,7 +366,7 @@ public class ProxyClient {
         pki = PrivateKeyInfo.getInstance(keyInfo);
         ASN1Primitive innerType = pki.parsePrivateKey().toASN1Primitive();
         // build and return the actual key
-        ASN1Sequence privKey  = (ASN1Sequence)innerType;
+        ASN1Sequence privKey = (ASN1Sequence) innerType;
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         ASN1OutputStream der = ASN1OutputStream.create(bout, ASN1Encoding.DER);
         der.writeObject(privKey);
@@ -412,8 +403,7 @@ public class ProxyClient {
             String[] certData = new String[certFilenames.length];
             for (int i = 0; i < certFilenames.length; i++) {
                 try {
-                    FileInputStream fileStream = new FileInputStream(
-                            certDirPath + File.separator + certFilenames[i]);
+                    FileInputStream fileStream = new FileInputStream(certDirPath + File.separator + certFilenames[i]);
                     byte[] buffer = new byte[fileStream.available()];
                     fileStream.read(buffer);
                     certData[i] = new String(buffer);
@@ -425,29 +415,25 @@ public class ProxyClient {
             try {
                 issuers = getX509CertsFromStringList(certData);
             } catch (Exception e) {
-                logger.error("Error getting X509 certificates from {} : {}",
-                        Arrays.toString(certData), e.getMessage());
+                logger.error("Error getting X509 certificates from {} : {}", Arrays.toString(certData), e.getMessage());
             }
             return issuers;
         }
 
         @Override
-        public void checkClientTrusted(X509Certificate[] certs, String authType)
-                throws CertificateException {
+        public void checkClientTrusted(X509Certificate[] certs, String authType) throws CertificateException {
             logger.error("checkClientTrusted not implemented by edu.uiuc.ncsa.MyProxy.MyProxyLogon.MyTrustManager");
             throw new CertificateException(
                     "checkClientTrusted not implemented by edu.uiuc.ncsa.MyProxy.MyProxyLogon.MyTrustManager");
         }
 
         @Override
-        public void checkServerTrusted(X509Certificate[] certs, String authType)
-                throws CertificateException {
+        public void checkServerTrusted(X509Certificate[] certs, String authType) throws CertificateException {
             checkServerCertPath(certs);
             checkServerDN(certs[0]);
         }
 
-        private void checkServerCertPath(X509Certificate[] certs)
-                throws CertificateException {
+        private void checkServerCertPath(X509Certificate[] certs) throws CertificateException {
             try {
                 CertPathValidator validator = CertPathValidator.getInstance(CertPathValidator.getDefaultType());
                 CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
@@ -457,14 +443,12 @@ public class ProxyClient {
                     String certDir = getExistingTrustRootPath();
                     if (certDir != null) {
                         logger.error("no CA certificates found in {}", certDir);
-                        throw new CertificateException(
-                                "no CA certificates found in " + certDir);
+                        throw new CertificateException("no CA certificates found in " + certDir);
                     }
                     acceptedIssuers = new X509Certificate[1];
                     acceptedIssuers[0] = certs[certs.length - 1];
                 }
-                Set<TrustAnchor> trustAnchors = new HashSet<TrustAnchor>(
-                        acceptedIssuers.length);
+                Set<TrustAnchor> trustAnchors = new HashSet<TrustAnchor>(acceptedIssuers.length);
                 for (int i = 0; i < acceptedIssuers.length; i++) {
                     TrustAnchor ta = new TrustAnchor(acceptedIssuers[i], null);
                     trustAnchors.add(ta);
@@ -478,15 +462,13 @@ public class ProxyClient {
             }
         }
 
-        private void checkServerDN(X509Certificate cert)
-                throws CertificateException {
+        private void checkServerDN(X509Certificate cert) throws CertificateException {
             String subject = cert.getSubjectX500Principal().getName();
             int index = subject.indexOf("CN=");
             if (index == -1) {
-                logger.error("MyProxy : certificate subject {} does not contain a CN component",
-                        subject);
-                throw new CertificateException("Server certificate subject ("
-                        + subject + "does not contain a CN component.");
+                logger.error("MyProxy : certificate subject {} does not contain a CN component", subject);
+                throw new CertificateException(
+                        "Server certificate subject (" + subject + "does not contain a CN component.");
             }
             String CN = subject.substring(index + 3);
             index = CN.indexOf(',');
@@ -497,11 +479,9 @@ public class ProxyClient {
                 String service = CN.substring(0, index);
                 CN = CN.substring(index + 1);
                 if (!service.equals("host") && !service.equals("myproxy")) {
-                    logger.error("MyProxy : certificate subject {} contains unknown service element",
-                            subject);
+                    logger.error("MyProxy : certificate subject {} contains unknown service element", subject);
                     throw new CertificateException(
-                            "Server certificate subject CN contains unknown service element: "
-                            + subject);
+                            "Server certificate subject CN contains unknown service element: " + subject);
                 }
             }
             String myHostname = server.getMyProxyHost();
@@ -513,13 +493,10 @@ public class ProxyClient {
                 }
             }
             if (!CN.equals(myHostname)) {
-                logger.error("MyProxy : certificate CN {} does not match server hostname {}",
-                        CN, server.getMyProxyHost());
-                throw new CertificateException(
-                        "Server certificate subject CN (" + CN
-                        + ") does not match server hostname ("
-                        + server.getMyProxyHost()
-                        + ").");
+                logger.error("MyProxy : certificate CN {} does not match server hostname {}", CN,
+                        server.getMyProxyHost());
+                throw new CertificateException("Server certificate subject CN (" + CN
+                        + ") does not match server hostname (" + server.getMyProxyHost() + ").");
             }
         }
     }
@@ -527,8 +504,7 @@ public class ProxyClient {
     private X509Certificate[] getX509CertsFromStringList(String[] certList) throws CertificateException {
 
         CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
-        Collection<X509Certificate> c = new ArrayList<X509Certificate>(
-                certList.length);
+        Collection<X509Certificate> c = new ArrayList<X509Certificate>(certList.length);
         for (int i = 0; i < certList.length; i++) {
             int index = -1;
             String certData = certList[i];
@@ -537,8 +513,7 @@ public class ProxyClient {
             }
             if (index >= 0) {
                 certData = certData.substring(index);
-                ByteArrayInputStream inputStream = new ByteArrayInputStream(
-                        certData.getBytes());
+                ByteArrayInputStream inputStream = new ByteArrayInputStream(certData.getBytes());
                 X509Certificate cert = (X509Certificate) certFactory.generateCertificate(inputStream);
                 c.add(cert);
             }
@@ -570,8 +545,7 @@ public class ProxyClient {
             path = getDir("/etc/grid-security/certificates");
         }
         if (path == null) {
-            path = getDir(GL + File.separator + "share" + File.separator
-                    + "certificates");
+            path = getDir(GL + File.separator + "share" + File.separator + "certificates");
         }
 
         return path;

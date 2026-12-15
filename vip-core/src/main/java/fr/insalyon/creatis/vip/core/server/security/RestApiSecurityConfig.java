@@ -1,8 +1,14 @@
 package fr.insalyon.creatis.vip.core.server.security;
 
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults;
+
+import fr.insalyon.creatis.vip.core.server.business.Server;
+import fr.insalyon.creatis.vip.core.server.security.apikey.ApikeyAuthenticationFilter;
+import fr.insalyon.creatis.vip.core.server.security.apikey.ApikeyAuthenticationProvider;
+import fr.insalyon.creatis.vip.core.server.security.oidc.OidcConfig;
+import fr.insalyon.creatis.vip.core.server.security.oidc.OidcResolver;
 import java.util.Arrays;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,28 +17,19 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
-import org.springframework.security.web.firewall.DefaultHttpFirewall;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RegexRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import fr.insalyon.creatis.vip.core.server.business.Server;
-import fr.insalyon.creatis.vip.core.server.security.apikey.ApikeyAuthenticationFilter;
-import fr.insalyon.creatis.vip.core.server.security.apikey.ApikeyAuthenticationProvider;
-import fr.insalyon.creatis.vip.core.server.security.oidc.OidcConfig;
-import fr.insalyon.creatis.vip.core.server.security.oidc.OidcResolver;
-
 /**
  * VIP API configuration for API key and OIDC authentications.
  *
- * Authenticates /rest requests with either:
- * - a static per-user API key, in apikeyAuthenticationFilter()
- * - or an OIDC Bearer token, in oauth2ResourceServer()
+ * Authenticates /rest requests with either: - a static per-user API key, in apikeyAuthenticationFilter() - or an OIDC
+ * Bearer token, in oauth2ResourceServer()
  */
 @Configuration
 @EnableWebSecurity
@@ -47,10 +44,8 @@ public class RestApiSecurityConfig {
     private final OidcResolver oidcResolver;
 
     @Autowired
-    public RestApiSecurityConfig(
-            Server server, ApikeyAuthenticationProvider apikeyAuthenticationProvider,
-            VipAuthenticationEntryPoint vipAuthenticationEntryPoint,
-            OidcConfig oidcConfig, OidcResolver oidcResolver) {
+    public RestApiSecurityConfig(Server server, ApikeyAuthenticationProvider apikeyAuthenticationProvider,
+            VipAuthenticationEntryPoint vipAuthenticationEntryPoint, OidcConfig oidcConfig, OidcResolver oidcResolver) {
         this.server = server;
         this.vipAuthenticationEntryPoint = vipAuthenticationEntryPoint;
         this.apikeyAuthenticationProvider = apikeyAuthenticationProvider;
@@ -81,28 +76,22 @@ public class RestApiSecurityConfig {
         // Explicit PathPatternRequestMatcher is used everywhere below (AntPathRequestMatcher is deprecated
         // for removal since Spring Security 6.5).
         PathPatternRequestMatcher.Builder rest = withDefaults().basePath("/rest");
-        http
-                .securityMatcher(rest.matcher("/**"))
-                .authorizeHttpRequests((authorize) -> authorize
-                        .requestMatchers(rest.matcher("/platform")).permitAll()
-                        .requestMatchers(rest.matcher("/authenticate")).permitAll()
-                        .requestMatchers(rest.matcher("/session")).permitAll()
-                        .requestMatchers(new RegexRequestMatcher("/rest/pipelines\\?public(?:&format=boutiques)?$", "GET")).permitAll()
-                        .requestMatchers(rest.matcher("/publications")).permitAll()
-                        .requestMatchers(rest.matcher("/reset-password")).permitAll()
-                        .requestMatchers(rest.matcher("/register")).permitAll()
-                        .requestMatchers(rest.matcher("/executions/{executionId}/summary")).hasAnyRole("SERVICE")
-                        .requestMatchers(rest.matcher("/statistics/**")).hasAnyRole("ADVANCED", "ADMINISTRATOR")
-                        .requestMatchers(rest.matcher("/admin/**")).hasAnyRole("ADMINISTRATOR")
-                        .requestMatchers(rest.matcher("/**")).authenticated()
-                        .anyRequest().permitAll()
-                )
-                .exceptionHandling((exceptionHandling) ->
-                        exceptionHandling
-                                .authenticationEntryPoint(vipAuthenticationEntryPoint)
+        http.securityMatcher(rest.matcher("/**")).authorizeHttpRequests((authorize) -> authorize
+                .requestMatchers(rest.matcher("/platform")).permitAll().requestMatchers(rest.matcher("/authenticate"))
+                .permitAll().requestMatchers(rest.matcher("/session")).permitAll()
+                .requestMatchers(new RegexRequestMatcher("/rest/pipelines\\?public(?:&format=boutiques)?$", "GET"))
+                .permitAll().requestMatchers(rest.matcher("/publications")).permitAll()
+                .requestMatchers(rest.matcher("/reset-password")).permitAll().requestMatchers(rest.matcher("/register"))
+                .permitAll().requestMatchers(rest.matcher("/executions/{executionId}/summary")).hasAnyRole("SERVICE")
+                .requestMatchers(rest.matcher("/statistics/**")).hasAnyRole("ADVANCED", "ADMINISTRATOR")
+                .requestMatchers(rest.matcher("/admin/**")).hasAnyRole("ADMINISTRATOR")
+                .requestMatchers(rest.matcher("/**")).authenticated().anyRequest().permitAll())
+                .exceptionHandling(
+                        (exceptionHandling) -> exceptionHandling.authenticationEntryPoint(vipAuthenticationEntryPoint)
                                 .accessDeniedHandler(vipAuthenticationEntryPoint))
                 // session must be activated otherwise OIDC auth info will be lost when accessing /rest/loginOIDC
-                // .sessionManagement((sessionManagement) -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // .sessionManagement((sessionManagement) ->
+                // sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .anonymous((anonymous) -> anonymous.disable())
                 .cors(corsConfigurer -> corsConfigurer.configurationSource(restCorsConfigurationSource()))
                 .headers((headers) -> headers.frameOptions((frameOptions) -> frameOptions.sameOrigin()))
@@ -117,19 +106,20 @@ public class RestApiSecurityConfig {
             // - then a GET on the jwks_uri, to get the public key which is then used to verify the token
             // Note that these two requests are done just once per OIDC server (not once per inbound API request).
             // We also use a customized authenticationManagerResolver instead of simpler JwtDecoder bean, so that:
-            // - requests to the OIDC server happen at inbound-request-time instead of boot, and can be retried on failure
+            // - requests to the OIDC server happen at inbound-request-time instead of boot, and can be retried on
+            // failure
             // - multiple servers can be supported
-            // - on successful authentication, Jwt principal is converted to a User principal, so DB lookup happens only once
-            http.oauth2ResourceServer((oauth2) -> oauth2
-                    .authenticationManagerResolver(oidcResolver.getAuthenticationManagerResolver()));
+            // - on successful authentication, Jwt principal is converted to a User principal, so DB lookup happens only
+            // once
+            http.oauth2ResourceServer(
+                    (oauth2) -> oauth2.authenticationManagerResolver(oidcResolver.getAuthenticationManagerResolver()));
         }
         return http.build();
     }
 
     private ApikeyAuthenticationFilter apikeyAuthenticationFilter() throws Exception {
-        return new ApikeyAuthenticationFilter(
-                server.getApikeyHeaderName(),
-                vipAuthenticationEntryPoint, apikeyAuthenticationProvider);
+        return new ApikeyAuthenticationFilter(server.getApikeyHeaderName(), vipAuthenticationEntryPoint,
+                apikeyAuthenticationProvider);
     }
 
 }

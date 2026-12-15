@@ -64,8 +64,8 @@ public class VersionsLayout extends VLayout {
         addButton.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
-                ManageApplicationsTab appsTab = (ManageApplicationsTab) Layout.getInstance().
-                        getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
+                ManageApplicationsTab appsTab = (ManageApplicationsTab) Layout.getInstance()
+                        .getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
                 appsTab.setVersion(null, null, null, null, true, null, null, null);
             }
         });
@@ -108,15 +108,15 @@ public class VersionsLayout extends VLayout {
                         @Override
                         public void onClick(ClickEvent event) {
                             final String version = rollOverRecord.getAttribute("version");
-                            SC.ask("Do you really want to remove the application version \""
-                                    + version + "\"?", new BooleanCallback() {
-                                @Override
-                                public void execute(Boolean value) {
-                                    if (value) {
-                                        remove(version);
-                                    }
-                                }
-                            });
+                            SC.ask("Do you really want to remove the application version \"" + version + "\"?",
+                                    new BooleanCallback() {
+                                        @Override
+                                        public void execute(Boolean value) {
+                                            if (value) {
+                                                remove(version);
+                                            }
+                                        }
+                                    });
                         }
                     });
                     rollOverCanvas.addMember(loadImg);
@@ -136,11 +136,8 @@ public class VersionsLayout extends VLayout {
         ListGridField isVisibleField = new ListGridField("visible", "Visible");
         isVisibleField.setType(ListGridFieldType.BOOLEAN);
 
-        grid.setFields(
-                isVisibleField,
-                new ListGridField("version", "Version"),
-                new ListGridField("resources", "Resources"),
-                new ListGridField("note", "Note"));
+        grid.setFields(isVisibleField, new ListGridField("version", "Version"),
+                new ListGridField("resources", "Resources"), new ListGridField("note", "Note"));
         grid.setSortField("version");
         grid.setSortDirection(SortDirection.ASCENDING);
         grid.addCellDoubleClickHandler(new CellDoubleClickHandler() {
@@ -158,7 +155,8 @@ public class VersionsLayout extends VLayout {
             @Override
             public void onFailure(Throwable caught) {
                 modal.hide();
-                Layout.getInstance().setWarningMessage("Unable to get list of applications:<br />" + caught.getMessage());
+                Layout.getInstance()
+                        .setWarningMessage("Unable to get list of applications:<br />" + caught.getMessage());
             }
 
             @Override
@@ -167,10 +165,9 @@ public class VersionsLayout extends VLayout {
                 List<VersionRecord> dataList = new ArrayList<VersionRecord>();
 
                 for (AppVersion version : result) {
-                    dataList.add(new VersionRecord(
-                        version.getVersion(), version.getDescriptor(),
-                        version.getDoi(), version.isVisible(), version.getSource(),
-                        version.getNote(), version.getSettings(), version.getResourcesNames()));
+                    dataList.add(new VersionRecord(version.getVersion(), version.getDescriptor(), version.getDoi(),
+                            version.isVisible(), version.getSource(), version.getNote(), version.getSettings(),
+                            version.getResourcesNames()));
                 }
                 grid.setData(dataList.toArray(new VersionRecord[]{}));
             }
@@ -187,18 +184,13 @@ public class VersionsLayout extends VLayout {
 
     @SuppressWarnings("unchecked")
     private void edit(ListGridRecord record) {
-        ManageApplicationsTab appsTab = (ManageApplicationsTab) Layout.getInstance().
-            getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
+        ManageApplicationsTab appsTab = (ManageApplicationsTab) Layout.getInstance()
+                .getTab(ApplicationConstants.TAB_MANAGE_APPLICATION);
 
-        appsTab.setVersion(
-            record.getAttribute("version"),
-            record.getAttribute("descriptor"),
-            record.getAttribute("doi"),
-            record.getAttributeAsMap("settings"),
-            record.getAttributeAsBoolean("visible"),
-            record.getAttribute("source"),
-            record.getAttribute("note"),
-            record.getAttributeAsStringArray("resources"));
+        appsTab.setVersion(record.getAttribute("version"), record.getAttribute("descriptor"),
+                record.getAttribute("doi"), record.getAttributeAsMap("settings"),
+                record.getAttributeAsBoolean("visible"), record.getAttribute("source"), record.getAttribute("note"),
+                record.getAttributeAsStringArray("resources"));
     }
 
     private void remove(String version) {

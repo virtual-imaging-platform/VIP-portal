@@ -1,9 +1,8 @@
 package fr.insalyon.creatis.vip.api.tools.spring;
 
-import org.hamcrest.Description;
-import org.hamcrest.Matcher;
-import org.hamcrest.Matchers;
-import org.hamcrest.TypeSafeDiagnosingMatcher;
+import static org.hamcrest.Matchers.*;
+import static org.hamcrest.core.IsEqual.equalTo;
+import static org.springframework.util.ClassUtils.isPrimitiveOrWrapper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,55 +10,46 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
-
-import static org.hamcrest.Matchers.*;
-import static org.hamcrest.core.IsEqual.equalTo;
-import static org.springframework.util.ClassUtils.isPrimitiveOrWrapper;
+import org.hamcrest.Description;
+import org.hamcrest.Matcher;
+import org.hamcrest.Matchers;
+import org.hamcrest.TypeSafeDiagnosingMatcher;
 
 /**
  * <p>
- * // TODO verify generic types of suppliers
- * // TODO study and correct error message
+ * // TODO verify generic types of suppliers // TODO study and correct error message
  */
-public class JsonCustomObjectMatcher<T> extends TypeSafeDiagnosingMatcher<Map<String,?>> {
+public class JsonCustomObjectMatcher<T> extends TypeSafeDiagnosingMatcher<Map<String, ?>> {
 
     private final T expectedBean;
     private final Matcher<Integer> nonNullPropertiesCountMatcher;
     private final List<Matcher<?>> propertyMatchers;
 
-
-    public JsonCustomObjectMatcher(T expectedBean,
-                                   Map<String, Function> suppliers) {
+    public JsonCustomObjectMatcher(T expectedBean, Map<String, Function> suppliers) {
         this(expectedBean, suppliers, new HashMap<>());
     }
 
     @SuppressWarnings("unchecked")
-    public JsonCustomObjectMatcher(T expectedBean,
-                                   Map<String, Function> suppliers,
-                                   Map<Class,Map<String,Function>> suppliersRegistry) {
+    public JsonCustomObjectMatcher(T expectedBean, Map<String, Function> suppliers,
+            Map<Class, Map<String, Function>> suppliersRegistry) {
         super(Map.class);
         this.expectedBean = expectedBean;
         propertyMatchers = new ArrayList<>(suppliers.size());
         suppliersRegistry.put(expectedBean.getClass(), suppliers);
-        for (Entry<String,Function> supplierEntry : suppliers.entrySet()) {
+        for (Entry<String, Function> supplierEntry : suppliers.entrySet()) {
             String property = supplierEntry.getKey();
             Object expectedValue = supplierEntry.getValue().apply(expectedBean);
             if (expectedValue != null) {
-                Matcher expectedValueMatcher =
-                        getGenericMatcher(expectedValue, suppliersRegistry);
-                Matcher<Map> entryMatcher =
-                        Matchers.hasEntry(equalTo(property),
-                                expectedValueMatcher);
-                propertyMatchers.add(
-                        entryMatcher);
+                Matcher expectedValueMatcher = getGenericMatcher(expectedValue, suppliersRegistry);
+                Matcher<Map> entryMatcher = Matchers.hasEntry(equalTo(property), expectedValueMatcher);
+                propertyMatchers.add(entryMatcher);
             }
         }
         nonNullPropertiesCountMatcher = equalTo(propertyMatchers.size());
     }
 
     @SuppressWarnings("unchecked")
-    private static Matcher<?> getGenericMatcher(
-            Object expectedValue,
+    private static Matcher<?> getGenericMatcher(Object expectedValue,
             Map<Class, Map<String, Function>> suppliersRegistry) {
         // if null, the actual value must be null
         if (expectedValue == null) {
@@ -71,9 +61,7 @@ public class JsonCustomObjectMatcher<T> extends TypeSafeDiagnosingMatcher<Map<St
             if (expectedValueType.equals(String.class) || isPrimitiveOrWrapper(expectedValueType)) {
                 if (expectedValue instanceof Long) {
                     Number longExpectedValue = (Long) expectedValue;
-                    return anyOf(
-                            is(longExpectedValue),
-                            both(isA(Integer.class)).and(is(longExpectedValue.intValue())));
+                    return anyOf(is(longExpectedValue), both(isA(Integer.class)).and(is(longExpectedValue.intValue())));
                 } else {
                     return equalTo(expectedValue);
                 }
@@ -95,7 +83,7 @@ public class JsonCustomObjectMatcher<T> extends TypeSafeDiagnosingMatcher<Map<St
                 // if its an enum, the actual value should be equal
                 return equalTo(expectedValue.toString()); // tostring to avoid type difference
             } else if (Map.class.isAssignableFrom(expectedValueType)) {
-                Map<?,?> map = (Map) expectedValue;
+                Map<?, ?> map = (Map) expectedValue;
                 return new JsonMapMatcher(map, suppliersRegistry);
             } else {
                 return getCustomObjectMatcherFromRegistry(expectedValue, suppliersRegistry);
@@ -104,10 +92,9 @@ public class JsonCustomObjectMatcher<T> extends TypeSafeDiagnosingMatcher<Map<St
     }
 
     @SuppressWarnings("unchecked")
-    private static Matcher<Map<String, ?>> getCustomObjectMatcherFromRegistry(
-            Object o,
+    private static Matcher<Map<String, ?>> getCustomObjectMatcherFromRegistry(Object o,
             Map<Class, Map<String, Function>> suppliersRegistry) {
-        for (Entry<Class, Map<String,Function>> supplierEntry : suppliersRegistry.entrySet()) {
+        for (Entry<Class, Map<String, Function>> supplierEntry : suppliersRegistry.entrySet()) {
             if (supplierEntry.getKey().isAssignableFrom(o.getClass())) {
                 return jsonCorrespondsTo(o, supplierEntry.getValue(), suppliersRegistry);
             }
@@ -115,27 +102,22 @@ public class JsonCustomObjectMatcher<T> extends TypeSafeDiagnosingMatcher<Map<St
         throw new RuntimeException("cant find supplier for type " + o.getClass().getSimpleName());
     }
 
-    public static <T> Matcher<Map<String,?>> jsonCorrespondsTo(
-            T expectedBean,
-            Map<String, Function> suppliers) {
+    public static <T> Matcher<Map<String, ?>> jsonCorrespondsTo(T expectedBean, Map<String, Function> suppliers) {
         return new JsonCustomObjectMatcher<T>(expectedBean, suppliers);
     }
 
-    public static <T> Matcher<Map<String,?>> jsonCorrespondsTo(
-            T expectedBean,
-            Map<String, Function> suppliers,
+    public static <T> Matcher<Map<String, ?>> jsonCorrespondsTo(T expectedBean, Map<String, Function> suppliers,
             Map<Class, Map<String, Function>> suppliersRegistry) {
         return new JsonCustomObjectMatcher<T>(expectedBean, suppliers, suppliersRegistry);
     }
 
     @SuppressWarnings("unchecked")
-    public static <T> Map<String, Function> formatSuppliers(
-            List<String> mapKeys, Function<T,?>... suppliers) {
+    public static <T> Map<String, Function> formatSuppliers(List<String> mapKeys, Function<T, ?>... suppliers) {
         if (mapKeys.size() != suppliers.length) {
             throw new IllegalArgumentException("wrong suppliers number given");
         }
         Map<String, Function> suppliersMap = new HashMap<>();
-        for (int it=0; it<suppliers.length; it++) {
+        for (int it = 0; it < suppliers.length; it++) {
             suppliersMap.put(mapKeys.get(it), suppliers[it]);
         }
         return suppliersMap;
@@ -159,8 +141,7 @@ public class JsonCustomObjectMatcher<T> extends TypeSafeDiagnosingMatcher<Map<St
 
     @Override
     public void describeTo(Description description) {
-        description.appendText("same property values as :")
-                .appendValue(expectedBean.getClass().getSimpleName())
+        description.appendText("same property values as :").appendValue(expectedBean.getClass().getSimpleName())
                 .appendList(" [", ", ", "]", propertyMatchers);
     }
 
@@ -180,9 +161,7 @@ public class JsonCustomObjectMatcher<T> extends TypeSafeDiagnosingMatcher<Map<St
         private final List<Matcher<?>> mapEntriesMatchers = new ArrayList<>();
 
         @SuppressWarnings("unchecked")
-        private JsonMapMatcher(
-                Map<?, ?> expectedMap,
-                Map<Class, Map<String, Function>> suppliersRegistry) {
+        private JsonMapMatcher(Map<?, ?> expectedMap, Map<Class, Map<String, Function>> suppliersRegistry) {
             sizeMatcher = equalTo(expectedMap.size());
             for (Map.Entry<?, ?> expectedEntry : expectedMap.entrySet()) {
                 String expectedKey = expectedEntry.getKey().toString();
@@ -212,8 +191,7 @@ public class JsonCustomObjectMatcher<T> extends TypeSafeDiagnosingMatcher<Map<St
 
         @Override
         public void describeTo(Description description) {
-            description.appendText("same entries as")
-                    .appendList(" [", ", ", "]", mapEntriesMatchers);
+            description.appendText("same entries as").appendList(" [", ", ", "]", mapEntriesMatchers);
         }
     }
 

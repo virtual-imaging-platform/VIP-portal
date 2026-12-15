@@ -1,5 +1,10 @@
 package fr.insalyon.creatis.vip.social.server.dao.mysql;
 
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.dao.DAOException;
+import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
+import fr.insalyon.creatis.vip.social.models.Message;
+import fr.insalyon.creatis.vip.social.server.dao.MessageDAO;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -9,21 +14,13 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
 import javax.sql.DataSource;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.dao.DAOException;
-import fr.insalyon.creatis.vip.core.server.dao.UserDAO;
-import fr.insalyon.creatis.vip.social.models.Message;
-import fr.insalyon.creatis.vip.social.server.dao.MessageDAO;
 
 @Repository
 @Transactional
@@ -39,12 +36,13 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
         this.userDAO = userDAO;
     }
 
+    @Override
     public long add(String sender, String title, String message) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("INSERT INTO "
-                    + "VIPSocialMessage(sender, title, message, posted) "
-                    + "VALUES(?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = getConnection().prepareStatement(
+                    "INSERT INTO " + "VIPSocialMessage(sender, title, message, posted) " + "VALUES(?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, sender);
             ps.setString(2, title);
             ps.setString(3, message);
@@ -64,12 +62,12 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
         }
     }
 
+    @Override
     public void associateMessageToUser(String receiver, long messageId) throws DAOException {
 
         try {
             PreparedStatement ps = getConnection().prepareStatement("INSERT INTO "
-                    + "VIPSocialMessageSenderReceiver(receiver, message_id, user_read) "
-                    + "VALUES(?, ?, ?)");
+                    + "VIPSocialMessageSenderReceiver(receiver, message_id, user_read) " + "VALUES(?, ?, ?)");
             ps.setString(1, receiver);
             ps.setLong(2, messageId);
             ps.setBoolean(3, false);
@@ -82,17 +80,15 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
         }
     }
 
-    public List<Message> getMessagesByUser(
-        String email, int limit, Date startDate)
-        throws DAOException {
+    @Override
+    public List<Message> getMessagesByUser(String email, int limit, Date startDate) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT "
-                    + "id, sender, title, message, posted, user_read "
-                    + "FROM VIPSocialMessage AS sc, VIPSocialMessageSenderReceiver AS ss "
-                    + "WHERE sc.id = ss.message_id AND receiver = ? "
-                    + "AND posted < ? "
-                    + "ORDER BY posted DESC LIMIT 0," + limit);
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("SELECT " + "id, sender, title, message, posted, user_read "
+                            + "FROM VIPSocialMessage AS sc, VIPSocialMessageSenderReceiver AS ss "
+                            + "WHERE sc.id = ss.message_id AND receiver = ? " + "AND posted < ? "
+                            + "ORDER BY posted DESC LIMIT 0," + limit);
             ps.setString(1, email);
             ps.setTimestamp(2, new Timestamp(startDate.getTime()));
 
@@ -104,9 +100,8 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
                 User from = userDAO.get(rs.getString("sender"));
                 User to = userDAO.get(email);
                 Date posted = new Date(rs.getTimestamp("posted").getTime());
-                messages.add(new Message(rs.getLong("id"), from, to, rs.getString("title"),
-                        rs.getString("message"), f.format(posted), posted,
-                        rs.getBoolean("user_read")));
+                messages.add(new Message(rs.getLong("id"), from, to, rs.getString("title"), rs.getString("message"),
+                        f.format(posted), posted, rs.getBoolean("user_read")));
             }
             ps.close();
 
@@ -118,17 +113,13 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
         }
     }
 
-    public List<Message> getSentMessagesByUser(
-        String email, int limit, Date startDate)
-        throws DAOException {
+    @Override
+    public List<Message> getSentMessagesByUser(String email, int limit, Date startDate) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT "
-                    + "id, title, message, posted "
-                    + "FROM VIPSocialMessage "
-                    + "WHERE sender = ? "
-                    + "AND posted < ? "
-                    + "ORDER BY posted DESC LIMIT 0," + limit);
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("SELECT " + "id, title, message, posted " + "FROM VIPSocialMessage "
+                            + "WHERE sender = ? " + "AND posted < ? " + "ORDER BY posted DESC LIMIT 0," + limit);
             ps.setString(1, email);
             ps.setTimestamp(2, new Timestamp(startDate.getTime()));
 
@@ -140,9 +131,8 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
 
                 User sender = userDAO.get(email);
 
-                PreparedStatement ps2 = getConnection().prepareStatement("SELECT "
-                        + "receiver FROM VIPSocialMessageSenderReceiver "
-                        + "WHERE message_id = ?");
+                PreparedStatement ps2 = getConnection().prepareStatement(
+                        "SELECT " + "receiver FROM VIPSocialMessageSenderReceiver " + "WHERE message_id = ?");
                 ps2.setLong(1, rs.getLong("id"));
 
                 ResultSet rs2 = ps2.executeQuery();
@@ -152,10 +142,8 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
                     receivers.add(userDAO.get(rs2.getString("receiver")));
                 }
                 Date posted = new Date(rs.getTimestamp("posted").getTime());
-                messages.add(new Message(rs.getLong("id"), sender,
-                        receivers.toArray(new User[]{}), rs.getString("title"),
-                        rs.getString("message"), f.format(posted), posted,
-                        true));
+                messages.add(new Message(rs.getLong("id"), sender, receivers.toArray(new User[]{}),
+                        rs.getString("title"), rs.getString("message"), f.format(posted), posted, true));
             }
             ps.close();
 
@@ -167,12 +155,12 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
         }
     }
 
+    @Override
     public void markAsRead(long id, String receiver) throws DAOException {
 
         try {
             PreparedStatement ps = getConnection().prepareStatement("UPDATE "
-                    + "VIPSocialMessageSenderReceiver SET user_read = ? "
-                    + "WHERE message_id = ? AND receiver = ?");
+                    + "VIPSocialMessageSenderReceiver SET user_read = ? " + "WHERE message_id = ? AND receiver = ?");
             ps.setBoolean(1, true);
             ps.setLong(2, id);
             ps.setString(3, receiver);
@@ -186,11 +174,11 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
         }
     }
 
+    @Override
     public void remove(long id) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("DELETE FROM "
-                    + "VIPSocialMessage WHERE id = ?");
+            PreparedStatement ps = getConnection().prepareStatement("DELETE FROM " + "VIPSocialMessage WHERE id = ?");
             ps.setLong(1, id);
 
             ps.executeUpdate();
@@ -202,19 +190,18 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
         }
     }
 
+    @Override
     public void removeByReceiver(long id, String receiver) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("DELETE FROM "
-                    + "VIPSocialMessageSenderReceiver "
-                    + "WHERE message_id = ? AND receiver = ?");
+            PreparedStatement ps = getConnection().prepareStatement(
+                    "DELETE FROM " + "VIPSocialMessageSenderReceiver " + "WHERE message_id = ? AND receiver = ?");
             ps.setLong(1, id);
             ps.setString(2, receiver);
             ps.executeUpdate();
 
             ps = getConnection().prepareStatement("SELECT count(message_id) AS num "
-                    + "FROM VIPSocialMessageSenderReceiver "
-                    + "WHERE message_id = ?");
+                    + "FROM VIPSocialMessageSenderReceiver " + "WHERE message_id = ?");
             ps.setLong(1, id);
             ResultSet rs = ps.executeQuery();
             rs.next();
@@ -229,10 +216,12 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
         }
     }
 
+    @Override
     public Message get(long id) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT id, sender, title, message, posted FROM VIPSocialMessage WHERE id = ?");
+            PreparedStatement ps = getConnection()
+                    .prepareStatement("SELECT id, sender, title, message, posted FROM VIPSocialMessage WHERE id = ?");
             ps.setLong(1, id);
 
             ResultSet rs = ps.executeQuery();
@@ -241,14 +230,14 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
                 return null;
             }
 
-                long messageId = rs.getLong("id");
-                User sender = userDAO.get(rs.getString("sender"));
-                String title = rs.getString("title");
-                String body = rs.getString("message");
-                Date posted = new Date(rs.getTimestamp("posted").getTime());
+            long messageId = rs.getLong("id");
+            User sender = userDAO.get(rs.getString("sender"));
+            String title = rs.getString("title");
+            String body = rs.getString("message");
+            Date posted = new Date(rs.getTimestamp("posted").getTime());
             ps.close();
-                return new Message(messageId, sender, new User[]{}, title,
-                    body, new SimpleDateFormat("MMMM d, yyyy HH:mm").format(posted), posted, false);
+            return new Message(messageId, sender, new User[]{}, title, body,
+                    new SimpleDateFormat("MMMM d, yyyy HH:mm").format(posted), posted, false);
 
         } catch (SQLException ex) {
             logger.error("Error getting message {}", id, ex);
@@ -256,11 +245,11 @@ public class MessageData extends JdbcDaoSupport implements MessageDAO {
         }
     }
 
+    @Override
     public int verifyMessages(String email) throws DAOException {
 
         try {
-            PreparedStatement ps = getConnection().prepareStatement("SELECT "
-                    + "COUNT(id) AS num "
+            PreparedStatement ps = getConnection().prepareStatement("SELECT " + "COUNT(id) AS num "
                     + "FROM VIPSocialMessage AS sc, VIPSocialMessageSenderReceiver AS ss "
                     + "WHERE sc.id = ss.message_id AND receiver = ? AND user_read = ?");
             ps.setString(1, email);

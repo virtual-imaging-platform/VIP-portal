@@ -1,36 +1,28 @@
 package fr.insalyon.creatis.vip.application.server.business;
 
-import java.io.BufferedReader;
-import java.io.Closeable;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.insalyon.creatis.boutiques.model.BoutiquesDescriptor;
+import fr.insalyon.creatis.boutiques.model.Custom;
+import fr.insalyon.creatis.boutiques.model.Input;
+import fr.insalyon.creatis.vip.application.client.view.ApplicationError;
+import fr.insalyon.creatis.vip.application.models.AppVersion;
+import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.models.User;
+import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
+import fr.insalyon.creatis.vip.core.server.business.Server;
+import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
-
-import fr.insalyon.creatis.boutiques.model.Input;
-import fr.insalyon.creatis.vip.core.server.business.CoreUtil;
-import fr.insalyon.creatis.vip.core.server.business.base.CommonBusiness;
-import fr.insalyon.creatis.vip.core.server.business.base.PermissionChain;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestBody;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import fr.insalyon.creatis.boutiques.model.BoutiquesDescriptor;
-import fr.insalyon.creatis.boutiques.model.Custom;
-import fr.insalyon.creatis.vip.application.client.view.ApplicationError;
-import fr.insalyon.creatis.vip.application.models.AppVersion;
-import fr.insalyon.creatis.vip.core.client.VipException;
-import fr.insalyon.creatis.vip.core.models.User;
-import fr.insalyon.creatis.vip.core.server.business.Server;
 
 @Service
 @Transactional
@@ -49,8 +41,7 @@ public class BoutiquesBusiness extends CommonBusiness {
         this.appVersionBusiness = appVersionBusiness;
     }
 
-    public String publishVersion(User user, String applicationName, String version)
-            throws VipException {
+    public String publishVersion(User user, String applicationName, String version) throws VipException {
         permissions.filter((chain) -> {
             chain.developer();
             chain.admin();
@@ -214,8 +205,6 @@ public class BoutiquesBusiness extends CommonBusiness {
     }
 
     public Optional<Input> getInput(BoutiquesDescriptor boutiquesDescriptor, String inputId) {
-        return boutiquesDescriptor.getInputs().stream()
-                .filter(i -> inputId.equals(i.getId()))
-                .findAny();
+        return boutiquesDescriptor.getInputs().stream().filter(i -> inputId.equals(i.getId())).findAny();
     }
 }

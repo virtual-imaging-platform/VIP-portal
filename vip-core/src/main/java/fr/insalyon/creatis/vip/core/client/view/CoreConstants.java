@@ -1,13 +1,11 @@
 package fr.insalyon.creatis.vip.core.client.view;
 
-import java.util.Date;
-
 import com.google.gwt.user.client.rpc.IsSerializable;
+import java.util.Date;
 
 public class CoreConstants implements IsSerializable {
 
-
-    public static final String VERSION = "v4.9-dev";
+    public static final String VERSION = "v4.8-dev";
     // Configuration Labels
     public static final String VO_NAME = "vo.name";
     public static final String VO_ROOT = "vo.root";
@@ -108,7 +106,7 @@ public class CoreConstants implements IsSerializable {
     public static final String ICON_WARNING = IMG_FOLDER + "icon-warning.png";
     public static final String ICON_WORLD = IMG_FOLDER + "flags/_world.png";
     public static final String ICON_TERMS_USE = IMG_FOLDER + "icon-terms_of_use.png";
-    public static final String ICON_RUNNING_SIMULATIONS = IMG_FOLDER +"icon-runningSimulation.png";
+    public static final String ICON_RUNNING_SIMULATIONS = IMG_FOLDER + "icon-runningSimulation.png";
     public static final String ICON_VIP_LOGO = IMG_FOLDER + "vip-logo.png";
     public static final String ICON_VIP_LOGO_WITHOUT_TEXT = IMG_FOLDER + "vip-logo-without-text.png";
     public static final String EGI_CHECK_IN_LOGO = IMG_FOLDER + "egi-check-in-color.svg";
@@ -134,7 +132,12 @@ public class CoreConstants implements IsSerializable {
     public static final String SESSION_USER = "vip-user";
     public static final String SESSION_GROUPS = "vip-groups";
     public static final int COOKIES_DURATION = 86400 * 7;
-    public static final Date COOKIES_EXPIRATION_DATE = new Date(new Date().getTime() + (1000l * 60 * 60 * 24 * 7)); //cookies are valid for a week
+    public static final Date COOKIES_EXPIRATION_DATE = new Date(new Date().getTime() + (1000l * 60 * 60 * 24 * 7)); // cookies
+                                                                                                                    // are
+                                                                                                                    // valid
+                                                                                                                    // for
+                                                                                                                    // a
+                                                                                                                    // week
     // application,Gatelab
     public static final String RESULTS_DIRECTORY_PARAM_NAME = "results-directory";
     public static final String APPLET_GATELAB_CLASSES = "appletGatelab.classes";
@@ -144,7 +147,7 @@ public class CoreConstants implements IsSerializable {
     public static final String SAML_TRUSTED_CERTIFICATE = "saml.trustedcertificate";
     public static final String SAML_DEFAULT_GROUP = "saml.defaultgroup";
     // Publication
-    public static final String  PUB_MONTHS_UPDATES = "last.publication.update";
+    public static final String PUB_MONTHS_UPDATES = "last.publication.update";
     // Zenodo publication
     public static final String PUBLICATION_SYSTEM_COMMAND = "publication.system-command";
     // External storage, girder.
@@ -159,7 +162,7 @@ public class CoreConstants implements IsSerializable {
     public static final String MOTEUR_REST_PASSWORD = "moteur.rest.password";
     public static final String HOST_URL = "host.url";
     // MIME type
-    public static final String TEXT_PLAIN_UTF8 = "text/plain;charset=UTF-8";    
+    public static final String TEXT_PLAIN_UTF8 = "text/plain;charset=UTF-8";
 
     // permissions
     public static final String NOT_RIGHT = "You do not have the right to do that!";
@@ -173,9 +176,7 @@ public class CoreConstants implements IsSerializable {
     public static final int UUID_SIZE = 8;
 
     public static String getTileGridId(String tileName) {
-        return "application_"
-                + replaceSpacesInIds(tileName)
-                + "_tilegrid";
+        return "application_" + replaceSpacesInIds(tileName) + "_tilegrid";
     }
 
     public static String replaceSpacesInIds(String baseName) {

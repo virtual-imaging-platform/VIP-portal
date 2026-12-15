@@ -1,10 +1,5 @@
 package fr.insalyon.creatis.vip.api.business;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
@@ -14,6 +9,10 @@ import fr.insalyon.creatis.vip.core.server.business.Server;
 import fr.insalyon.creatis.vip.core.server.business.UserBusiness;
 import fr.insalyon.creatis.vip.core.server.model.AuthenticationCredentials;
 import fr.insalyon.creatis.vip.core.server.model.AuthenticationInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ApiBusiness {
@@ -25,7 +24,8 @@ public class ApiBusiness {
     private final UserBusiness userBusiness;
 
     @Autowired
-    public ApiBusiness(final Server server, final AuthenticationBusiness authenticationBusiness, final UserBusiness userBusiness) {
+    public ApiBusiness(final Server server, final AuthenticationBusiness authenticationBusiness,
+            final UserBusiness userBusiness) {
         this.server = server;
         this.authenticationBusiness = authenticationBusiness;
         this.userBusiness = userBusiness;

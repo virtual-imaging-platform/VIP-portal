@@ -20,7 +20,7 @@ public class LocationRecord extends ListGridRecord {
     public LocationRecord(String icon, int jobs) {
 
         setAttribute(ATT_JOBS, jobs);
-        
+
         try {
             setAttribute(ATT_COUNTRY, CountryCode.valueOf(icon).getCountryName());
             setAttribute(ATT_ICON, CoreConstants.FOLDER_FLAGS + icon);

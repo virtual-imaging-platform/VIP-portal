@@ -1,46 +1,62 @@
 package fr.insalyon.creatis.vip.core.models;
 
-import java.sql.Timestamp;
-import java.util.*;
-import java.util.stream.Collectors;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.google.gwt.user.client.rpc.IsSerializable;
-
 import fr.insalyon.creatis.vip.core.client.view.CoreConstants.GROUP_ROLE;
 import fr.insalyon.creatis.vip.core.client.view.user.UserLevel;
 import fr.insalyon.creatis.vip.core.client.view.util.CountryCode;
 import fr.insalyon.creatis.vip.core.server.inter.DataViews;
+import java.sql.Timestamp;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class User implements IsSerializable {
 
-    @JsonView(DataViews.Admin.class) private Boolean accountLocked;
-    @JsonView(DataViews.Admin.class) private String folder;
+    @JsonView(DataViews.Admin.class)
+    private Boolean accountLocked;
+    @JsonView(DataViews.Admin.class)
+    private String folder;
 
-    @JsonView(DataViews.User.class) private String id;
-    @JsonView(DataViews.User.class) private String firstName;
-    @JsonView(DataViews.User.class) private String lastName;
-    @JsonView(DataViews.User.class) private String email;
-    @JsonView(DataViews.User.class) private Boolean confirmed;
-    @JsonView(DataViews.User.class) private String institution;
+    @JsonView(DataViews.User.class)
+    private String id;
+    @JsonView(DataViews.User.class)
+    private String firstName;
+    @JsonView(DataViews.User.class)
+    private String lastName;
+    @JsonView(DataViews.User.class)
+    private String email;
+    @JsonView(DataViews.User.class)
+    private Boolean confirmed;
+    @JsonView(DataViews.User.class)
+    private String institution;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @JsonView(DataViews.User.class) private Timestamp registration;
+    @JsonView(DataViews.User.class)
+    private Timestamp registration;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @JsonView(DataViews.User.class) private Timestamp lastLogin;
-    @JsonView(DataViews.User.class) private UserLevel level;
-    @JsonView(DataViews.User.class) private Integer maxRunningSimulations;
-    @JsonView(DataViews.User.class) private CountryCode countryCode;
+    @JsonView(DataViews.User.class)
+    private Timestamp lastLogin;
+    @JsonView(DataViews.User.class)
+    private UserLevel level;
+    @JsonView(DataViews.User.class)
+    private Integer maxRunningSimulations;
+    @JsonView(DataViews.User.class)
+    private CountryCode countryCode;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @JsonView(DataViews.User.class) private Timestamp termsOfUse;
+    @JsonView(DataViews.User.class)
+    private Timestamp termsOfUse;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @JsonView(DataViews.User.class) private Timestamp lastUpdatePublications;
-    @JsonView(DataViews.User.class) private Set<Group> groups;
+    @JsonView(DataViews.User.class)
+    private Timestamp lastUpdatePublications;
+    @JsonView(DataViews.User.class)
+    private Set<Group> groups;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @JsonView(DataViews.User.class) private String apiKey;
-    @JsonView(DataViews.User.class) private Map<Group, GROUP_ROLE> groupsMap;
-    
+    @JsonView(DataViews.User.class)
+    private String apiKey;
+    @JsonView(DataViews.User.class)
+    private Map<Group, GROUP_ROLE> groupsMap;
+
     private String nextEmail;
     private String code;
     private String session;
@@ -68,34 +84,16 @@ public class User implements IsSerializable {
         this(firstName, lastName, email, institution, null, countryCode);
     }
 
-    public User(String firstName, String lastName, String email, String institution, UserLevel level, CountryCode countryCode) {
-        this(null, firstName, lastName, email, null, institution,
-                null, null, null, null,
-                null, null, level, countryCode, null,null,null,null,null, null);
+    public User(String firstName, String lastName, String email, String institution, UserLevel level,
+            CountryCode countryCode) {
+        this(null, firstName, lastName, email, null, institution, null, null, null, null, null, null, level,
+                countryCode, null, null, null, null, null, null);
     }
 
-    public User(
-            String id,
-            String firstName,
-            String lastName,
-            String email,
-            String nextEmail,
-            String institution,
-            Boolean confirmed,
-            String code,
-            String folder,
-            String session,
-            Timestamp registration,
-            Timestamp lastLogin,
-            UserLevel level,
-            CountryCode countryCode,
-            Integer maxRunningSimulations,
-            Timestamp termsOfUse,
-            Timestamp lastUpdatePublications,
-            Integer failedAuthentications,
-            Boolean locked,
-            String apiKey
-    ) {
+    public User(String id, String firstName, String lastName, String email, String nextEmail, String institution,
+            Boolean confirmed, String code, String folder, String session, Timestamp registration, Timestamp lastLogin,
+            UserLevel level, CountryCode countryCode, Integer maxRunningSimulations, Timestamp termsOfUse,
+            Timestamp lastUpdatePublications, Integer failedAuthentications, Boolean locked, String apiKey) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -112,8 +110,8 @@ public class User implements IsSerializable {
         this.level = level;
         this.maxRunningSimulations = maxRunningSimulations;
         this.countryCode = countryCode;
-        this.termsOfUse=termsOfUse;
-        this.lastUpdatePublications=lastUpdatePublications;
+        this.termsOfUse = termsOfUse;
+        this.lastUpdatePublications = lastUpdatePublications;
         this.failedAuthentications = failedAuthentications;
         this.accountLocked = locked;
         this.groupsMap = new HashMap<>();
@@ -303,9 +301,7 @@ public class User implements IsSerializable {
 
     @JsonIgnore
     public Set<Group> getAdminGroups() {
-        return groupsMap.entrySet().stream()
-                .filter(e -> e.getValue() == GROUP_ROLE.Admin)
-                .map(Map.Entry::getKey)
+        return groupsMap.entrySet().stream().filter(e -> e.getValue() == GROUP_ROLE.Admin).map(Map.Entry::getKey)
                 .collect(Collectors.toSet());
     }
 
@@ -333,17 +329,16 @@ public class User implements IsSerializable {
     @JsonIgnore // this field can't be jsonified (need a string as key of map)
     public boolean isGroupAdmin(String groupName) {
         for (Group group : groupsMap.keySet()) {
-            if (group.getName().equals(groupName)
-                    && groupsMap.get(group) == GROUP_ROLE.Admin) {
+            if (group.getName().equals(groupName) && groupsMap.get(group) == GROUP_ROLE.Admin) {
                 return true;
             }
         }
         return false;
     }
 
-    public boolean hasAcceptTermsOfUse(){
+    public boolean hasAcceptTermsOfUse() {
         return getTermsOfUse() != null;
-       }
+    }
 
     public Integer getFailedAuthentications() {
         return this.failedAuthentications;
@@ -376,36 +371,27 @@ public class User implements IsSerializable {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass())
+            return false;
         User user = (User) o;
-        return Objects.equals(accountLocked, user.accountLocked)
-                && Objects.equals(folder, user.folder)
-                && Objects.equals(id, user.id)
-                && Objects.equals(firstName, user.firstName)
-                && Objects.equals(lastName, user.lastName)
-                && Objects.equals(email, user.email)
-                && Objects.equals(confirmed, user.confirmed)
-                && Objects.equals(institution, user.institution)
-                && Objects.equals(registration, user.registration)
-                && Objects.equals(lastLogin, user.lastLogin)
-                && level == user.level
-                && Objects.equals(maxRunningSimulations, user.maxRunningSimulations)
-                && countryCode == user.countryCode
-                && Objects.equals(termsOfUse, user.termsOfUse)
+        return Objects.equals(accountLocked, user.accountLocked) && Objects.equals(folder, user.folder)
+                && Objects.equals(id, user.id) && Objects.equals(firstName, user.firstName)
+                && Objects.equals(lastName, user.lastName) && Objects.equals(email, user.email)
+                && Objects.equals(confirmed, user.confirmed) && Objects.equals(institution, user.institution)
+                && Objects.equals(registration, user.registration) && Objects.equals(lastLogin, user.lastLogin)
+                && level == user.level && Objects.equals(maxRunningSimulations, user.maxRunningSimulations)
+                && countryCode == user.countryCode && Objects.equals(termsOfUse, user.termsOfUse)
                 && Objects.equals(lastUpdatePublications, user.lastUpdatePublications)
-                && Objects.equals(groups, user.groups)
-                && Objects.equals(apiKey, user.apiKey)
-                && Objects.equals(nextEmail, user.nextEmail)
-                && Objects.equals(code, user.code)
-                && Objects.equals(session, user.session)
-                && Objects.equals(password, user.password)
+                && Objects.equals(groups, user.groups) && Objects.equals(apiKey, user.apiKey)
+                && Objects.equals(nextEmail, user.nextEmail) && Objects.equals(code, user.code)
+                && Objects.equals(session, user.session) && Objects.equals(password, user.password)
                 && Objects.equals(failedAuthentications, user.failedAuthentications);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(accountLocked, folder, id, firstName, lastName, email, confirmed, institution,
-                registration, lastLogin, level, maxRunningSimulations, countryCode, termsOfUse, lastUpdatePublications,
-                groups, apiKey, nextEmail, code, session, password, failedAuthentications);
+        return Objects.hash(accountLocked, folder, id, firstName, lastName, email, confirmed, institution, registration,
+                lastLogin, level, maxRunningSimulations, countryCode, termsOfUse, lastUpdatePublications, groups,
+                apiKey, nextEmail, code, session, password, failedAuthentications);
     }
 }

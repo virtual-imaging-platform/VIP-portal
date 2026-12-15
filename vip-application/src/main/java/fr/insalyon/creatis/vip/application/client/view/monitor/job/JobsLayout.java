@@ -99,22 +99,27 @@ public class JobsLayout extends VLayout {
     private void buildPlot() {
 
         PlotOptions plotOptions = PlotOptions.create();
-        plotOptions.setGlobalSeriesOptions(GlobalSeriesOptions.create()
-                .setBarsSeriesOptions(BarSeriesOptions.create()
-                .setShow(true).setLineWidth(1).setBarWidth(1)
-                .setAlignment(BarSeriesOptions.BarAlignment.CENTER))
-                .setMultipleBars(true));
+        plotOptions
+                .setGlobalSeriesOptions(GlobalSeriesOptions
+                        .create().setBarsSeriesOptions(BarSeriesOptions.create().setShow(true).setLineWidth(1)
+                                .setBarWidth(1).setAlignment(BarSeriesOptions.BarAlignment.CENTER))
+                        .setMultipleBars(true));
         plotOptions.setLegendOptions(LegendOptions.create().setShow(true));
         plotOptions.setMultipleBars(true);
         plotOptions.addXAxisOptions(AxisOptions.create().setShow(false));
         plotOptions.addYAxisOptions(AxisOptions.create().setLabel("Jobs"));
 
         PlotModel model = new PlotModel();
-        queuedSeries = model.addSeries(Series.of("<font size=\"1\">" + JobStatus.Queued.name() + "</font>", JobStatus.Queued.getColor()));
-        runningSeries = model.addSeries(Series.of("<font size=\"1\">" + JobStatus.Running.name() + "</font>", JobStatus.Running.getColor()));
-        completedSeries = model.addSeries(Series.of("<font size=\"1\">" + JobStatus.Completed.name() + "</font>", JobStatus.Completed.getColor()));
-        failedSeries = model.addSeries(Series.of("<font size=\"1\">" + JobStatus.Failed.name() + "</font>", JobStatus.Failed.getColor()));
-        heldSeries = model.addSeries(Series.of("<font size=\"1\">" + JobStatus.Held.name() + "</font>", JobStatus.Held.getColor()));
+        queuedSeries = model.addSeries(
+                Series.of("<font size=\"1\">" + JobStatus.Queued.name() + "</font>", JobStatus.Queued.getColor()));
+        runningSeries = model.addSeries(
+                Series.of("<font size=\"1\">" + JobStatus.Running.name() + "</font>", JobStatus.Running.getColor()));
+        completedSeries = model.addSeries(Series.of("<font size=\"1\">" + JobStatus.Completed.name() + "</font>",
+                JobStatus.Completed.getColor()));
+        failedSeries = model.addSeries(
+                Series.of("<font size=\"1\">" + JobStatus.Failed.name() + "</font>", JobStatus.Failed.getColor()));
+        heldSeries = model.addSeries(
+                Series.of("<font size=\"1\">" + JobStatus.Held.name() + "</font>", JobStatus.Held.getColor()));
 
         plot = new SimplePlot(model, plotOptions);
         plot.setWidth(400);
@@ -147,33 +152,32 @@ public class JobsLayout extends VLayout {
                     if (commandsMap.containsKey(job.getCommand())) {
                         cl = commandsMap.get(job.getCommand());
                     } else {
-                        cl = new Command(simulationID, job.getCommand(),
-                                commandsMap, displayLayout);
+                        cl = new Command(simulationID, job.getCommand(), commandsMap, displayLayout);
                         commandsMap.put(job.getCommand(), cl);
                         commandsLayout.addMember(cl);
                     }
                     cl.addJob(job);
 
                     switch (job.getStatus()) {
-                        case Queued:
+                        case Queued :
                             queued++;
                             break;
-                        case Queued_with_errors:
+                        case Queued_with_errors :
                             queuedWE++;
                             break;
-                        case Running:
+                        case Running :
                             running++;
                             break;
-                        case Running_with_erros:
+                        case Running_with_erros :
                             runningWE++;
                             break;
-                        case Completed:
+                        case Completed :
                             completed++;
                             break;
-                        case Failed:
+                        case Failed :
                             failed++;
                             break;
-                        case Held:
+                        case Held :
                             held++;
                     }
                 }
