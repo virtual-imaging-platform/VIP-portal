@@ -6,6 +6,8 @@ import fr.insalyon.creatis.vip.application.server.business.WorkflowLogBusiness;
 import fr.insalyon.creatis.vip.application.server.business.WorkflowLogBusiness.JobLogType;
 import fr.insalyon.creatis.vip.core.client.DefaultError;
 import fr.insalyon.creatis.vip.core.client.VipException;
+import fr.insalyon.creatis.vip.core.client.view.CoreConstants;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,13 +29,13 @@ public class WorkflowLogController {
         this.workflowLogBusiness = workflowLogBusiness;
     }
 
-    @GetMapping(value = "{wid}/stdout", produces = MediaType.TEXT_PLAIN_VALUE)
+    @GetMapping(value = "{wid}/stdout", produces = CoreConstants.TEXT_PLAIN_UTF8)
     public String readStdout(@PathVariable String wid) throws VipException {
         requireWorkflowExists(wid);
         return workflowLogBusiness.readExecutionStdout(wid);
     }
 
-    @GetMapping(value = "{wid}/stderr", produces = MediaType.TEXT_PLAIN_VALUE)
+    @GetMapping(value = "{wid}/stderr", produces = CoreConstants.TEXT_PLAIN_UTF8)
     public String readStderr(@PathVariable String wid) throws VipException {
         requireWorkflowExists(wid);
         return workflowLogBusiness.readExecutionStderr(wid);

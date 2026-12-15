@@ -17,12 +17,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -177,14 +177,14 @@ public class DataApiBusiness extends CommonBusiness {
         return pathProperties;
     }
 
-    /* returns timestamp in seconds from format "Jan 12 2016" */
     private Long getTimeStampFromGridaFormatDate(String gridaFormatDate) {
         if (gridaFormatDate == null || gridaFormatDate.isEmpty())
             return null;
-        DateFormat dateFormat = new SimpleDateFormat("MMM dd yyyy", Locale.US);
+        DateTimeFormatter gridaDateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                .withZone(ZoneOffset.UTC);
         try {
-            return dateFormat.parse(gridaFormatDate).getTime() / 1000;
-        } catch (ParseException e) {
+            return gridaDateTimeFormatter.parse(gridaFormatDate, LocalDateTime::from).toEpochSecond(ZoneOffset.UTC);
+        } catch (DateTimeParseException e) {
             logger.warn("Error with grida date format : {}. Ignoring it", gridaFormatDate, e);
             return null;
         }

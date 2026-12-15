@@ -13,12 +13,13 @@ import fr.insalyon.creatis.vip.core.server.dao.DAOException;
 import fr.insalyon.creatis.vip.datamanager.client.view.DataManagerException;
 import fr.insalyon.creatis.vip.datamanager.server.business.LfcPathsBusiness;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Scanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -245,17 +246,8 @@ public class SimulationBusiness extends CommonBusiness {
             if (requestedPath == null) {
                 throw new VipException("Invalid workflow path!");
             }
-
-            Scanner scanner = new Scanner(requestedPath);
-            StringBuilder sb = new StringBuilder();
-
-            while (scanner.hasNext()) {
-                sb.append(scanner.nextLine());
-                sb.append("\n");
-            }
-
-            scanner.close();
-            return sb.toString();
+            String content = Files.readString(requestedPath, StandardCharsets.UTF_8);
+            return content;
 
         } catch (IOException ex) {
             logger.error("Error reading Simulation {} file {}", simulationID, fileName, ex);
